@@ -1,0 +1,480 @@
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Product+Sans:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Senbsen India - Industrial Woodworking Machines Design System */
+
+@layer base {
+  :root {
+    /* Primary - Deep Navy (Trust & Professionalism) */
+    --background: 210 20% 98%;
+    --foreground: 215 28% 17%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 28% 17%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 28% 17%;
+
+    /* Industrial Navy Blue */
+    --primary: 215 50% 23%;
+    --primary-foreground: 210 40% 98%;
+
+    /* Steel Gray */
+    --secondary: 214 10% 92%;
+    --secondary-foreground: 215 28% 17%;
+
+    /* Muted Steel */
+    --muted: 214 15% 91%;
+    --muted-foreground: 215 16% 47%;
+
+    /* Amber/Gold Accent (Premium/Energy) */
+    --accent: 38 92% 50%;
+    --accent-foreground: 215 28% 17%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214 20% 88%;
+    --input: 214 20% 88%;
+    --ring: 38 92% 50%;
+
+    --radius: 0.5rem;
+
+    /* Custom Industrial Colors */
+    --navy-dark: 215 50% 15%;
+    --navy: 215 50% 23%;
+    --navy-light: 215 45% 35%;
+    --steel: 214 10% 55%;
+    --steel-light: 214 10% 75%;
+    --amber: 38 92% 50%;
+    --amber-dark: 38 92% 40%;
+    --amber-light: 38 92% 60%;
+    --success: 142 76% 36%;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(215 50% 15%) 0%, hsl(215 45% 25%) 50%, hsl(215 40% 35%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(38 92% 50%) 0%, hsl(38 92% 60%) 100%);
+    --gradient-steel: linear-gradient(135deg, hsl(214 10% 45%) 0%, hsl(214 10% 65%) 100%);
+    --gradient-overlay: linear-gradient(to bottom, hsla(215 50% 15% / 0.7) 0%, hsla(215 50% 15% / 0.9) 100%);
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px -2px hsla(215 50% 15% / 0.1);
+    --shadow-md: 0 4px 16px -4px hsla(215 50% 15% / 0.15);
+    --shadow-lg: 0 8px 32px -8px hsla(215 50% 15% / 0.2);
+    --shadow-xl: 0 16px 48px -12px hsla(215 50% 15% / 0.25);
+    --shadow-accent: 0 4px 24px -4px hsla(38 92% 50% / 0.4);
+    --shadow-card: 0 1px 3px hsla(215 50% 15% / 0.08), 0 4px 12px hsla(215 50% 15% / 0.05);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 215 28% 10%;
+    --foreground: 210 40% 98%;
+
+    --card: 215 28% 14%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 215 28% 14%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 38 92% 50%;
+    --primary-foreground: 215 28% 10%;
+
+    --secondary: 215 25% 20%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 215 25% 18%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 38 92% 50%;
+    --accent-foreground: 215 28% 10%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 215 25% 22%;
+    --input: 215 25% 22%;
+    --ring: 38 92% 50%;
+
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #ff5e1f;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #e54d14;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #ff5e1f rgba(0, 0, 0, 0.1);
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Google Sans', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Google Sans', sans-serif;
+    @apply font-bold tracking-tight;
+  }
+}
+
+@layer components {
+  /* Hero gradient overlay */
+  .hero-gradient {
+    background: var(--gradient-hero);
+  }
+
+  .hero-overlay {
+    background: var(--gradient-overlay);
+  }
+
+  /* Accent gradient button */
+  .btn-accent-gradient {
+    background: var(--gradient-accent);
+    @apply text-foreground font-semibold shadow-lg;
+    box-shadow: var(--shadow-accent);
+  }
+
+  .btn-accent-gradient:hover {
+    @apply scale-105;
+    filter: brightness(1.1);
+  }
+
+  /* Card hover effect */
+  .card-industrial {
+    @apply bg-card border border-border/50 rounded-lg;
+    box-shadow: var(--shadow-card);
+    transition: all 0.3s ease;
+  }
+
+  .card-industrial:hover {
+    box-shadow: var(--shadow-lg);
+    @apply border-accent/30;
+    transform: translateY(-4px);
+  }
+
+  /* Mega menu styling */
+  .mega-menu {
+    @apply absolute top-full left-0 w-full bg-card border-b border-border;
+    box-shadow: var(--shadow-xl);
+  }
+
+  /* Industrial section */
+  .section-industrial {
+    @apply relative overflow-hidden;
+  }
+
+  .section-industrial::before {
+    content: '';
+    @apply absolute inset-0 opacity-5;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      hsl(var(--navy)) 10px,
+      hsl(var(--navy)) 11px
+    );
+  }
+
+  /* Skeleton loader */
+  .skeleton-industrial {
+    @apply bg-muted animate-pulse rounded;
+    background: linear-gradient(90deg, hsl(var(--muted)) 0%, hsl(var(--secondary)) 50%, hsl(var(--muted)) 100%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+  }
+
+  @keyframes skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Floating buttons */
+  .floating-btn {
+    @apply fixed z-50 flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-all duration-300;
+  }
+
+  .floating-btn:hover {
+    @apply scale-110;
+    box-shadow: var(--shadow-xl);
+  }
+
+  /* Navigation underline animation */
+  .nav-link {
+    @apply relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    @apply absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-300;
+  }
+
+  .nav-link:hover::after {
+    @apply w-full;
+  }
+
+  /* Promotional Page Styles */
+  
+  /* Ticker Background */
+  .bg-ticker {
+    background-color: hsl(14 85% 17%);
+  }
+
+  /* Ticker Animation */
+  @keyframes ticker {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-ticker {
+    animation: ticker 20s linear infinite;
+  }
+
+  /* Mobile speed fix */
+  @media (max-width: 768px) {
+    .animate-ticker {
+      animation-duration: 12s; /* faster */
+    }
+  }
+
+  /* Gradient Backgrounds for Promotional */
+  .bg-gradient-copper {
+    background: linear-gradient(135deg, hsl(14 85% 18%) 0%, hsl(24 97% 37%) 100%);
+  }
+
+  .bg-gradient-dark-copper {
+    background: linear-gradient(180deg, hsl(14 75% 15%) 0%, hsl(20 70% 22%) 50%, hsl(24 85% 30%) 100%);
+  }
+
+  .bg-gradient-card {
+    background: linear-gradient(90deg, hsl(14 85% 18%) 0%, hsl(24 97% 37%) 100%);
+  }
+
+  /* Card Dark Background */
+  .bg-card-dark {
+    background-color: hsl(0 0% 8%);
+  }
+
+  /* Premium Card Styles */
+  .card-machine {
+    @apply rounded-2xl overflow-hidden;
+    box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.15);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+    will-change: transform;
+  }
+
+  .card-machine:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 50px -12px rgba(87, 21, 3, 0.35);
+  }
+
+  .card-machine:active {
+    transform: translateY(-4px) scale(1.01);
+  }
+
+  /* Bento Grid */
+  .bento-item {
+    @apply rounded-2xl overflow-hidden;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+  }
+
+  .bento-item:hover {
+    transform: scale(1.03) translateY(-4px);
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Button Styles for Promotional - Orange Glassmorphism */
+  .btn-primary-promo {
+    @apply font-semibold px-8 py-4 rounded-full;
+    @apply transition-all duration-300 ease-out;
+    background: rgba(255, 94, 31, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    box-shadow: 0 4px 20px rgba(255, 94, 31, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary-promo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .btn-primary-promo:hover {
+    background: rgba(255, 94, 31, 1);
+    box-shadow: 0 8px 35px rgba(255, 94, 31, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    transform: translateY(-3px) scale(1.02);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-primary-promo:hover::before {
+    opacity: 1;
+  }
+
+  .btn-primary-promo:active {
+    transform: translateY(-1px) scale(0.98);
+    box-shadow: 0 4px 15px rgba(255, 94, 31, 0.4);
+  }
+
+  /* Phone Link Glass Button */
+  .btn-phone-glass {
+    @apply font-medium px-5 py-2.5 rounded-full flex items-center gap-2;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: white;
+    transition: all 0.3s ease;
+  }
+
+  .btn-phone-glass:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Combined Gradient Section */
+  .bg-gradient-combined-sections {
+    background: linear-gradient(to bottom, hsl(14 45% 12%) 0%, hsl(20 35% 22%) 50%, hsl(25 30% 30%) 100%);
+  }
+
+  /* Audience Card */
+  .card-audience {
+    @apply bg-white rounded-3xl overflow-hidden;
+    box-shadow: 0 25px 50px -12px rgba(87, 21, 3, 0.25);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+    will-change: transform;
+  }
+
+  .card-audience:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 30px 60px -15px rgba(87, 21, 3, 0.3);
+  }
+
+  /* CTA Floating Card - White Background */
+  .cta-floating {
+    @apply rounded-3xl;
+    background-color: white;
+    box-shadow: 0 8px 40px -10px rgba(0, 0, 0, 0.08), 0 4px 20px -5px rgba(0, 0, 0, 0.05);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .cta-floating:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 50px -12px rgba(0, 0, 0, 0.12), 0 6px 25px -8px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Dark Brown Background */
+  .bg-dark-brown {
+    background-color: hsl(14 75% 12%);
+  }
+
+  /* Input Field */
+  .input-field {
+    @apply w-full px-4 py-3 rounded-lg bg-muted border-0;
+    @apply placeholder:text-muted-foreground/60;
+    @apply transition-all duration-300 ease-out;
+    @apply focus:ring-2 focus:ring-primary/50 focus:scale-[1.02] focus:outline-none;
+  }
+
+  .input-field:focus {
+    box-shadow: 0 0 0 3px rgba(190, 74, 1, 0.15);
+  }
+
+  /* Elevated Shadow */
+  .shadow-elevated {
+    box-shadow: 0 20px 60px -15px rgba(87, 21, 3, 0.3);
+  }
+}
+
+@layer utilities {
+  .text-gradient-accent {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-accent);
+  }
+
+  .bg-navy {
+    background-color: hsl(var(--navy));
+  }
+
+  .bg-navy-dark {
+    background-color: hsl(var(--navy-dark));
+  }
+
+  .bg-amber {
+    background-color: hsl(var(--amber));
+  }
+
+  .text-amber {
+    color: hsl(var(--amber));
+  }
+
+  .border-amber {
+    border-color: hsl(var(--amber));
+  }
+
+  .shadow-industrial {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shadow-accent-glow {
+    box-shadow: var(--shadow-accent);
+  }
+}
