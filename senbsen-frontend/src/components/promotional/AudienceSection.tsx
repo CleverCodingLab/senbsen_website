@@ -1,11 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-// Placeholder images - replace with actual audience images
-const audienceKitchen = '/promotional/Modular.jpg';
-const audienceFactory = '/promotional/Furniture factories.jpg';
-const audienceWorkshop = '/promotional/Growing carpentary.jpg';
-const audienceOwners = '/promotional/New factory setup.jpg';
+// Import audience images from assets
+import audienceKitchen from '@/assets/promotional/Modular.jpg';
+import audienceFactory from '@/assets/promotional/Furniture factories.jpg';
+import audienceWorkshop from '@/assets/promotional/Growing carpentary.jpg';
+import audienceOwners from '@/assets/promotional/New factory setup.jpg';
 
 const audiences = [
 

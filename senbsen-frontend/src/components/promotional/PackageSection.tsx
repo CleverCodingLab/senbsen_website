@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import MachineSpecsModal from './MachineSpecsModal';
 
-// Placeholder images - replace with actual machine images
-const coldPress = '/promotional/Cold Press.jpg';
-const panelSaw = '/promotional/Panelsaw.jpg';
-const edgeBanding = '/promotional/Edge Banding machine.jpg';
-const boringMachine = '/promotional/Boaring Machine.jpg';
+// Import machine images from assets
+import coldPress from '@/assets/promotional/Cold Press.jpg';
+import panelSaw from '@/assets/promotional/Panelsaw.jpg';
+import edgeBanding from '@/assets/promotional/Edge Banding machine.jpg';
+import boringMachine from '@/assets/promotional/Boaring Machine.jpg';
 
 const machines = [
   {

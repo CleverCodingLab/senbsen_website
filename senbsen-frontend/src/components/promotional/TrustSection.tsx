@@ -1,30 +1,37 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
+// Import trust images from assets
+import trust1 from '@/assets/promotional/1T.jpg';
+import trust2 from '@/assets/promotional/2T.jpg';
+import trust3 from '@/assets/promotional/3T.jpg';
+import trust4 from '@/assets/promotional/4T.jpg';
+import trust5 from '@/assets/promotional/5T.jpg';
+
 // Optimized trust images array
 const trustImages = [
   {
-    src: '/promotional/1T.jpg',
+    src: trust1,
     alt: 'Happy client workshop',
     isLarge: true, // First image is long/large
   },
   {
-    src: '/promotional/2T.jpg',
+    src: trust2,
     alt: 'Workshop professionals',
     isLarge: false,
   },
   {
-    src: '/promotional/3T.jpg',
+    src: trust3,
     alt: 'Quality craftsmanship',
     isLarge: false,
   },
   {
-    src: '/promotional/4T.jpg',
+    src: trust4,
     alt: 'Modern woodworking tools',
     isLarge: false,
   },
   {
-    src: '/promotional/5T.jpg',
+    src: trust5,
     alt: 'CNC machine in action',
     isLarge: false,
   },

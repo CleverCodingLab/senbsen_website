@@ -2,6 +2,9 @@ import React, { useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, Volume2, VolumeX } from 'lucide-react';
 
+// Import promotional video from assets
+import promoVideo from '@/assets/promotional/promo.webm';
+
 // Placeholder image - replace with actual professional image
 const valueProfessional = '/placeholder.svg';
 
@@ -94,7 +97,7 @@ const ValueProposition: React.FC = () => {
                 style={{ borderRadius: '20px' }}
                 controlsList="nodownload nofullscreen noremoteplayback"
               >
-                <source src="/promotional/promo.webm" type="video/webm" />
+                <source src={promoVideo} type="video/webm" />
                 Your browser does not support the video tag.
               </video>
 

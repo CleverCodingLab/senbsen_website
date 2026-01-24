@@ -2,17 +2,25 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Logo from "@/assets/Logo Senbsen.png";
 
-// Array of banner images from public/promotional folder
+// Import banner images from assets/promotional folder
+import banner1 from '@/assets/promotional/Package Banner 1.jpg';
+import banner2 from '@/assets/promotional/Package Banner 2.jpg';
+import banner3 from '@/assets/promotional/Package Banner 3.jpg';
+import banner1Mobile from '@/assets/promotional/Package Banner 1 M.jpg';
+import banner2Mobile from '@/assets/promotional/Package Banner 2 M.jpg';
+import banner3Mobile from '@/assets/promotional/Package Banner 3 M.jpg';
+
+// Array of banner images from assets/promotional folder
 const bannerImages = [
-    '/promotional/Package Banner 1.jpg',
-    '/promotional/Package Banner 2.jpg',
-    '/promotional/Package Banner 3.jpg'
+    banner1,
+    banner2,
+    banner3
 ];
 
 const mobilebannerImages = [
-    '/promotional/Package Banner 1 M.jpg',
-    '/promotional/Package Banner 2 M.jpg',
-    '/promotional/Package Banner 3 M.jpg'
+    banner1Mobile,
+    banner2Mobile,
+    banner3Mobile
 ];
 
 const AUTO_PLAY_INTERVAL = 5000; // 5 seconds
