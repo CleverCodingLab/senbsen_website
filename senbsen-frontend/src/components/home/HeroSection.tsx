@@ -43,6 +43,10 @@ const HeroSection = () => {
         ? currentHeroSlide.mobileImgUrl
         : currentHeroSlide.imageUrl)
       : undefined;
+  const firstImageSlide = heroSlides.find((slide) => slide.type === 'image') as HeroSlide | undefined;
+  const videoPosterSrc = isMobileViewport
+    ? (firstImageSlide?.mobileImgUrl || firstImageSlide?.imageUrl)
+    : (firstImageSlide?.imageUrl || firstImageSlide?.mobileImgUrl);
   const showBottomCta = currentHeroSlide.type === 'video' || isMobileViewport;
 
   useEffect(() => {
@@ -74,6 +78,8 @@ const HeroSection = () => {
               <motion.video
                 key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
                 src={currentVideoSrc}
+                poster={videoPosterSrc}
+                preload="auto"
                 autoPlay
                 muted
                 loop

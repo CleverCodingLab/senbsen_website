@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { type PointerEvent, useRef, useState } from 'react';
-import { ChevronLeft, Download, Play, Check, X } from 'lucide-react';
+import { ChevronLeft, Download, Loader2, Play, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { products } from '@/data/mockData';
 import { useQuoteModal } from '@/hooks/useQuoteModal';
@@ -13,6 +13,7 @@ const ProductDetail = () => {
   const { openModal } = useQuoteModal();
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isPdfDownloading, setIsPdfDownloading] = useState(false);
   const pointerStartX = useRef<number | null>(null);
 
   const product = products.find((p) => p.slug === slug);
@@ -39,7 +40,8 @@ const ProductDetail = () => {
     )
     : undefined;
   const handlePdfDownload = async () => {
-    if (!product.pdfUrl) return;
+    if (!product.pdfUrl || isPdfDownloading) return;
+    setIsPdfDownloading(true);
 
     try {
       const response = await fetch(product.pdfUrl);
@@ -57,6 +59,8 @@ const ProductDetail = () => {
     } catch {
       // Fallback if CORS blocks blob download: open PDF in a new tab.
       window.open(product.pdfUrl, '_blank', 'noopener,noreferrer');
+    } finally {
+      setIsPdfDownloading(false);
     }
   };
   const showNextImage = () => {
@@ -217,9 +221,18 @@ const ProductDetail = () => {
                 Get A Quote
               </Button>
               {product.pdfUrl && (
-                <Button variant="outline" onClick={handlePdfDownload} className="hover:text-white">
-                  <Download className="w-4 h-4 mr-2" />
-                  Download PDF
+                <Button
+                  variant="outline"
+                  onClick={handlePdfDownload}
+                  disabled={isPdfDownloading}
+                  className="hover:text-white disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isPdfDownloading ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4 mr-2" />
+                  )}
+                  {isPdfDownloading ? 'Downloading...' : 'Download PDF'}
                 </Button>
               )}
               {/* {product.videoUrl && (

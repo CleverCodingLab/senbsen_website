@@ -31,8 +31,54 @@ const AdminContacts = lazy(() => import("./pages/admin/AdminContacts"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts"));
 
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { heroSlides } from "@/data/mockData";
 
 const queryClient = new QueryClient();
+
+const preloadImage = (src?: string) =>
+  new Promise<void>((resolve) => {
+    if (!src) {
+      resolve();
+      return;
+    }
+    const img = new Image();
+    img.src = src;
+    if (img.complete) {
+      resolve();
+      return;
+    }
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+  });
+
+const preloadVideo = (src?: string) =>
+  new Promise<void>((resolve) => {
+    if (!src) {
+      resolve();
+      return;
+    }
+    const video = document.createElement("video");
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      cleanup();
+      resolve();
+    };
+    const cleanup = () => {
+      video.onloadeddata = null;
+      video.oncanplay = null;
+      video.onerror = null;
+    };
+    video.preload = "auto";
+    video.muted = true;
+    video.playsInline = true;
+    video.src = src;
+    video.onloadeddata = finish;
+    video.oncanplay = finish;
+    video.onerror = finish;
+    window.setTimeout(finish, 8000);
+  });
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -116,19 +162,62 @@ const AppLayout = () => {
   );
 };
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AuthProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <ScrollToTop />
-          <AppLayout />
-        </BrowserRouter>
-      </AuthProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  const [isBootReady, setIsBootReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const preloadCriticalAssets = async () => {
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      const videoSlide = heroSlides.find((slide) => slide.type === "video") as
+        | { videoUrl?: string; mobileVideoUrl?: string }
+        | undefined;
+      const firstImageSlide = heroSlides.find((slide) => slide.type === "image") as
+        | { imageUrl?: string; mobileImgUrl?: string }
+        | undefined;
+
+      const criticalVideoSrc = isMobile
+        ? (videoSlide?.mobileVideoUrl || videoSlide?.videoUrl)
+        : (videoSlide?.videoUrl || videoSlide?.mobileVideoUrl);
+      const criticalImageSrc = isMobile
+        ? (firstImageSlide?.mobileImgUrl || firstImageSlide?.imageUrl)
+        : (firstImageSlide?.imageUrl || firstImageSlide?.mobileImgUrl);
+
+      await Promise.all([
+        preloadImage(criticalImageSrc),
+        preloadVideo(criticalVideoSrc),
+        import("./pages/Index"),
+        new Promise((resolve) => setTimeout(resolve, 600)),
+      ]);
+
+      if (!cancelled) setIsBootReady(true);
+    };
+
+    preloadCriticalAssets();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <Toaster />
+          <Sonner />
+          {isBootReady ? (
+            <BrowserRouter>
+              <ScrollToTop />
+              <AppLayout />
+            </BrowserRouter>
+          ) : (
+            <LoadingScreen />
+          )}
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;

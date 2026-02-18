@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Youtube, Facebook, Instagram, Linkedin } from 'lucide-react';
 import { contactInfo, socialLinks } from '@/data/mockData';
+import logoImage from '@/assets/Logo Senbsen.png';
 
 const Footer = () => {
   const location = useLocation();
@@ -33,7 +34,7 @@ const Footer = () => {
             <div className="flex items-center gap-2 mb-4">
               <div className="w-25 h-25 rounded-lg flex items-center justify-center">
                 <img
-                  src="/src/assets/Logo Senbsen.png"
+                  src={logoImage}
                   alt="Senbsen India Logo"
                   className="w-full h-full object-contain rounded-md"
                 />
