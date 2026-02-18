@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, CheckCircle, Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -12,6 +12,13 @@ import { toast } from '@/hooks/use-toast';
 import { quoteFormSchema, type QuoteFormData } from '@/lib/validations';
 import { submitQuote } from '@/lib/api';
 
+const defaultValues: QuoteFormData = {
+  name: '',
+  phone: '',
+  email: '',
+  message: '',
+};
+
 const QuoteModal = () => {
   const { isOpen, closeModal } = useQuoteModal();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -22,15 +29,29 @@ const QuoteModal = () => {
     handleSubmit,
     formState: { errors },
     reset,
+    clearErrors,
   } = useForm<QuoteFormData>({
     resolver: zodResolver(quoteFormSchema),
-    defaultValues: {
-      name: '',
-      phone: '',
-      email: '',
-      message: '',
-    },
+    defaultValues,
   });
+
+  // Reset form and clear errors when modal is closed so it opens fresh next time
+  const handleClose = useCallback(() => {
+    if (isSubmitting) return;
+    reset(defaultValues);
+    clearErrors();
+    setIsSuccess(false);
+    closeModal();
+  }, [closeModal, reset, clearErrors, isSubmitting]);
+
+  // Clear form state when modal opens so we always start fresh
+  useEffect(() => {
+    if (isOpen) {
+      reset(defaultValues);
+      clearErrors();
+      setIsSuccess(false);
+    }
+  }, [isOpen, reset, clearErrors]);
 
   const onSubmit = async (data: QuoteFormData) => {
     setIsSubmitting(true);
@@ -53,7 +74,8 @@ const QuoteModal = () => {
 
         setTimeout(() => {
           setIsSuccess(false);
-          reset();
+          reset(defaultValues);
+          clearErrors();
           closeModal();
         }, 2000);
       }
@@ -83,27 +105,29 @@ const QuoteModal = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="absolute inset-0 bg-foreground/60 backdrop-blur-sm"
-            onClick={closeModal}
+            onClick={handleClose}
           />
 
-          {/* Modal */}
+          {/* Modal - border matches backdrop to hide white edge at rounded corners */}
           <motion.div
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="relative bg-card rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+            className="relative bg-card rounded-[2rem] md:rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden ring-1 ring-card"
           >
             {/* Header */}
-            <div className="bg-navy px-6 py-5">
+            <div className="bg-[#384252] px-6 py-5 rounded-t-[2rem] md:rounded-t-[2rem]">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-bold text-primary-foreground">
                   Get A Quote
                 </h2>
                 <button
-                  onClick={closeModal}
-                  className="text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+                  type="button"
+                  onClick={handleClose}
+                  className="text-primary-foreground/70 hover:text-primary-foreground transition-colors p-1 rounded-lg hover:bg-primary-foreground/10"
                   disabled={isSubmitting}
+                  aria-label="Close"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -140,7 +164,8 @@ const QuoteModal = () => {
                       {...register('name')}
                       placeholder="Enter your name"
                       disabled={isSubmitting}
-                      className="mt-1"
+                      className={`mt-1 ${errors.name ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                      aria-invalid={!!errors.name}
                     />
                     {errors.name && (
                       <p className="text-sm text-destructive mt-1">{errors.name.message}</p>
@@ -155,7 +180,8 @@ const QuoteModal = () => {
                       {...register('phone')}
                       placeholder="+91 98765 43210"
                       disabled={isSubmitting}
-                      className="mt-1"
+                      className={`mt-1 ${errors.phone ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                      aria-invalid={!!errors.phone}
                     />
                     {errors.phone && (
                       <p className="text-sm text-destructive mt-1">{errors.phone.message}</p>
@@ -170,7 +196,8 @@ const QuoteModal = () => {
                       {...register('email')}
                       placeholder="your@email.com"
                       disabled={isSubmitting}
-                      className="mt-1"
+                      className={`mt-1 ${errors.email ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                      aria-invalid={!!errors.email}
                     />
                     {errors.email && (
                       <p className="text-sm text-destructive mt-1">{errors.email.message}</p>
@@ -185,7 +212,8 @@ const QuoteModal = () => {
                       placeholder="Tell us about your requirements..."
                       rows={3}
                       disabled={isSubmitting}
-                      className="mt-1"
+                      className={`mt-1 ${errors.message ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                      aria-invalid={!!errors.message}
                     />
                     {errors.message && (
                       <p className="text-sm text-destructive mt-1">{errors.message.message}</p>
@@ -195,7 +223,7 @@ const QuoteModal = () => {
                   <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-accent hover:bg-amber-dark text-accent-foreground font-semibold"
+                    className="w-full bg-[#e54d14] text-white font-semibold hover:bg-[#ff5e1f] hover:scale-[1.02] hover:shadow-lg hover:shadow-[#e54d14]/30 transition-all duration-200 active:scale-[0.85] rounded-[2rem] md:rounded-[2rem]"
                   >
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">

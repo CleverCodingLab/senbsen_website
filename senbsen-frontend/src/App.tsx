@@ -1,9 +1,10 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import LoadingScreen from "@/components/LoadingScreen";
 
 import Navbar from "@/components/layout/Navbar";
@@ -33,6 +34,17 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 
 const queryClient = new QueryClient();
 
+// Scroll to top on route change
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+};
+
 const ProtectedAdminRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading, token } = useAuth();
 
@@ -46,38 +58,59 @@ const ProtectedAdminRoute = ({ children }: { children: React.ReactNode }) => {
 
 const AppLayout = () => {
   const location = useLocation();
-  const isPromotionalPage = location.pathname === '/' || location.pathname === '/promotional-page';
-  const isNotFoundPage = location.pathname !== '/';
-
-
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const [showEntranceMask, setShowEntranceMask] = useState(true);
 
-  // here i disable the link remove  && false for enable
-  if (isAdminRoute && false) {
+  useEffect(() => {
+    const timer = setTimeout(() => setShowEntranceMask(false), 350);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Handle admin routes
+  if (isAdminRoute) {
     return (
-      <Routes>
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
-        <Route path="/admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
-        <Route path="/admin/quotes" element={<ProtectedAdminRoute><AdminQuotes /></ProtectedAdminRoute>} />
-        <Route path="/admin/contacts" element={<ProtectedAdminRoute><AdminContacts /></ProtectedAdminRoute>} />
-        <Route path="/admin/products" element={<ProtectedAdminRoute><AdminProducts /></ProtectedAdminRoute>} />
-        <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
-      </Routes>
+      <Suspense fallback={<LoadingScreen />}>
+        <Routes>
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
+          <Route path="/admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
+          <Route path="/admin/quotes" element={<ProtectedAdminRoute><AdminQuotes /></ProtectedAdminRoute>} />
+          <Route path="/admin/contacts" element={<ProtectedAdminRoute><AdminContacts /></ProtectedAdminRoute>} />
+          <Route path="/admin/products" element={<ProtectedAdminRoute><AdminProducts /></ProtectedAdminRoute>} />
+          <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
+        </Routes>
+      </Suspense>
     );
   }
 
   return (
     <>
-      {!isPromotionalPage && !isNotFoundPage && <Navbar />}
+      <AnimatePresence>
+        {showEntranceMask && (
+          <motion.div
+            key="app-entrance-mask"
+            className="fixed inset-0 z-[9998] bg-[#0f1419] pointer-events-none"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+          />
+        )}
+      </AnimatePresence>
+      <Navbar />
       <Suspense fallback={<LoadingScreen />}>
         <Routes>
-          <Route path="/" element={<PromotionalPage />} />
+          <Route path="/" element={<Index />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/products/:slug" element={<ProductDetail />} />
+          {/* <Route path="/videos" element={<Videos />} /> */}
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/promotional-page" element={<PromotionalPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-      {!isPromotionalPage && <Footer />}
-      {!isPromotionalPage && !isNotFoundPage && <FloatingButtons />}
+      <Footer />
+      <FloatingButtons />
       <QuoteModal />
     </>
   );
@@ -90,6 +123,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ScrollToTop />
           <AppLayout />
         </BrowserRouter>
       </AuthProvider>

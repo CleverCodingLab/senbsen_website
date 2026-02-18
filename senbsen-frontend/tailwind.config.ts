@@ -14,6 +14,9 @@ export default {
       },
     },
     extend: {
+      transitionDuration: {
+        '400': '400ms',
+      },
       fontFamily: {
         sans: ['Google Sans', 'sans-serif'],
         display: ['Google Sans', 'sans-serif'],
@@ -61,6 +64,14 @@ export default {
           "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
+        },
+        team: {
+          orange: "hsl(var(--team-orange))",
+          slate: "hsl(var(--team-slate))",
+          teal: "hsl(var(--team-teal))",
+          coral: "hsl(var(--team-coral))",
+          sky: "hsl(var(--team-sky))",
+          mint: "hsl(var(--team-mint))",
         },
         navy: {
           DEFAULT: "hsl(var(--navy))",

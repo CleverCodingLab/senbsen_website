@@ -1,15 +1,44 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Search, Filter, ArrowRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { categories, products } from '@/data/mockData';
+import factoryImage from '@/assets/factory-floor.jpg';
+
+// Skeleton component for product cards
+const ProductCardSkeleton = () => (
+  <div className="card-industrial rounded-xl overflow-hidden bg-card animate-pulse">
+    <div className="aspect-[4/3] bg-muted"></div>
+    <div className="p-4">
+      <div className="h-3 bg-muted rounded w-16 mb-2"></div>
+      <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
+      <div className="h-3 bg-muted rounded w-full mb-1"></div>
+      <div className="h-3 bg-muted rounded w-2/3 mb-4"></div>
+      <div className="h-4 bg-muted rounded w-20"></div>
+    </div>
+  </div>
+);
+
+const INITIAL_PRODUCTS_COUNT = 24;
+const LOAD_MORE_COUNT = 24;
 
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [visibleProductsCount, setVisibleProductsCount] = useState(INITIAL_PRODUCTS_COUNT);
+  const throttleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Simulate loading
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 800); // 800ms loading time
+    return () => clearTimeout(timer);
+  }, []);
 
   const activeCategory = searchParams.get('category') || 'all';
 
@@ -32,6 +61,58 @@ const Products = () => {
     return result;
   }, [activeCategory, searchQuery]);
 
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleProductsCount),
+    [filteredProducts, visibleProductsCount]
+  );
+
+  // Reset visible count on filter/search change
+  useEffect(() => {
+    setVisibleProductsCount(INITIAL_PRODUCTS_COUNT);
+  }, [activeCategory, searchQuery]);
+
+  // Throttled infinite scroll loader
+  useEffect(() => {
+    const handleScroll = () => {
+      if (isLoading || visibleProductsCount >= filteredProducts.length) return;
+
+      if (throttleTimeoutRef.current) return;
+      throttleTimeoutRef.current = setTimeout(() => {
+        const nearBottom =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 240;
+
+        if (nearBottom) {
+          setVisibleProductsCount((prev) =>
+            Math.min(prev + LOAD_MORE_COUNT, filteredProducts.length)
+          );
+        }
+
+        if (throttleTimeoutRef.current) {
+          clearTimeout(throttleTimeoutRef.current);
+          throttleTimeoutRef.current = null;
+        }
+      }, 200);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (throttleTimeoutRef.current) {
+        clearTimeout(throttleTimeoutRef.current);
+        throttleTimeoutRef.current = null;
+      }
+    };
+  }, [filteredProducts.length, isLoading, visibleProductsCount]);
+
+  // Calculate real product counts for each category
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    categories.forEach(category => {
+      counts[category.slug] = products.filter(product => product.categorySlug === category.slug).length;
+    });
+    return counts;
+  }, [categories, products]);
+
   const handleCategoryChange = (slug: string) => {
     if (slug === 'all') {
       searchParams.delete('category');
@@ -43,22 +124,32 @@ const Products = () => {
   };
 
   return (
-    <main className="min-h-screen pt-2 md:pt-3">
-      {/* Page Header */}
-      <section className="px-2 md:px-3">
-        <div className="bg-navy/95 backdrop-blur-xl rounded-2xl border border-border/30 py-12 md:py-16 pt-24 md:pt-28">
-          <div className="container mx-auto px-4">
+    <main className="min-h-screen">
+      {/* Hero Section - same padding & structure as home HeroSection */}
+      <section className="relative p-2 md:p-[6px]">
+        <div className="relative h-[18vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">
+          {/* Background Image */}
+          <div className="absolute inset-0">
+            <img
+              src={factoryImage}
+              alt="Manufacturing facility"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 hero-overlay" />
+          </div>
+          {/* Content */}
+          <div className="relative h-full flex items-center justify-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="text-center"
+              transition={{ duration: 0.6 }}
+              className="text-center pt-16"
             >
-              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-primary-foreground mb-4">
-                Our Products
+              <h1 className="font-display text-2xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-2">
+                Our Machines
               </h1>
-              <p className="text-primary-foreground/70 text-lg max-w-2xl mx-auto">
-                Discover our complete range of advanced woodworking machines designed for precision and efficiency.
+              <p className="text-sm md:text-xl text-primary-foreground/80 max-w-2xl mx-auto px-4">
+                Discover our complete range of advanced woodworking machines.
               </p>
             </motion.div>
           </div>
@@ -81,11 +172,10 @@ const Products = () => {
 
           {/* Sidebar */}
           <aside
-            className={`lg:w-64 flex-shrink-0 ${
-              isMobileFilterOpen ? 'block' : 'hidden lg:block'
-            }`}
+            className={`lg:w-64 flex-shrink-0 ${isMobileFilterOpen ? 'block' : 'hidden lg:block'
+              }`}
           >
-            <div className="sticky top-24 space-y-6">
+            <div className="sticky top-16 space-y-6">
               {/* Search */}
               <div>
                 <h3 className="font-display font-semibold text-foreground mb-3">
@@ -105,17 +195,16 @@ const Products = () => {
 
               {/* Categories */}
               <div>
-                <h3 className="font-display font-semibold text-foreground mb-3">
+                <h3 className="font-display font-semibold text-foreground text-sm mb-2">
                   Categories
                 </h3>
-                <div className="space-y-1">
+                <div className="space-y-1 max-h-[68vh] overflow-y-auto pr-1">
                   <button
                     onClick={() => handleCategoryChange('all')}
-                    className={`w-full text-left px-4 py-2.5 rounded-lg transition-colors ${
-                      activeCategory === 'all'
-                        ? 'bg-accent text-accent-foreground font-medium'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                    }`}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm leading-tight transition-colors ${activeCategory === 'all'
+                      ? 'bg-accent text-white font-medium'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                      }`}
                   >
                     All Products
                   </button>
@@ -123,15 +212,14 @@ const Products = () => {
                     <button
                       key={category.id}
                       onClick={() => handleCategoryChange(category.slug)}
-                      className={`w-full text-left px-4 py-2.5 rounded-lg transition-colors ${
-                        activeCategory === category.slug
-                          ? 'bg-accent text-accent-foreground font-medium'
-                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                      }`}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-sm leading-tight transition-colors ${activeCategory === category.slug
+                        ? 'bg-accent text-white font-medium'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        }`}
                     >
                       {category.name}
                       <span className="text-xs ml-2 opacity-70">
-                        ({category.productCount})
+                        ({categoryCounts[category.slug] || 0})
                       </span>
                     </button>
                   ))}
@@ -146,15 +234,32 @@ const Products = () => {
               <p className="text-muted-foreground">
                 Showing{' '}
                 <span className="font-medium text-foreground">
+                  {visibleProducts.length}
+                </span>{' '}
+                of{' '}
+                <span className="font-medium text-foreground">
                   {filteredProducts.length}
                 </span>{' '}
                 products
               </p>
             </div>
 
-            {filteredProducts.length > 0 ? (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProducts.map((product, index) => (
+            {isLoading ? (
+              <div className="grid sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <motion.div
+                    key={`skeleton-${index}`}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    <ProductCardSkeleton />
+                  </motion.div>
+                ))}
+              </div>
+            ) : filteredProducts.length > 0 ? (
+              <div className="grid sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+                {visibleProducts.map((product, index) => (
                   <motion.div
                     key={product.id}
                     initial={{ opacity: 0, y: 20 }}
@@ -166,7 +271,7 @@ const Products = () => {
                       className="group block"
                     >
                       <div className="card-industrial rounded-xl overflow-hidden bg-card">
-                        <div className="aspect-square bg-muted overflow-hidden">
+                        <div className="aspect-[5/4] bg-muted overflow-hidden">
                           <img
                             src={product.image}
                             alt={product.name}
@@ -184,9 +289,9 @@ const Products = () => {
                           <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
                             {product.shortDescription}
                           </p>
-                          <span className="inline-flex items-center text-sm font-medium text-accent group-hover:gap-2 transition-all">
+                          <span className="inline-flex items-center text-sm font-medium text-accent group-hover:gap-2 transition-all duration-300 ease-out">
                             View Details
-                            <ArrowRight className="w-4 h-4 ml-1" />
+                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 ease-out" />
                           </span>
                         </div>
                       </div>
@@ -218,3 +323,4 @@ const Products = () => {
 };
 
 export default Products;
+

@@ -1,14 +1,14 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
 import { Award, Clock, Wrench, Users } from 'lucide-react';
-import factoryImage from '@/assets/factory-floor.jpg';
+import factoryImage from '@/assets/Artboard 2.jpg';
 
 const useCountUp = (end: number, duration: number = 2000, start: boolean = false) => {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (!start) return;
-    
+
     let startTime: number;
     let animationFrame: number;
 
@@ -64,18 +64,18 @@ const AboutSection = () => {
                 className="w-full h-auto object-cover"
                 loading="lazy"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent" />
+              {/* <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent" /> */}
             </div>
-            
+
             {/* Experience Badge */}
             <motion.div
               initial={{ scale: 0, opacity: 0 }}
               animate={isInView ? { scale: 1, opacity: 1 } : {}}
               transition={{ delay: 0.5, type: 'spring', stiffness: 200 }}
-              className="absolute -bottom-6 -right-6 md:right-8 bg-accent text-accent-foreground p-6 rounded-2xl shadow-accent-glow"
+              className="absolute -bottom-4 -right-3 md:-bottom-6 md:right-8 bg-accent text-white p-4 md:p-6 rounded-xl md:rounded-2xl shadow-accent-glow"
             >
-              <span className="font-display text-4xl font-bold block">15+</span>
-              <span className="text-sm font-medium">Years of Excellence</span>
+              <span className="font-display text-2xl md:text-4xl font-bold block">15+</span>
+              <span className="text-xs md:text-sm font-medium">Years of Excellence</span>
             </motion.div>
           </motion.div>
 
@@ -88,7 +88,7 @@ const AboutSection = () => {
             <span className="inline-block px-4 py-1.5 bg-accent/10 text-accent rounded-full text-sm font-medium mb-4">
               About Senbsen India
             </span>
-            
+
             <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
               Crafting the Future of{' '}
               <span className="text-accent">Woodworking</span>

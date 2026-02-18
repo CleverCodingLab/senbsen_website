@@ -1,18 +1,56 @@
-import { useState, useEffect, Suspense, lazy } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import heroImage from '@/assets/hero-machine.jpg';
 import { heroSlides } from '@/data/mockData';
+
+interface HeroSlide {
+  id: string;
+  type: 'image' | 'video';
+  title: string;
+  subtitle: string;
+  catchyText?: string;
+  cta: string;
+  ctaLink: string;
+  videoUrl?: string;
+  mobileVideoUrl?: string;
+  imageUrl?: string;
+  mobileImgUrl?: string;
+}
 const HeroSection = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const currentHeroSlide = heroSlides[currentSlide] as HeroSlide;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches);
+    updateViewport();
+    mediaQuery.addEventListener('change', updateViewport);
+    return () => mediaQuery.removeEventListener('change', updateViewport);
+  }, []);
+
+  const currentVideoSrc =
+    currentHeroSlide.type === 'video'
+      ? (isMobileViewport && currentHeroSlide.mobileVideoUrl
+        ? currentHeroSlide.mobileVideoUrl
+        : currentHeroSlide.videoUrl)
+      : undefined;
+  const currentImageSrc =
+    currentHeroSlide.type === 'image'
+      ? (isMobileViewport && currentHeroSlide.mobileImgUrl
+        ? currentHeroSlide.mobileImgUrl
+        : currentHeroSlide.imageUrl)
+      : undefined;
+  const showBottomCta = currentHeroSlide.type === 'video' || isMobileViewport;
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % heroSlides.length);
-    }, 6000);
+    }, currentSlide === 0 ? 20000 : 6000); // 20 seconds for video, 6 seconds for images
     return () => clearInterval(timer);
-  }, []);
+  }, [currentSlide]);
   const nextSlide = () => {
     setCurrentSlide(prev => (prev + 1) % heroSlides.length);
   };
@@ -26,17 +64,59 @@ const HeroSection = () => {
     });
   };
   return (
-    <section className="relative h-screen min-h-[600px] p-2 md:p-3">
+    <section className="relative h-screen min-h-[600px] p-2 md:p-[6px]">
       {/* Rounded Container */}
-      <div className="relative w-full h-full rounded-[2rem] md:rounded-[3rem] overflow-hidden border-2 border-border/30">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <img src={heroImage} alt="Industrial woodworking machinery" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 hero-overlay" />
+      <div className="relative w-full h-full rounded-[2rem] md:rounded-[3rem] overflow-hidden bg-[#1d2228]">
+        {/* Background Media */}
+        <div className="absolute inset-0 bg-[#1d2228]">
+          <AnimatePresence mode="wait">
+            {currentHeroSlide.type === 'video' ? (
+              <motion.video
+                key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
+                src={currentVideoSrc}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-cover"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+                onError={(e) => console.log('Video failed to load:', e)}
+              />
+            ) : (
+              <motion.img
+                key={`image-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
+                src={currentImageSrc}
+                alt="Industrial woodworking machinery"
+                className="w-full h-full object-cover"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+              />
+            )}
+          </AnimatePresence>
+
+          {/* Base black tint */}
+          {/* <div className="absolute inset-0 bg-black/40 pointer-events-none" /> */}
+
+          {/* Transition shade: always starts from full black to avoid grey flash */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`transition-${currentSlide}`}
+              className="absolute inset-0 bg-black pointer-events-none"
+              initial={{ opacity: 1 }}
+              animate={{ opacity: 0 }}
+              exit={{ opacity: 1 }}
+              transition={{ duration: 0.75, ease: 'easeInOut' }}
+            />
+          </AnimatePresence>
         </div>
 
         {/* Content */}
-        <div className="relative h-full flex items-center px-8 md:px-16 lg:px-24">
+        <div className="relative h-full flex items-start md:items-center px-5 md:px-16 lg:px-24 pt-[100px] md:pt-0">
           <AnimatePresence mode="wait">
             <motion.div key={currentSlide} initial={{
               opacity: 0,
@@ -49,19 +129,23 @@ const HeroSection = () => {
               y: -30
             }} transition={{
               duration: 0.6
-            }} className="max-w-3xl">
-              <motion.span initial={{
-                opacity: 0,
-                x: -20
-              }} animate={{
-                opacity: 1,
-                x: 0
-              }} transition={{
-                delay: 0.2
-              }} className="inline-block px-4 py-1.5 bg-accent/20 text-accent rounded-full text-sm font-medium mb-6">
-                Advanced Woodworking Solutions
-              </motion.span>
-              
+            }} className="max-w-3xl w-full mt-0 md:mt-12">
+
+
+              {currentHeroSlide.type !== 'video' && (
+                <motion.span initial={{
+                  opacity: 0,
+                  x: -20
+                }} animate={{
+                  opacity: 1,
+                  x: 0
+                }} transition={{
+                  delay: 0.2
+                }} className="inline-block px-4 py-1.5 bg-accent/20 text-accent rounded-full text-sm font-medium mb-6">
+                  Advanced Woodworking Solutions
+                </motion.span>
+              )}
+
               <motion.h1 initial={{
                 opacity: 0,
                 y: 20
@@ -71,9 +155,9 @@ const HeroSection = () => {
               }} transition={{
                 delay: 0.3
               }} className="font-display text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-primary-foreground mb-6 leading-tight">
-                {heroSlides[currentSlide].title}
+                {currentHeroSlide.title}
               </motion.h1>
-              
+
               <motion.p initial={{
                 opacity: 0,
                 y: 20
@@ -83,30 +167,54 @@ const HeroSection = () => {
               }} transition={{
                 delay: 0.4
               }} className="text-xl md:text-2xl text-primary-foreground/80 mb-8 max-w-2xl">
-                {heroSlides[currentSlide].subtitle}
+                {currentHeroSlide.subtitle}
               </motion.p>
 
-              <motion.div initial={{
-                opacity: 0,
-                y: 20
-              }} animate={{
-                opacity: 1,
-                y: 0
-              }} transition={{
-                delay: 0.5
-              }} className="flex flex-wrap gap-4">
-                <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
-                  <Link to={heroSlides[currentSlide].ctaLink}>
-                    {heroSlides[currentSlide].cta}
-                  </Link>
-                </Button>
-                <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
-                  <Link to="/contact">Contact Us</Link>
-                </Button>
-              </motion.div>
+              {/* CTA Buttons for image slides */}
+              {currentSlide !== 0 && !isMobileViewport && (
+                <motion.div initial={{
+                  opacity: 0,
+                  y: 20
+                }} animate={{
+                  opacity: 1,
+                  y: 0
+                }} transition={{
+                  delay: 0.5
+                }} className="flex flex-wrap gap-4">
+                  <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
+                    <Link to={currentHeroSlide.ctaLink}>
+                      {currentHeroSlide.cta}
+                    </Link>
+                  </Button>
+                  <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
+                    <Link to="/contact">Contact Us</Link>
+                  </Button>
+                </motion.div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
+
+        {/* CTA Buttons for video slide - centered at bottom */}
+        {showBottomCta && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="absolute inset-x-0 bottom-[200px] md:bottom-36 z-20 flex justify-center px-4"
+          >
+            <div className="flex flex-wrap justify-center gap-4">
+              <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
+                <Link to={currentHeroSlide.ctaLink}>
+                  {currentHeroSlide.cta}
+                </Link>
+              </Button>
+              <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
+                <Link to="/contact">Contact Us</Link>
+              </Button>
+            </div>
+          </motion.div>
+        )}
 
         {/* Navigation Arrows */}
         <div className="absolute bottom-1/2 translate-y-1/2 left-6 right-6 flex justify-between pointer-events-none">
@@ -121,21 +229,21 @@ const HeroSection = () => {
         {/* Slide Indicators */}
         <div className="absolute bottom-24 left-1/2 -translate-x-1/2 flex gap-2">
           {heroSlides.map((_, index) => (
-            <button 
-              key={index} 
-              onClick={() => setCurrentSlide(index)} 
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${index === currentSlide ? 'w-8 bg-accent' : 'bg-primary-foreground/40 hover:bg-primary-foreground/60'}`} 
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              className={`w-2 h-2 rounded-full transition-all duration-300 ${index === currentSlide ? 'w-8 bg-accent' : 'bg-primary-foreground/40 hover:bg-primary-foreground/60'}`}
             />
           ))}
         </div>
 
         {/* Scroll Indicator */}
-        <motion.button 
-          onClick={scrollToNext} 
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 text-primary-foreground/70 hover:text-primary-foreground transition-colors" 
+        <motion.button
+          onClick={scrollToNext}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 text-primary-foreground/70 hover:text-primary-foreground transition-colors"
           animate={{
             y: [0, 8, 0]
-          }} 
+          }}
           transition={{
             duration: 1.5,
             repeat: Infinity

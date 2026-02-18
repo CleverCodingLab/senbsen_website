@@ -4,7 +4,7 @@ import { Resend } from 'resend';
 import { prisma } from '../utils/database';
 import { ApiResponse, LeadData, QuoteData, ContactData } from '../types';
 import { formatIST } from '../utils/time';
-import { appendLeadToSheet } from '../utils/googleSheets';
+import { appendLeadToSheet, appendQuoteToSheet, appendContactToSheet } from '../utils/googleSheets';
 
 // Validation rules
 export const validateLead = [
@@ -223,6 +223,22 @@ export const submitQuote = async (req: Request, res: Response<ApiResponse>): Pro
       },
     });
 
+    // Append to Google Sheet
+    const quoteRow = [
+      quote.name,
+      quote.phone,
+      quote.email,
+      quote.message || '',
+      quote.productId || '',
+      formatIST(new Date())
+    ];
+    try {
+      await appendQuoteToSheet(quoteRow);
+    } catch (sheetError) {
+      console.error('Failed to append to Google Sheet, but continuing with quote creation:', sheetError);
+      // Don't fail the entire request if Google Sheets fails - quote is still saved to database
+    }
+
     // Send admin email
     const emailHtml = `
       <h2>New Quote Request</h2>
@@ -233,11 +249,11 @@ export const submitQuote = async (req: Request, res: Response<ApiResponse>): Pro
       <p><strong>Time:</strong> ${formatIST(new Date())}</p>
     `;
 
-    await sendAdminEmail(`New Quote Request: ${quoteData.name}`, emailHtml);
+    // await sendAdminEmail(`New Quote Request: ${quoteData.name}`, emailHtml);
 
     // Send WhatsApp auto-reply
-    const whatsappMessage = `Thanks for requesting a quote, ${quoteData.name}! Our team will revert you back shortly with the best pricing. For immediate assistance, call +91 98765 43210.`;
-    await sendWhatsAppMessage(quoteData.phone, whatsappMessage);
+    // const whatsappMessage = `Thanks for requesting a quote, ${quoteData.name}! Our team will revert you back shortly with the best pricing. For immediate assistance, call +91 98765 43210.`;
+    // await sendWhatsAppMessage(quoteData.phone, whatsappMessage);
 
     res.json({
       success: true,
@@ -269,6 +285,21 @@ export const submitContact = async (req: Request, res: Response<ApiResponse>): P
         message: contactData.message.trim(),
       },
     });
+
+    // Append to Google Sheet
+    const contactRow = [
+      contact.name,
+      contact.email,
+      contact.subject,
+      contact.message,
+      formatIST(new Date())
+    ];
+    try {
+      await appendContactToSheet(contactRow);
+    } catch (sheetError) {
+      console.error('Failed to append to Google Sheet, but continuing with contact creation:', sheetError);
+      // Don't fail the entire request if Google Sheets fails - contact is still saved to database
+    }
 
     // Send admin email
     const emailHtml = `

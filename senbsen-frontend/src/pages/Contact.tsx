@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle, Loader2 } from 'lucide-react';
+import { MapPin, Phone, Mail, Send, CheckCircle, Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { contactInfo } from '@/data/mockData';
 import { toast } from '@/hooks/use-toast';
 import { contactFormSchema, type ContactFormData } from '@/lib/validations';
 import { submitContact } from '@/lib/api';
+import heroImage from '@/assets/about-us.jpg';
+import contactUsImage from '@/assets/contact-us.jpg';
 
 const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -86,30 +88,34 @@ const Contact = () => {
       action: () =>
         'https://maps.google.com/?q=' + encodeURIComponent(contactInfo.address),
     },
-    {
-      icon: Clock,
-      title: 'Working Hours',
-      content: [contactInfo.workingHours],
-      action: null,
-    },
   ];
 
   return (
-    <main className="min-h-screen pt-2 md:pt-3">
-      {/* Header */}
-      <section className="px-2 md:px-3">
-        <div className="bg-navy/95 backdrop-blur-xl rounded-2xl border border-border/30 py-12 md:py-16 pt-24 md:pt-28">
-          <div className="container mx-auto px-4">
+    <main className="min-h-screen">
+      {/* Hero Section - same padding & structure as home HeroSection */}
+      <section className="relative p-2 md:p-[6px]">
+        <div className="relative h-[18vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">
+          {/* Background Image */}
+          <div className="absolute inset-0">
+            <img
+              src={heroImage}
+              alt="Manufacturing facility"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 hero-overlay" />
+          </div>
+          {/* Content */}
+          <div className="relative h-full flex items-center justify-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="text-center"
+              transition={{ duration: 0.6 }}
+              className="text-center pt-16"
             >
-              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-primary-foreground mb-4">
+              <h1 className="font-display text-2xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-2">
                 Contact Us
               </h1>
-              <p className="text-primary-foreground/70 text-lg max-w-2xl mx-auto">
+              <p className="text-sm md:text-xl text-primary-foreground/80 max-w-2xl mx-auto px-4">
                 Have questions about our machines? We're here to help. Reach out to us anytime.
               </p>
             </motion.div>
@@ -120,7 +126,7 @@ const Contact = () => {
       {/* Contact Cards */}
       <section className="py-12 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {contactCards.map((card, index) => (
               <motion.div
                 key={card.title}
@@ -157,27 +163,21 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* Map and Form */}
+      {/* Image and Form */}
       <section className="py-12 md:py-16">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-            {/* Map */}
+            {/* Contact Image */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="font-display text-2xl font-bold text-foreground mb-4">
-                Our Location
-              </h2>
               <div className="rounded-2xl overflow-hidden border border-border h-[400px] lg:h-full">
-                <iframe
-                  src={contactInfo.mapEmbedUrl}
-                  className="w-full h-full min-h-[400px]"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
+                <img
+                  src={contactUsImage}
+                  alt="Contact Senbsen India"
+                  className="w-full h-full object-cover min-h-[400px]"
                 />
               </div>
             </motion.div>
@@ -272,7 +272,7 @@ const Contact = () => {
                     <Button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full bg-accent hover:bg-amber-dark text-accent-foreground font-semibold"
+                      className="w-full bg-accent hover:bg-accent/90 text-white font-semibold"
                     >
                       {isSubmitting ? (
                         <span className="flex items-center gap-2">

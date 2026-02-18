@@ -1,16 +1,19 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { type PointerEvent, useRef, useState } from 'react';
 import { ChevronLeft, Download, Play, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { products } from '@/data/mockData';
 import { useQuoteModal } from '@/hooks/useQuoteModal';
+import factoryImage from '@/assets/factory-floor.jpg';
+import themeImage from '@/assets/pdp-banner.jpg';
 
 const ProductDetail = () => {
-  const { slug } = useParams();
+  const { slug } = useParams<{ slug: string }>();
   const { openModal } = useQuoteModal();
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const pointerStartX = useRef<number | null>(null);
 
   const product = products.find((p) => p.slug === slug);
 
@@ -29,8 +32,87 @@ const ProductDetail = () => {
     );
   }
 
+  const heroBgImage = product.images?.[0] || product.image || factoryImage;
+  const pdfFileName = product.pdfUrl
+    ? decodeURIComponent(
+      product.pdfUrl.split('/').pop()?.split('?')[0] || `${product.slug}.pdf`
+    )
+    : undefined;
+  const handlePdfDownload = async () => {
+    if (!product.pdfUrl) return;
+
+    try {
+      const response = await fetch(product.pdfUrl);
+      if (!response.ok) throw new Error('Failed to fetch PDF');
+
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = pdfFileName || `${product.slug}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch {
+      // Fallback if CORS blocks blob download: open PDF in a new tab.
+      window.open(product.pdfUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+  const showNextImage = () => {
+    setActiveImageIndex((prev) => (prev + 1) % product.images.length);
+  };
+  const showPrevImage = () => {
+    setActiveImageIndex((prev) =>
+      (prev - 1 + product.images.length) % product.images.length
+    );
+  };
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    pointerStartX.current = e.clientX;
+  };
+  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (pointerStartX.current === null) return;
+
+    const swipeDistance = pointerStartX.current - e.clientX;
+    const swipeThreshold = 30;
+
+    if (swipeDistance > swipeThreshold) showNextImage();
+    if (swipeDistance < -swipeThreshold) showPrevImage();
+
+    pointerStartX.current = null;
+  };
+
   return (
-    <main className="min-h-screen pt-20 md:pt-24">
+    <main className="min-h-screen">
+      {/* Hero Section - same as Products / Contact */}
+      <section className="relative p-2 md:p-[6px]">
+        <div className="relative h-[18vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">
+          <div className="absolute inset-0">
+            <img
+              src={themeImage}
+              alt={product.name}
+              className="w-full h-full object-cover"
+            />
+            {/* <div className="absolute inset-0 hero-overlay" /> */}
+          </div>
+          <div className="relative h-full flex items-center justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-center pt-8"
+            >
+              <h1 className="font-display text-2xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-2">
+                {product.name}
+              </h1>
+              <p className="text-sm md:text-xl text-primary-foreground/80 max-w-2xl mx-auto px-4">
+                {product.category}
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* Breadcrumb */}
       <div className="bg-muted/30 border-b border-border">
         <div className="container mx-auto px-4 py-4">
@@ -51,21 +133,27 @@ const ProductDetail = () => {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
+      <div className="container mx-auto px-4 py-6 md:py-8">
+        <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6 lg:gap-8">
           {/* Image Gallery */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="space-y-4">
+            <div className="space-y-3">
               {/* Main Image */}
-              <div className="aspect-square rounded-2xl overflow-hidden bg-muted">
+              <div
+                className="aspect-[4/3] rounded-2xl overflow-hidden bg-muted"
+                onPointerDown={handlePointerDown}
+                onPointerUp={handlePointerUp}
+                style={{ touchAction: 'pan-y' }}
+              >
                 <img
                   src={product.images[activeImageIndex]}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover select-none"
+                  draggable={false}
                 />
               </div>
 
@@ -75,11 +163,10 @@ const ProductDetail = () => {
                   <button
                     key={index}
                     onClick={() => setActiveImageIndex(index)}
-                    className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors ${
-                      activeImageIndex === index
-                        ? 'border-accent'
-                        : 'border-transparent hover:border-muted-foreground/30'
-                    }`}
+                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${activeImageIndex === index
+                      ? 'border-accent'
+                      : 'border-transparent hover:border-muted-foreground/30'
+                      }`}
                   >
                     <img
                       src={image}
@@ -97,44 +184,45 @@ const ProductDetail = () => {
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
+            className="lg:max-w-[560px]"
           >
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-1 text-accent hover:underline text-sm font-medium mb-4"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Back to Products
-            </Link>
+            <div className="flex items-center gap-4 mb-6">
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-1 text-accent hover:underline text-sm font-medium"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Back to Products
+              </Link>
 
-            <span className="inline-block px-3 py-1 bg-accent/10 text-accent rounded-full text-sm font-medium mb-4">
-              {product.category}
-            </span>
+              <span className="inline-block px-3 py-1 bg-accent/10 text-accent rounded-full text-sm font-medium">
+                {product.category}
+              </span>
+            </div>
 
-            <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">
+            <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
               {product.name}
             </h1>
 
-            <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
+            <p className="text-lg text-muted-foreground mb-4 leading-relaxed">
               {product.fullDescription}
             </p>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap gap-3 mb-8">
+            <div className="flex flex-wrap gap-3 mb-6">
               <Button
                 onClick={openModal}
-                className="bg-accent hover:bg-amber-dark text-accent-foreground font-semibold shadow-accent-glow"
+                className="bg-foreground hover:bg-accent text-white font-semibold shadow-accent-glow"
               >
                 Get A Quote
               </Button>
               {product.pdfUrl && (
-                <Button variant="outline" asChild>
-                  <a href={product.pdfUrl} download>
-                    <Download className="w-4 h-4 mr-2" />
-                    Download PDF
-                  </a>
+                <Button variant="outline" onClick={handlePdfDownload} className="hover:text-white">
+                  <Download className="w-4 h-4 mr-2" />
+                  Download PDF
                 </Button>
               )}
-              {product.videoUrl && (
+              {/* {product.videoUrl && (
                 <Button
                   variant="outline"
                   onClick={() => setIsVideoOpen(true)}
@@ -142,12 +230,12 @@ const ProductDetail = () => {
                   <Play className="w-4 h-4 mr-2" />
                   Watch Video
                 </Button>
-              )}
+              )} */}
             </div>
 
             {/* Features */}
-            <div className="mb-8">
-              <h3 className="font-display font-semibold text-lg text-foreground mb-4">
+            <div className="mb-6">
+              <h3 className="font-display font-semibold text-lg text-foreground mb-3">
                 Key Features
               </h3>
               <ul className="space-y-2">
@@ -161,8 +249,8 @@ const ProductDetail = () => {
             </div>
 
             {/* Specifications */}
-            <div>
-              <h3 className="font-display font-semibold text-lg text-foreground mb-4">
+            {/* <div>
+              <h3 className="font-display font-semibold text-lg text-foreground mb-3">
                 Specifications
               </h3>
               <div className="bg-muted/50 rounded-xl p-4">
@@ -171,8 +259,8 @@ const ProductDetail = () => {
                     {Object.entries(product.specifications).map(
                       ([key, value], index) => (
                         <tr key={key} className="border-b border-border last:border-0">
-                          <td className="py-3 text-muted-foreground">{key}</td>
-                          <td className="py-3 text-foreground font-medium text-right">
+                          <td className="py-2 text-muted-foreground">{key}</td>
+                          <td className="py-2 text-foreground font-medium text-right">
                             {value}
                           </td>
                         </tr>
@@ -181,7 +269,7 @@ const ProductDetail = () => {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </div> */}
           </motion.div>
         </div>
       </div>

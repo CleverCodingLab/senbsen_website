@@ -124,6 +124,162 @@ async function getOrCreateAvailableSheet(sheets: any, spreadsheetId: string, bas
   return newSheetName;
 }
 
+export async function appendQuoteToSheet(quoteData: string[]) {
+  const QUOTES_SPREADSHEET_ID = process.env.GOOGLE_SHEET_QUOTES_ID;
+  const QUOTES_SHEET_NAME = 'Quotes';
+
+  if (!QUOTES_SPREADSHEET_ID) {
+    console.error("Google Quotes Sheet ID not configured.");
+    throw new Error("GOOGLE_SHEET_QUOTES_ID environment variable is required");
+  }
+
+  if (!process.env.GOOGLE_CLIENT_EMAIL) {
+    console.error("Google Client Email not configured.");
+    throw new Error("GOOGLE_CLIENT_EMAIL environment variable is required");
+  }
+
+  if (!process.env.GOOGLE_PRIVATE_KEY) {
+    console.error("Google Private Key not configured.");
+    throw new Error("GOOGLE_PRIVATE_KEY environment variable is required");
+  }
+
+  try {
+
+    const client = await auth.getClient();
+
+    const sheets = google.sheets({
+
+      version: 'v4',
+
+      auth: client as any,
+
+    });
+
+    // Get or create available sheet
+    const currentSheetName = await getOrCreateAvailableSheet(sheets, QUOTES_SPREADSHEET_ID, QUOTES_SHEET_NAME);
+
+    // Get the current number of rows to calculate next serial number
+    const response = await sheets.spreadsheets.values.get({
+      spreadsheetId: QUOTES_SPREADSHEET_ID,
+      range: currentSheetName,
+    });
+
+    const rows = response.data.values || [];
+    // Subtract 1 for header row, then add 1 for the next serial number
+    const nextSerialNumber = rows.length > 0 ? rows.length : 1;
+
+    // Prepend serial number to the quote data
+    const dataWithSerial = [nextSerialNumber.toString(), ...quoteData];
+
+    await sheets.spreadsheets.values.append({
+
+      spreadsheetId: QUOTES_SPREADSHEET_ID,
+
+      range: `${currentSheetName}!A2`,
+
+      valueInputOption: 'USER_ENTERED',
+
+      requestBody: {
+
+        values: [dataWithSerial],
+
+      },
+
+    });
+
+    console.log(`Quote appended to Google Sheet "${currentSheetName}" successfully with Serial No: ${nextSerialNumber}`);
+
+  } catch (error: any) {
+
+    console.error('Error appending to Google Sheet:', {
+      message: error.message,
+      code: error.code,
+      status: error.status,
+    });
+    throw error;
+
+  }
+
+}
+
+export async function appendContactToSheet(contactData: string[]) {
+  const SPREADSHEET_ID = process.env.GOOGLE_SHEET_QUOTES_ID;
+  const CONTACT_SHEET_NAME = 'Contact';
+
+  if (!SPREADSHEET_ID) {
+    console.error("Google Quotes Sheet ID not configured.");
+    throw new Error("GOOGLE_SHEET_QUOTES_ID environment variable is required");
+  }
+
+  if (!process.env.GOOGLE_CLIENT_EMAIL) {
+    console.error("Google Client Email not configured.");
+    throw new Error("GOOGLE_CLIENT_EMAIL environment variable is required");
+  }
+
+  if (!process.env.GOOGLE_PRIVATE_KEY) {
+    console.error("Google Private Key not configured.");
+    throw new Error("GOOGLE_PRIVATE_KEY environment variable is required");
+  }
+
+  try {
+
+    const client = await auth.getClient();
+
+    const sheets = google.sheets({
+
+      version: 'v4',
+
+      auth: client as any,
+
+    });
+
+    // Get or create available sheet
+    const currentSheetName = await getOrCreateAvailableSheet(sheets, SPREADSHEET_ID, CONTACT_SHEET_NAME);
+
+    // Get the current number of rows to calculate next serial number
+    const response = await sheets.spreadsheets.values.get({
+      spreadsheetId: SPREADSHEET_ID,
+      range: currentSheetName,
+    });
+
+    const rows = response.data.values || [];
+    // Subtract 1 for header row, then add 1 for the next serial number
+    const nextSerialNumber = rows.length > 0 ? rows.length : 1;
+
+    // Prepend serial number to the contact data
+    const dataWithSerial = [nextSerialNumber.toString(), ...contactData];
+
+    await sheets.spreadsheets.values.append({
+
+      spreadsheetId: SPREADSHEET_ID,
+
+      range: `${currentSheetName}!A2`,
+
+      valueInputOption: 'USER_ENTERED',
+
+      requestBody: {
+
+        values: [dataWithSerial],
+
+      },
+
+    });
+
+    console.log(`Contact appended to Google Sheet "${currentSheetName}" successfully with Serial No: ${nextSerialNumber}`);
+
+  } catch (error: any) {
+
+    console.error('Error appending to Google Sheet:', {
+      message: error.message,
+      code: error.code,
+      status: error.status,
+    });
+    throw error;
+
+  }
+
+}
+
 export async function appendLeadToSheet(leadData: string[]) {
 
   if (!SPREADSHEET_ID) {

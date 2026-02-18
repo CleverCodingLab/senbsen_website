@@ -1,8 +1,14 @@
 import { Phone } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 import { contactInfo } from '@/data/mockData';
 
 const FloatingButtons = () => {
+  const location = useLocation();
+  const isHidden = location.pathname === '/promotional-page';
+
+  // Don't render floating buttons on promotional page
+  if (isHidden) return null;
   const phoneNumber = contactInfo.phones[0].replace(/\s/g, '');
   const whatsappNumber = phoneNumber.replace('+', '');
 

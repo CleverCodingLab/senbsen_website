@@ -1,8 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Youtube, Facebook, Instagram, Linkedin } from 'lucide-react';
 import { contactInfo, socialLinks } from '@/data/mockData';
 
 const Footer = () => {
+  const location = useLocation();
+  const isHidden = location.pathname === '/promotional-page';
+
+  // Don't render footer on promotional page
+  if (isHidden) return null;
   const currentYear = new Date().getFullYear();
 
   const quickLinks = [
@@ -20,18 +25,19 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="bg-navy text-primary-foreground">
-      <div className="container mx-auto px-4 py-12 md:py-16">
+    <footer className="text-primary-foreground" style={{ backgroundColor: '#1d2228' }}>
+      <div className="container mx-auto px-4 py-6 md:py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand Section */}
           <div className="lg:col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-12 h-12 bg-accent rounded-lg flex items-center justify-center">
-                <span className="font-display font-bold text-xl text-accent-foreground">
-                  KDT
-                </span>
+              <div className="w-25 h-25 rounded-lg flex items-center justify-center">
+                <img
+                  src="/src/assets/Logo Senbsen.png"
+                  alt="Senbsen India Logo"
+                  className="w-full h-full object-contain rounded-md"
+                />
               </div>
-              <span className="font-display font-bold text-xl">Senbsen India</span>
             </div>
             <p className="text-primary-foreground/70 text-sm leading-relaxed">
               Your trusted partner for advanced woodworking machines. We help businesses produce furniture easily and efficiently with modern technology.
@@ -107,10 +113,10 @@ const Footer = () => {
                 </a>
               ))}
             </div>
-            <div className="mt-6">
+            {/* <div className="mt-6">
               <span className="block text-primary-foreground font-medium mb-1 text-sm">Working Hours</span>
               <p className="text-sm text-primary-foreground/70">{contactInfo.workingHours}</p>
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -119,14 +125,14 @@ const Footer = () => {
           <p className="text-sm text-primary-foreground/60">
             © {currentYear} Senbsen India. All rights reserved.
           </p>
-          <div className="flex gap-6 text-sm text-primary-foreground/60">
+          {/* <div className="flex gap-6 text-sm text-primary-foreground/60">
             <Link to="/privacy" className="hover:text-accent transition-colors">
               Privacy Policy
             </Link>
             <Link to="/terms" className="hover:text-accent transition-colors">
               Terms of Service
             </Link>
-          </div>
+          </div> */}
         </div>
       </div>
     </footer>

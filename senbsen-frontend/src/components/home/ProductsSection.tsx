@@ -1,17 +1,17 @@
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { categories, products } from '@/data/mockData';
+import { categories, homeProducts } from '@/data/mockData';
 
 const ProductSkeleton = () => (
   <>
-    <div className="w-1/2 h-full bg-muted overflow-hidden">
+    <div className="w-full md:w-1/2 h-52 md:h-full bg-muted overflow-hidden">
       <Skeleton className="w-full h-full" />
     </div>
-    <div className="w-px bg-border" />
+    <div className="h-px md:h-auto md:w-px bg-border" />
     <div className="flex-1 p-5 flex flex-col justify-center">
       <Skeleton className="h-3 w-16 mb-2" />
       <Skeleton className="h-6 w-48 mb-3" />
@@ -24,16 +24,23 @@ const ProductSkeleton = () => (
 const ProductsSection = () => {
   const [activeCategory, setActiveCategory] = useState(categories[0].slug);
   const [hoveredProduct, setHoveredProduct] = useState<string | null>(null);
+  const [isProductLoading, setIsProductLoading] = useState(true);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
-  const filteredProducts = products.filter(
+  const filteredProducts = homeProducts.filter(
     (p) => p.categorySlug === activeCategory
   );
+  const getCategoryProductCount = (categorySlug: string) =>
+    homeProducts.filter((p) => p.categorySlug === categorySlug).length;
 
   const displayProduct = hoveredProduct
-    ? products.find((p) => p.id === hoveredProduct)
+    ? homeProducts.find((p) => p.id === hoveredProduct)
     : filteredProducts[0];
+
+  useEffect(() => {
+    setIsProductLoading(true);
+  }, [displayProduct?.id]);
 
   return (
     <section ref={ref} className="py-20 md:py-28 bg-muted/30 section-industrial">
@@ -69,24 +76,22 @@ const ProductsSection = () => {
                 <button
                   key={category.id}
                   onClick={() => setActiveCategory(category.slug)}
-                  className={`w-full text-left px-4 py-3 rounded-xl transition-all duration-300 flex-1 flex flex-col justify-center ${
-                    activeCategory === category.slug
-                      ? 'bg-navy text-primary-foreground'
-                      : 'hover:bg-muted text-foreground'
-                  }`}
+                  className={`w-full text-left px-4 py-3 rounded-xl transition-all duration-300 flex-1 flex flex-col justify-center ${activeCategory === category.slug
+                    ? 'bg-accent text-white'
+                    : 'hover:bg-muted text-foreground'
+                    }`}
                 >
                   <span className="font-display font-semibold text-sm block mb-0.5">
                     {category.name}
                   </span>
-                  <span
-                    className={`text-xs ${
-                      activeCategory === category.slug
-                        ? 'text-primary-foreground/70'
-                        : 'text-muted-foreground'
-                    }`}
+                  {/* <span
+                    className={`text-xs ${activeCategory === category.slug
+                      ? 'text-primary-foreground/70'
+                      : 'text-muted-foreground'
+                      }`}
                   >
-                    {category.productCount} Products
-                  </span>
+                    {getCategoryProductCount(category.slug)} Products
+                  </span> */}
                 </button>
               ))}
             </div>
@@ -99,7 +104,7 @@ const ProductsSection = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="lg:col-span-2"
           >
-            <div className="rounded-2xl overflow-hidden bg-card border border-border card-industrial h-[320px] flex">
+            <div className="rounded-2xl overflow-hidden bg-card border border-border card-industrial min-h-[320px] md:h-[320px]">
               <AnimatePresence mode="wait">
                 {displayProduct ? (
                   <motion.div
@@ -108,17 +113,26 @@ const ProductsSection = () => {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2 }}
-                    className="flex w-full h-full"
+                    className="relative flex flex-col md:flex-row w-full h-full"
                   >
-                    <div className="w-1/2 h-full bg-muted overflow-hidden">
+                    {isProductLoading && (
+                      <div className="absolute inset-0 z-10 bg-card">
+                        <div className="flex flex-col md:flex-row w-full h-full">
+                          <ProductSkeleton />
+                        </div>
+                      </div>
+                    )}
+                    <div className="w-full md:w-1/2 h-52 md:h-full bg-muted overflow-hidden">
                       <img
                         src={displayProduct.image}
                         alt={displayProduct.name}
                         className="w-full h-full object-cover"
                         loading="lazy"
+                        onLoad={() => setIsProductLoading(false)}
+                        onError={() => setIsProductLoading(false)}
                       />
                     </div>
-                    <div className="w-px bg-border" />
+                    <div className="h-px md:h-auto md:w-px bg-border" />
                     <div className="flex-1 p-5 flex flex-col justify-center">
                       <span className="text-xs text-accent font-medium mb-1 block">
                         {displayProduct.category}
@@ -132,7 +146,8 @@ const ProductsSection = () => {
                       <Button
                         asChild
                         size="sm"
-                        className="w-fit bg-accent hover:bg-amber-dark text-accent-foreground"
+                        className="w-fit bg-accent hover:bg-[#ff5e1f] hover:opacity-90 text-white "
+
                       >
                         <Link to={`/products/${displayProduct.slug}`}>
                           View Details
@@ -148,7 +163,7 @@ const ProductsSection = () => {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2 }}
-                    className="flex w-full h-full"
+                    className="flex flex-col md:flex-row w-full h-full"
                   >
                     <ProductSkeleton />
                   </motion.div>
@@ -161,7 +176,7 @@ const ProductsSection = () => {
                 asChild
                 variant="outline"
                 size="lg"
-                className="border-accent text-accent hover:bg-accent hover:text-accent-foreground font-semibold"
+                className="border-accent text-accent hover:bg-accent hover:text-white font-semibold"
               >
                 <Link to="/products">
                   View All Products

@@ -23,16 +23,21 @@ const Videos = () => {
       : videos.filter((v) => v.type === activeFilter);
 
   return (
-    <main className="min-h-screen pt-2 md:pt-3">
-      {/* Hero Section */}
-      <section className="px-2 md:px-3">
-        <div className="relative h-[50vh] min-h-[400px] overflow-hidden rounded-2xl border border-border/30">
-          <img
-            src={factoryImage}
-            alt="Manufacturing facility"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 hero-overlay flex items-center justify-center">
+    <main className="min-h-screen">
+      {/* Hero Section - same padding & structure as home HeroSection */}
+      <section className="relative p-2 md:p-[6px]">
+        <div className="relative h-[50vh] min-h-[400px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">
+          {/* Background Image */}
+          <div className="absolute inset-0">
+            <img
+              src={factoryImage}
+              alt="Manufacturing facility"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 hero-overlay" />
+          </div>
+          {/* Content */}
+          <div className="relative h-full flex items-center justify-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -59,7 +64,7 @@ const Videos = () => {
               onClick={() => setActiveFilter(filter.value)}
               className={`px-6 py-2.5 rounded-full font-medium transition-all ${
                 activeFilter === filter.value
-                  ? 'bg-accent text-accent-foreground shadow-accent-glow'
+                  ? 'bg-accent text-white shadow-accent-glow'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}
             >
