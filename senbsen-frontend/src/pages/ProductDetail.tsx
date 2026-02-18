@@ -14,7 +14,9 @@ const ProductDetail = () => {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isPdfDownloading, setIsPdfDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const pointerStartX = useRef<number | null>(null);
+  const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const product = products.find((p) => p.slug === slug);
 
@@ -41,13 +43,55 @@ const ProductDetail = () => {
     : undefined;
   const handlePdfDownload = async () => {
     if (!product.pdfUrl || isPdfDownloading) return;
+    const minIndicatorMs = 700;
+    const startedAt = Date.now();
     setIsPdfDownloading(true);
+    setDownloadProgress(0);
 
     try {
       const response = await fetch(product.pdfUrl);
       if (!response.ok) throw new Error('Failed to fetch PDF');
 
-      const blob = await response.blob();
+      const totalBytes = Number(response.headers.get('content-length') || 0);
+      const hasKnownTotal = Number.isFinite(totalBytes) && totalBytes > 0;
+      if (!hasKnownTotal) {
+        progressTimerRef.current = setInterval(() => {
+          setDownloadProgress((prev) => {
+            if (prev === null) return 10;
+            if (prev >= 90) return prev;
+            return prev + 5;
+          });
+        }, 120);
+      }
+      const reader = response.body?.getReader();
+      const chunks: Uint8Array[] = [];
+      let loadedBytes = 0;
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            chunks.push(value);
+            loadedBytes += value.length;
+            if (hasKnownTotal) {
+              const progress = Math.min(
+                100,
+                Math.max(1, Math.round((loadedBytes / totalBytes) * 100))
+              );
+              setDownloadProgress(progress);
+            }
+          }
+        }
+      }
+
+      const blob = chunks.length
+        ? new Blob(chunks as BlobPart[], {
+          type: response.headers.get('content-type') || 'application/pdf',
+        })
+        : await response.blob();
+
+      setDownloadProgress(100);
       const blobUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = blobUrl;
@@ -60,7 +104,16 @@ const ProductDetail = () => {
       // Fallback if CORS blocks blob download: open PDF in a new tab.
       window.open(product.pdfUrl, '_blank', 'noopener,noreferrer');
     } finally {
+      if (progressTimerRef.current) {
+        clearInterval(progressTimerRef.current);
+        progressTimerRef.current = null;
+      }
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < minIndicatorMs) {
+        await new Promise((resolve) => setTimeout(resolve, minIndicatorMs - elapsed));
+      }
       setIsPdfDownloading(false);
+      setDownloadProgress(null);
     }
   };
   const showNextImage = () => {
@@ -232,7 +285,9 @@ const ProductDetail = () => {
                   ) : (
                     <Download className="w-4 h-4 mr-2" />
                   )}
-                  {isPdfDownloading ? 'Downloading...' : 'Download PDF'}
+                  {isPdfDownloading
+                    ? (downloadProgress !== null ? `Downloading... ${downloadProgress}%` : 'Downloading...')
+                    : 'Download PDF'}
                 </Button>
               )}
               {/* {product.videoUrl && (
