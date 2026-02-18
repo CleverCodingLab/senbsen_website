@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -20,7 +20,11 @@ interface HeroSlide {
 }
 const HeroSection = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+  const [isVideoReady, setIsVideoReady] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const currentHeroSlide = heroSlides[currentSlide] as HeroSlide;
 
   useEffect(() => {
@@ -50,6 +54,19 @@ const HeroSection = () => {
   const showBottomCta = currentHeroSlide.type === 'video' || isMobileViewport;
 
   useEffect(() => {
+    if (currentHeroSlide.type === 'video') {
+      setIsVideoReady(false);
+    }
+  }, [currentHeroSlide.type, currentVideoSrc]);
+
+  useEffect(() => {
+    if (currentHeroSlide.type !== 'video' || !videoRef.current) return;
+    videoRef.current.play().catch(() => {
+      // Ignore autoplay promise rejection; muted+playsInline will usually recover on user interaction.
+    });
+  }, [currentHeroSlide.type, currentVideoSrc]);
+
+  useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % heroSlides.length);
     }, currentSlide === 0 ? 20000 : 6000); // 20 seconds for video, 6 seconds for images
@@ -75,22 +92,40 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-[#1d2228]">
           <AnimatePresence mode="wait">
             {currentHeroSlide.type === 'video' ? (
-              <motion.video
-                key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
-                src={currentVideoSrc}
-                poster={videoPosterSrc}
-                preload="auto"
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="w-full h-full object-cover"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.5 }}
-                onError={(e) => console.log('Video failed to load:', e)}
-              />
+              <>
+                {!isVideoReady && videoPosterSrc && (
+                  <motion.img
+                    key={`video-poster-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
+                    src={videoPosterSrc}
+                    alt="Hero banner"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    initial={{ opacity: 1 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                  />
+                )}
+                <motion.video
+                  key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
+                  ref={videoRef}
+                  src={currentVideoSrc}
+                  poster={videoPosterSrc}
+                  preload="metadata"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5 }}
+                  onLoadedData={() => setIsVideoReady(true)}
+                  onCanPlay={() => setIsVideoReady(true)}
+                  onPlaying={() => setIsVideoReady(true)}
+                  onError={(e) => console.log('Video failed to load:', e)}
+                />
+              </>
             ) : (
               <motion.img
                 key={`image-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}

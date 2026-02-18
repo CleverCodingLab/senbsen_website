@@ -3,8 +3,8 @@ import panelSaw from '@/assets/products/F45DK Home page.jpg';
 import edgeBanding from '@/assets/products/668S home page.jpg';
 import intelligentMachine from '@/assets/products/GHX9ZT Home Page.jpg';
 
-import bannerVideo from '@/assets/Senbsen Logo intro.mp4';
-import mobilebannerVideo from '@/assets/Mobile Senbsen Logo intro.mp4';
+import bannerVideo from '@/assets/Senbsen Logo intro.webm';
+import mobilebannerVideo from '@/assets/Mobile Senbsen Logo intro.webm';
 import heroImage1 from '@/assets/Banner 1.jpg';
 import heroImage2 from '@/assets/Banner 2.jpg';
 import heroImage3 from '@/assets/Banner 3.jpg';
