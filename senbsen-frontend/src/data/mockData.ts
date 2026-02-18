@@ -3,8 +3,8 @@ import panelSaw from '@/assets/products/F45DK Home page.jpg';
 import edgeBanding from '@/assets/products/668S home page.jpg';
 import intelligentMachine from '@/assets/products/GHX9ZT Home Page.jpg';
 
-import bannerVideo from '@/assets/Senbsen Logo intro.webm';
-import mobilebannerVideo from '@/assets/Mobile Senbsen Logo intro.webm';
+// import bannerVideo from '@/assets/Senbsen Logo intro.webm';
+// import mobilebannerVideo from '@/assets/Mobile Senbsen Logo intro.webm';
 import heroImage1 from '@/assets/Banner 1.jpg';
 import heroImage2 from '@/assets/Banner 2.jpg';
 import heroImage3 from '@/assets/Banner 3.jpg';
@@ -1259,8 +1259,10 @@ export const heroSlides = [
     // subtitle: 'Watch our machines in action - Precision, Power, Perfection!',    
     cta: 'Explore Products',
     ctaLink: '/products',
-    videoUrl: bannerVideo,
-    mobileVideoUrl: mobilebannerVideo,
+    // videoUrl: bannerVideo,
+    // mobileVideoUrl: mobilebannerVideo,
+    videoUrl: 'https://senbsen.in/storage/uploads/Senbsen Logo intro.webm',
+    mobileVideoUrl: 'https://senbsen.in/storage/uploads/Mobile Senbsen Logo intro.webm',
   },
   {
     id: '2',
