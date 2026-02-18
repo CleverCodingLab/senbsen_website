@@ -47,10 +47,6 @@ const HeroSection = () => {
         ? currentHeroSlide.mobileImgUrl
         : currentHeroSlide.imageUrl)
       : undefined;
-  const firstImageSlide = heroSlides.find((slide) => slide.type === 'image') as HeroSlide | undefined;
-  const videoPosterSrc = isMobileViewport
-    ? (firstImageSlide?.mobileImgUrl || firstImageSlide?.imageUrl)
-    : (firstImageSlide?.imageUrl || firstImageSlide?.mobileImgUrl);
   const showBottomCta = currentHeroSlide.type === 'video' || isMobileViewport;
 
   useEffect(() => {
@@ -92,40 +88,25 @@ const HeroSection = () => {
         <div className="absolute inset-0 bg-[#1d2228]">
           <AnimatePresence mode="wait">
             {currentHeroSlide.type === 'video' ? (
-              <>
-                {!isVideoReady && videoPosterSrc && (
-                  <motion.img
-                    key={`video-poster-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
-                    src={videoPosterSrc}
-                    alt="Hero banner"
-                    className="absolute inset-0 w-full h-full object-cover"
-                    initial={{ opacity: 1 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  />
-                )}
-                <motion.video
-                  key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
-                  ref={videoRef}
-                  src={currentVideoSrc}
-                  poster={videoPosterSrc}
-                  preload="metadata"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="w-full h-full object-cover"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5 }}
-                  onLoadedData={() => setIsVideoReady(true)}
-                  onCanPlay={() => setIsVideoReady(true)}
-                  onPlaying={() => setIsVideoReady(true)}
-                  onError={(e) => console.log('Video failed to load:', e)}
-                />
-              </>
+              <motion.video
+                key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
+                ref={videoRef}
+                src={currentVideoSrc}
+                preload="auto"
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-cover"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+                onLoadedData={() => setIsVideoReady(true)}
+                onCanPlay={() => setIsVideoReady(true)}
+                onPlaying={() => setIsVideoReady(true)}
+                onError={(e) => console.log('Video failed to load:', e)}
+              />
             ) : (
               <motion.img
                 key={`image-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}

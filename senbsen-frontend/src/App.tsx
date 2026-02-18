@@ -68,16 +68,19 @@ const preloadVideo = (src?: string) =>
     const cleanup = () => {
       video.onloadeddata = null;
       video.oncanplay = null;
+      video.oncanplaythrough = null;
       video.onerror = null;
     };
     video.preload = "auto";
     video.muted = true;
     video.playsInline = true;
     video.src = src;
+    video.load();
     video.onloadeddata = finish;
     video.oncanplay = finish;
+    video.oncanplaythrough = finish;
     video.onerror = finish;
-    window.setTimeout(finish, 8000);
+    window.setTimeout(finish, 20000);
   });
 
 // Scroll to top on route change
