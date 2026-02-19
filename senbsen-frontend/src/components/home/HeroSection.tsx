@@ -121,7 +121,7 @@ const HeroSection = () => {
     });
   };
   return (
-    <section className="relative box-border h-[100dvh] min-h-0 p-0 md:p-[6px] overflow-hidden">
+    <section className="relative box-border h-[100svh] md:h-screen min-h-0 p-0 md:p-[6px] overflow-hidden">
       {/* Rounded Container */}
       <div className="relative w-full h-full rounded-none md:rounded-[3rem] overflow-hidden bg-[#1d2228]">
         {/* Background Media */}
