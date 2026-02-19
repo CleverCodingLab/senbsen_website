@@ -1267,7 +1267,7 @@ export const heroSlides = [
   {
     id: '2',
     type: 'image' as const,
-    title: 'Precision Woodworking Machines',
+    title: 'High-Performance \nWoodworking Machines',
     subtitle: 'Advanced technology for the modern furniture industry',
     cta: 'Explore Products',
     ctaLink: '/products',
@@ -1277,7 +1277,7 @@ export const heroSlides = [
   {
     id: '3',
     type: 'image' as const,
-    title: 'CNC Excellence',
+    title: 'CNC Excellence \nMachines',
     subtitle: 'Computer-controlled precision for complex operations',
     cta: 'View CNC Series',
     ctaLink: '/products?category=cnc-cutting',
@@ -1288,7 +1288,7 @@ export const heroSlides = [
     id: '4',
     type: 'image' as const,
     title: 'Industrial Edge \n Banding Machines',
-    subtitle: 'Engineered for flawless finishing, high-speed output, and zero-compromise precision.',
+    subtitle: 'Engineered for flawless finishing, high-speed \noutput, and zero-compromise precision.',
     cta: 'View Edge Banding Series',
     ctaLink: '/products?category=edge-banding',
     imageUrl: heroImage3,

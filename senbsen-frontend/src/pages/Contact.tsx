@@ -94,7 +94,7 @@ const Contact = () => {
     <main className="min-h-screen">
       {/* Hero Section - same padding & structure as home HeroSection */}
       <section className="relative p-2 md:p-[6px]">
-        <div className="relative h-[18vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">
+        <div className="relative h-[20vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">
           {/* Background Image */}
           <div className="absolute inset-0">
             <img
@@ -112,11 +112,11 @@ const Contact = () => {
               transition={{ duration: 0.6 }}
               className="text-center pt-16"
             >
-              <h1 className="font-display text-2xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-2">
+              <h1 className="font-display text-2xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-1">
                 Contact Us
               </h1>
-              <p className="text-sm md:text-xl text-primary-foreground/80 max-w-2xl mx-auto px-4">
-                Have questions about our machines? We're here to help. Reach out to us anytime.
+              <p className="text-xs md:text-xl text-primary-foreground/80 max-w-2xl mx-auto px-4">
+                Have questions about our machines? <br />We're here to help. Reach out to us anytime.
               </p>
             </motion.div>
           </div>

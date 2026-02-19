@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { type TouchEvent, useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -26,6 +26,7 @@ const HeroSection = () => {
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [isAutoplayBlocked, setIsAutoplayBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const swipeStartX = useRef<number | null>(null);
   const currentHeroSlide = heroSlides[currentSlide] as HeroSlide;
 
   useEffect(() => {
@@ -114,6 +115,19 @@ const HeroSection = () => {
   const prevSlide = () => {
     setCurrentSlide(prev => (prev - 1 + heroSlides.length) % heroSlides.length);
   };
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    swipeStartX.current = e.touches[0].clientX;
+  };
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (swipeStartX.current === null) return;
+    const swipeDistance = swipeStartX.current - e.changedTouches[0].clientX;
+    const swipeThreshold = 40;
+
+    if (swipeDistance > swipeThreshold) nextSlide();
+    if (swipeDistance < -swipeThreshold) prevSlide();
+
+    swipeStartX.current = null;
+  };
   const scrollToNext = () => {
     window.scrollTo({
       top: window.innerHeight,
@@ -123,7 +137,11 @@ const HeroSection = () => {
   return (
     <section className="relative box-border h-[100svh] md:h-screen min-h-0 p-0 md:p-[6px] overflow-hidden">
       {/* Rounded Container */}
-      <div className="relative w-full h-full rounded-none md:rounded-[3rem] overflow-hidden bg-[#1d2228]">
+      <div
+        className="relative w-full h-full rounded-none md:rounded-[3rem] overflow-hidden bg-[#1d2228]"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {/* Background Media */}
         <div className="absolute inset-0 bg-[#1d2228]">
           <AnimatePresence mode="wait">
@@ -205,7 +223,7 @@ const HeroSection = () => {
         </div>
 
         {/* Content */}
-        <div className="relative h-full flex items-start md:items-center px-5 md:px-16 lg:px-24 pt-24 md:pt-0">
+        <div className="relative h-full flex items-start md:items-center px-5 md:px-16 lg:px-24 pt-36 md:pt-0">
           <AnimatePresence mode="wait">
             <motion.div key={currentSlide} initial={{
               opacity: 0,
@@ -230,7 +248,7 @@ const HeroSection = () => {
                   x: 0
                 }} transition={{
                   delay: 0.2
-                }} className="inline-block px-4 py-1.5 bg-accent/20 text-accent rounded-full text-sm font-medium mb-6">
+                }} className="inline-block px-4 py-1.5 bg-accent/20 text-accent rounded-full text-[10px] md:text-[10px] font-medium mb-4 md:mb-6">
                   Advanced Woodworking Solutions
                 </motion.span>
               )}
@@ -243,7 +261,7 @@ const HeroSection = () => {
                 y: 0
               }} transition={{
                 delay: 0.3
-              }} className="font-display text-[2.25rem] md:text-3xl lg:text-5xl xl:text-6xl font-bold text-primary-foreground mb-5 leading-tight max-w-2xl whitespace-pre-line">
+              }} className="font-display text-[1.85rem] md:text-[1.5rem] lg:text-[2.45rem] xl:text-[3.1rem] font-bold text-primary-foreground mb-3 md:mb-5 leading-tight max-w-2xl whitespace-pre-line">
                 {currentHeroSlide.title}
               </motion.h1>
 
@@ -255,7 +273,7 @@ const HeroSection = () => {
                 y: 0
               }} transition={{
                 delay: 0.4
-              }} className="text-base md:text-lg text-primary-foreground/80 mb-7 max-w-2xl mx-auto md:mx-0">
+              }} className="text-xs md:text-sm text-primary-foreground/80 mb-5 md:mb-7 max-w-[22rem] md:max-w-2xl mx-auto md:mx-0 whitespace-pre-line line-clamp-2 md:line-clamp-none">
                 {currentHeroSlide.subtitle}
               </motion.p>
 
@@ -284,13 +302,13 @@ const HeroSection = () => {
           </AnimatePresence>
         </div>
 
-        {/* CTA Buttons for video slide - centered at bottom */}
+        {/* CTA Buttons - centered at bottom (mobile all slides, desktop video only) */}
         {showBottomCta && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="absolute inset-x-0 bottom-[130px] md:bottom-36 z-20 flex justify-center px-4"
+            className="absolute inset-x-0 bottom-[150px] md:bottom-36 z-20 flex justify-center px-4"
           >
             <div className="flex flex-nowrap md:flex-wrap justify-center md:justify-start gap-2 md:gap-4">
               <Button asChild variant="glass" size={isMobileViewport ? "sm" : "lg"} className="font-semibold text-sm md:text-base px-4 md:px-8">
@@ -298,19 +316,29 @@ const HeroSection = () => {
                   {currentHeroSlide.cta}
                 </Link>
               </Button>
-              <Button asChild variant="glass" size={isMobileViewport ? "sm" : "lg"} className="font-semibold text-sm md:text-base px-4 md:px-8">
-                <Link to="/contact">Contact Us</Link>
-              </Button>
+              {(!isMobileViewport || currentHeroSlide.type === 'video') && (
+                <Button asChild variant="glass" size={isMobileViewport ? "sm" : "lg"} className="font-semibold text-sm md:text-base px-4 md:px-8">
+                  <Link to="/contact">Contact Us</Link>
+                </Button>
+              )}
             </div>
           </motion.div>
         )}
 
-        {/* Navigation Arrows */}
-        <div className="absolute bottom-1/2 translate-y-1/2 left-6 right-6 flex justify-between pointer-events-none">
-          <button onClick={prevSlide} className="pointer-events-auto w-12 h-12 rounded-full bg-primary-foreground/10 backdrop-blur-sm text-primary-foreground hover:bg-primary-foreground/20 transition-colors flex items-center justify-center">
+        {/* Navigation Arrows - Desktop only */}
+        <div className="hidden md:flex absolute bottom-1/2 translate-y-1/2 left-6 right-6 justify-between pointer-events-none">
+          <button
+            onClick={prevSlide}
+            className="pointer-events-auto w-12 h-12 rounded-full bg-primary-foreground/10 backdrop-blur-sm text-primary-foreground hover:bg-primary-foreground/20 transition-colors flex items-center justify-center"
+            aria-label="Previous slide"
+          >
             <ChevronLeft className="w-6 h-6" />
           </button>
-          <button onClick={nextSlide} className="pointer-events-auto w-12 h-12 rounded-full bg-primary-foreground/10 backdrop-blur-sm text-primary-foreground hover:bg-primary-foreground/20 transition-colors flex items-center justify-center">
+          <button
+            onClick={nextSlide}
+            className="pointer-events-auto w-12 h-12 rounded-full bg-primary-foreground/10 backdrop-blur-sm text-primary-foreground hover:bg-primary-foreground/20 transition-colors flex items-center justify-center"
+            aria-label="Next slide"
+          >
             <ChevronRight className="w-6 h-6" />
           </button>
         </div>
