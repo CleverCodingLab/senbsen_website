@@ -210,7 +210,12 @@ const App = () => {
           <Toaster />
           <Sonner />
           {isBootReady ? (
-            <BrowserRouter>
+            <BrowserRouter
+              future={{
+                v7_startTransition: true,
+                v7_relativeSplatPath: true,
+              }}
+            >
               <ScrollToTop />
               <AppLayout />
             </BrowserRouter>

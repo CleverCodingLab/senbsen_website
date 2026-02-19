@@ -1287,7 +1287,7 @@ export const heroSlides = [
   {
     id: '4',
     type: 'image' as const,
-    title: 'Industrial Edge Banding Machines',
+    title: 'Industrial Edge \n Banding Machines',
     subtitle: 'Engineered for flawless finishing, high-speed output, and zero-compromise precision.',
     cta: 'View Edge Banding Series',
     ctaLink: '/products?category=edge-banding',

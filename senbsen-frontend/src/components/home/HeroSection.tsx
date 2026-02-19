@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -24,6 +24,7 @@ const HeroSection = () => {
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   );
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const [isAutoplayBlocked, setIsAutoplayBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const currentHeroSlide = heroSlides[currentSlide] as HeroSlide;
 
@@ -47,20 +48,59 @@ const HeroSection = () => {
         ? currentHeroSlide.mobileImgUrl
         : currentHeroSlide.imageUrl)
       : undefined;
+  const firstImageSlide = heroSlides.find((slide) => slide.type === 'image') as HeroSlide | undefined;
+  const videoPosterSrc = isMobileViewport
+    ? (firstImageSlide?.mobileImgUrl || firstImageSlide?.imageUrl)
+    : (firstImageSlide?.imageUrl || firstImageSlide?.mobileImgUrl);
   const showBottomCta = currentHeroSlide.type === 'video' || isMobileViewport;
+
+  const tryPlayVideo = useCallback(async () => {
+    if (currentHeroSlide.type !== 'video' || !videoRef.current) return;
+    try {
+      videoRef.current.defaultMuted = true;
+      await videoRef.current.play();
+      setIsAutoplayBlocked(false);
+    } catch {
+      setIsAutoplayBlocked(true);
+    }
+  }, [currentHeroSlide.type]);
 
   useEffect(() => {
     if (currentHeroSlide.type === 'video') {
       setIsVideoReady(false);
+      setIsAutoplayBlocked(false);
     }
   }, [currentHeroSlide.type, currentVideoSrc]);
 
   useEffect(() => {
-    if (currentHeroSlide.type !== 'video' || !videoRef.current) return;
-    videoRef.current.play().catch(() => {
-      // Ignore autoplay promise rejection; muted+playsInline will usually recover on user interaction.
-    });
-  }, [currentHeroSlide.type, currentVideoSrc]);
+    if (currentHeroSlide.type !== 'video') return;
+    const timer = setTimeout(() => {
+      tryPlayVideo();
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [currentHeroSlide.type, currentVideoSrc, tryPlayVideo]);
+
+  useEffect(() => {
+    if (currentHeroSlide.type !== 'video') return;
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') tryPlayVideo();
+    };
+    const onPageShow = () => tryPlayVideo();
+    const onFirstUserInteraction = () => tryPlayVideo();
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('pointerdown', onFirstUserInteraction, { once: true });
+    window.addEventListener('touchstart', onFirstUserInteraction, { once: true });
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('pointerdown', onFirstUserInteraction);
+      window.removeEventListener('touchstart', onFirstUserInteraction);
+    };
+  }, [currentHeroSlide.type, tryPlayVideo]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -81,32 +121,59 @@ const HeroSection = () => {
     });
   };
   return (
-    <section className="relative h-screen min-h-[600px] p-2 md:p-[6px]">
+    <section className="relative box-border h-[100dvh] min-h-0 p-0 md:p-[6px] overflow-hidden">
       {/* Rounded Container */}
-      <div className="relative w-full h-full rounded-[2rem] md:rounded-[3rem] overflow-hidden bg-[#1d2228]">
+      <div className="relative w-full h-full rounded-none md:rounded-[3rem] overflow-hidden bg-[#1d2228]">
         {/* Background Media */}
         <div className="absolute inset-0 bg-[#1d2228]">
           <AnimatePresence mode="wait">
             {currentHeroSlide.type === 'video' ? (
-              <motion.video
-                key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
-                ref={videoRef}
-                src={currentVideoSrc}
-                preload="auto"
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="w-full h-full object-cover"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.5 }}
-                onLoadedData={() => setIsVideoReady(true)}
-                onCanPlay={() => setIsVideoReady(true)}
-                onPlaying={() => setIsVideoReady(true)}
-                onError={(e) => console.log('Video failed to load:', e)}
-              />
+              <>
+                {!isVideoReady && videoPosterSrc && (
+                  <img
+                    src={videoPosterSrc}
+                    alt="Hero poster"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                )}
+                <motion.video
+                  key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
+                  ref={videoRef}
+                  src={currentVideoSrc}
+                  poster={videoPosterSrc}
+                  preload="metadata"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: isVideoReady ? 1 : 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.45 }}
+                  onLoadedData={() => setIsVideoReady(true)}
+                  onCanPlay={() => {
+                    setIsVideoReady(true);
+                    tryPlayVideo();
+                  }}
+                  onPlaying={() => {
+                    setIsVideoReady(true);
+                    setIsAutoplayBlocked(false);
+                  }}
+                  onPause={() => {
+                    if (currentHeroSlide.type === 'video') setIsAutoplayBlocked(true);
+                  }}
+                  onError={(e) => console.log('Video failed to load:', e)}
+                />
+                {isAutoplayBlocked && (
+                  <button
+                    onClick={tryPlayVideo}
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-4 py-2 rounded-full bg-black/45 text-white text-sm backdrop-blur-sm"
+                  >
+                    Tap to play video
+                  </button>
+                )}
+              </>
             ) : (
               <motion.img
                 key={`image-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
@@ -138,7 +205,7 @@ const HeroSection = () => {
         </div>
 
         {/* Content */}
-        <div className="relative h-full flex items-start md:items-center px-5 md:px-16 lg:px-24 pt-[100px] md:pt-0">
+        <div className="relative h-full flex items-start md:items-center px-5 md:px-16 lg:px-24 pt-24 md:pt-0">
           <AnimatePresence mode="wait">
             <motion.div key={currentSlide} initial={{
               opacity: 0,
@@ -151,7 +218,7 @@ const HeroSection = () => {
               y: -30
             }} transition={{
               duration: 0.6
-            }} className="max-w-3xl w-full mt-0 md:mt-12">
+            }} className="max-w-3xl w-full mt-0 text-center md:text-left mx-auto md:mx-0">
 
 
               {currentHeroSlide.type !== 'video' && (
@@ -176,7 +243,7 @@ const HeroSection = () => {
                 y: 0
               }} transition={{
                 delay: 0.3
-              }} className="font-display text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-primary-foreground mb-6 leading-tight">
+              }} className="font-display text-[2.25rem] md:text-3xl lg:text-5xl xl:text-6xl font-bold text-primary-foreground mb-5 leading-tight max-w-2xl whitespace-pre-line">
                 {currentHeroSlide.title}
               </motion.h1>
 
@@ -188,7 +255,7 @@ const HeroSection = () => {
                 y: 0
               }} transition={{
                 delay: 0.4
-              }} className="text-xl md:text-2xl text-primary-foreground/80 mb-8 max-w-2xl">
+              }} className="text-base md:text-lg text-primary-foreground/80 mb-7 max-w-2xl mx-auto md:mx-0">
                 {currentHeroSlide.subtitle}
               </motion.p>
 
@@ -223,15 +290,15 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="absolute inset-x-0 bottom-[200px] md:bottom-36 z-20 flex justify-center px-4"
+            className="absolute inset-x-0 bottom-[130px] md:bottom-36 z-20 flex justify-center px-4"
           >
-            <div className="flex flex-wrap justify-center gap-4">
-              <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
+            <div className="flex flex-nowrap md:flex-wrap justify-center md:justify-start gap-2 md:gap-4">
+              <Button asChild variant="glass" size={isMobileViewport ? "sm" : "lg"} className="font-semibold text-sm md:text-base px-4 md:px-8">
                 <Link to={currentHeroSlide.ctaLink}>
                   {currentHeroSlide.cta}
                 </Link>
               </Button>
-              <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
+              <Button asChild variant="glass" size={isMobileViewport ? "sm" : "lg"} className="font-semibold text-sm md:text-base px-4 md:px-8">
                 <Link to="/contact">Contact Us</Link>
               </Button>
             </div>
