@@ -4,6 +4,9 @@ import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { heroSlides } from '@/data/mockData';
+import desktopPoster from '@/assets/desktop_poster.jpg';
+import mobilePoster from '@/assets/mobile_poster.jpg';
+
 
 interface HeroSlide {
   id: string;
@@ -24,6 +27,7 @@ const HeroSection = () => {
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   );
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const [hasVideoPlayedOnce, setHasVideoPlayedOnce] = useState(false);
   const [isAutoplayBlocked, setIsAutoplayBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const swipeStartX = useRef<number | null>(null);
@@ -51,16 +55,14 @@ const HeroSection = () => {
   const currentVideoType = currentVideoSrcForPlayback?.toLowerCase().includes('.mp4')
     ? 'video/mp4'
     : 'video/webm';
+  const videoOverscanScale = isIOS ? 1.08 : 1.02;
   const currentImageSrc =
     currentHeroSlide.type === 'image'
       ? (isMobileViewport && currentHeroSlide.mobileImgUrl
         ? currentHeroSlide.mobileImgUrl
         : currentHeroSlide.imageUrl)
       : undefined;
-  const firstImageSlide = heroSlides.find((slide) => slide.type === 'image') as HeroSlide | undefined;
-  const videoPosterSrc = isMobileViewport
-    ? (firstImageSlide?.mobileImgUrl || firstImageSlide?.imageUrl)
-    : (firstImageSlide?.imageUrl || firstImageSlide?.mobileImgUrl);
+  const videoPosterSrc = isMobileViewport ? mobilePoster : desktopPoster;
   const showBottomCta = currentHeroSlide.type === 'video' || isMobileViewport;
 
   const tryPlayVideo = useCallback(async () => {
@@ -81,10 +83,10 @@ const HeroSection = () => {
 
   useEffect(() => {
     if (currentHeroSlide.type === 'video') {
-      setIsVideoReady(false);
+      if (!hasVideoPlayedOnce) setIsVideoReady(false);
       setIsAutoplayBlocked(false);
     }
-  }, [currentHeroSlide.type, currentVideoSrc]);
+  }, [currentHeroSlide.type, currentVideoSrcForPlayback, hasVideoPlayedOnce]);
 
   useEffect(() => {
     if (currentHeroSlide.type !== 'video') return;
@@ -171,56 +173,66 @@ const HeroSection = () => {
           <AnimatePresence mode="wait">
             {currentHeroSlide.type === 'video' ? (
               <>
-                {!isVideoReady && videoPosterSrc && (
+                {!isVideoReady && !hasVideoPlayedOnce && videoPosterSrc && (
                   <img
                     src={videoPosterSrc}
                     alt="Hero poster"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 )}
-                <motion.video
-                  ref={videoRef}
-                  poster={videoPosterSrc}
-                  preload="metadata"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="absolute inset-0 block w-full h-full object-cover object-center"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                <motion.div
+                  className="absolute inset-0 overflow-hidden"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: isVideoReady ? 1 : 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.45 }}
-                  onLoadedData={() => setIsVideoReady(true)}
-                  onLoadedMetadata={() => {
-                    if (videoRef.current) {
-                      videoRef.current.defaultMuted = true;
-                      videoRef.current.muted = true;
-                      videoRef.current.playsInline = true;
-                      videoRef.current.setAttribute('muted', '');
-                      videoRef.current.setAttribute('playsinline', '');
-                      videoRef.current.setAttribute('webkit-playsinline', 'true');
-                    }
-                  }}
-                  onCanPlay={() => {
-                    setIsVideoReady(true);
-                    tryPlayVideo();
-                  }}
-                  onCanPlayThrough={() => {
-                    setIsVideoReady(true);
-                    tryPlayVideo();
-                  }}
-                  onPlaying={() => {
-                    setIsVideoReady(true);
-                    setIsAutoplayBlocked(false);
-                  }}
-                  onError={(e) => console.log('Video failed to load:', e)}
                 >
-                  {currentVideoSrcForPlayback && (
-                    <source src={currentVideoSrcForPlayback} type={currentVideoType} />
-                  )}
-                </motion.video>
+                  <video
+                    ref={videoRef}
+                    poster={hasVideoPlayedOnce ? undefined : videoPosterSrc}
+                    preload="metadata"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 object-cover will-change-transform"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      transform: `translate(-50%, -50%) scale(${videoOverscanScale})`,
+                    }}
+                    onLoadedData={() => setIsVideoReady(true)}
+                    onLoadedMetadata={() => {
+                      if (videoRef.current) {
+                        videoRef.current.defaultMuted = true;
+                        videoRef.current.muted = true;
+                        videoRef.current.playsInline = true;
+                        videoRef.current.setAttribute('muted', '');
+                        videoRef.current.setAttribute('playsinline', '');
+                        videoRef.current.setAttribute('webkit-playsinline', 'true');
+                      }
+                    }}
+                    onCanPlay={() => {
+                      setIsVideoReady(true);
+                      tryPlayVideo();
+                    }}
+                    onCanPlayThrough={() => {
+                      setIsVideoReady(true);
+                      tryPlayVideo();
+                    }}
+                    onPlaying={() => {
+                      setIsVideoReady(true);
+                      setHasVideoPlayedOnce(true);
+                      setIsAutoplayBlocked(false);
+                    }}
+                    onError={(e) => console.log('Video failed to load:', e)}
+                  >
+                    {currentVideoSrcForPlayback && (
+                      <source src={currentVideoSrcForPlayback} type={currentVideoType} />
+                    )}
+                  </video>
+                </motion.div>
                 {isAutoplayBlocked && (
                   <button
                     onClick={tryPlayVideo}
