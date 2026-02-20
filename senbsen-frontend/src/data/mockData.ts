@@ -1262,7 +1262,7 @@ export const heroSlides = [
     // videoUrl: bannerVideo,
     // mobileVideoUrl: mobilebannerVideo,
     videoUrl: 'https://senbsen.in/storage/uploads/Senbsen Logo intro.webm',
-    mobileVideoUrl: 'https://senbsen.in/storage/uploads/Mobile Senbsen Logo intro.webm',
+    mobileVideoUrl: 'https://senbsen.in/storage/uploads/Mobile Senbsen Logo intro.mp4',
   },
   {
     id: '2',

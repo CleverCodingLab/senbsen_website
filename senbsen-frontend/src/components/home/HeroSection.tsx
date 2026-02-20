@@ -27,6 +27,7 @@ const HeroSection = () => {
   const [isAutoplayBlocked, setIsAutoplayBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const swipeStartX = useRef<number | null>(null);
+  const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
   const currentHeroSlide = heroSlides[currentSlide] as HeroSlide;
 
   useEffect(() => {
@@ -43,6 +44,13 @@ const HeroSection = () => {
         ? currentHeroSlide.mobileVideoUrl
         : currentHeroSlide.videoUrl)
       : undefined;
+  const currentVideoSrcForPlayback =
+    currentVideoSrc && isIOS && currentVideoSrc.toLowerCase().endsWith('.webm')
+      ? currentVideoSrc.replace(/\.webm(\?.*)?$/i, '.mp4$1')
+      : currentVideoSrc;
+  const currentVideoType = currentVideoSrcForPlayback?.toLowerCase().includes('.mp4')
+    ? 'video/mp4'
+    : 'video/webm';
   const currentImageSrc =
     currentHeroSlide.type === 'image'
       ? (isMobileViewport && currentHeroSlide.mobileImgUrl
@@ -59,6 +67,11 @@ const HeroSection = () => {
     if (currentHeroSlide.type !== 'video' || !videoRef.current) return;
     try {
       videoRef.current.defaultMuted = true;
+      videoRef.current.muted = true;
+      videoRef.current.playsInline = true;
+      videoRef.current.setAttribute('muted', '');
+      videoRef.current.setAttribute('playsinline', '');
+      videoRef.current.setAttribute('webkit-playsinline', 'true');
       await videoRef.current.play();
       setIsAutoplayBlocked(false);
     } catch {
@@ -79,7 +92,18 @@ const HeroSection = () => {
       tryPlayVideo();
     }, 50);
     return () => clearTimeout(timer);
-  }, [currentHeroSlide.type, currentVideoSrc, tryPlayVideo]);
+  }, [currentHeroSlide.type, currentVideoSrcForPlayback, tryPlayVideo]);
+
+  useEffect(() => {
+    if (currentHeroSlide.type !== 'video' || !videoRef.current) return;
+    // iOS may keep a paused state when returning to slide 1; force reload + play for the active source.
+    const video = videoRef.current;
+    video.load();
+    const timer = setTimeout(() => {
+      tryPlayVideo();
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [currentHeroSlide.type, currentVideoSrcForPlayback, tryPlayVideo]);
 
   useEffect(() => {
     if (currentHeroSlide.type !== 'video') return;
@@ -155,22 +179,35 @@ const HeroSection = () => {
                   />
                 )}
                 <motion.video
-                  key={`video-${currentSlide}-${isMobileViewport ? 'mobile' : 'desktop'}`}
                   ref={videoRef}
-                  src={currentVideoSrc}
                   poster={videoPosterSrc}
                   preload="metadata"
                   autoPlay
                   muted
                   loop
                   playsInline
-                  className="w-full h-full object-cover"
+                  className="absolute inset-0 block w-full h-full object-cover object-center"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: isVideoReady ? 1 : 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.45 }}
                   onLoadedData={() => setIsVideoReady(true)}
+                  onLoadedMetadata={() => {
+                    if (videoRef.current) {
+                      videoRef.current.defaultMuted = true;
+                      videoRef.current.muted = true;
+                      videoRef.current.playsInline = true;
+                      videoRef.current.setAttribute('muted', '');
+                      videoRef.current.setAttribute('playsinline', '');
+                      videoRef.current.setAttribute('webkit-playsinline', 'true');
+                    }
+                  }}
                   onCanPlay={() => {
+                    setIsVideoReady(true);
+                    tryPlayVideo();
+                  }}
+                  onCanPlayThrough={() => {
                     setIsVideoReady(true);
                     tryPlayVideo();
                   }}
@@ -178,11 +215,12 @@ const HeroSection = () => {
                     setIsVideoReady(true);
                     setIsAutoplayBlocked(false);
                   }}
-                  onPause={() => {
-                    if (currentHeroSlide.type === 'video') setIsAutoplayBlocked(true);
-                  }}
                   onError={(e) => console.log('Video failed to load:', e)}
-                />
+                >
+                  {currentVideoSrcForPlayback && (
+                    <source src={currentVideoSrcForPlayback} type={currentVideoType} />
+                  )}
+                </motion.video>
                 {isAutoplayBlocked && (
                   <button
                     onClick={tryPlayVideo}
