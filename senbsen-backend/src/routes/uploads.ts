@@ -76,69 +76,71 @@ const videoUpload = multer({
 const getPublicUrl = (req: Request, relativePath: string) =>
   `${req.protocol}://${req.get('host')}/storage/uploads/${relativePath}`.replace(/\\/g, '/');
 
-router.post(
-  '/products/image',
-  authenticateAdmin,
-  productImageUpload.single('image'),
+const respondWithUploadedFile =
+  (relativePathFactory: (file: Express.Multer.File) => string) =>
   (req: Request, res: Response) => {
     const file = (req as Request & { file?: Express.Multer.File }).file;
     if (!file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
-    return res.json({ success: true, data: { url: getPublicUrl(req, `products/${file.filename}`) } });
-  }
+    return res.json({ success: true, data: { url: getPublicUrl(req, relativePathFactory(file)) } });
+  };
+
+router.post(
+  '/products/image',
+  authenticateAdmin,
+  productImageUpload.single('image'),
+  respondWithUploadedFile((file) => `products/${file.filename}`)
 );
 
 router.post(
   '/team/image',
   authenticateAdmin,
   teamImageUpload.single('image'),
-  (req: Request, res: Response) => {
-    const file = (req as Request & { file?: Express.Multer.File }).file;
-    if (!file) {
-      return res.status(400).json({ error: 'No file uploaded' });
-    }
-    return res.json({ success: true, data: { url: getPublicUrl(req, `team/${file.filename}`) } });
-  }
+  respondWithUploadedFile((file) => `team/${file.filename}`)
 );
 
 router.post(
   '/root/image',
   authenticateAdmin,
   rootImageUpload.single('image'),
-  (req: Request, res: Response) => {
-    const file = (req as Request & { file?: Express.Multer.File }).file;
-    if (!file) {
-      return res.status(400).json({ error: 'No file uploaded' });
-    }
-    return res.json({ success: true, data: { url: getPublicUrl(req, file.filename) } });
-  }
+  respondWithUploadedFile((file) => file.filename)
 );
 
 router.post(
   '/products/pdf',
   authenticateAdmin,
   pdfUpload.single('file'),
-  (req: Request, res: Response) => {
-    const file = (req as Request & { file?: Express.Multer.File }).file;
-    if (!file) {
-      return res.status(400).json({ error: 'No file uploaded' });
-    }
-    return res.json({ success: true, data: { url: getPublicUrl(req, `products/brochures/${file.filename}`) } });
-  }
+  respondWithUploadedFile((file) => `products/brochures/${file.filename}`)
 );
 
 router.post(
   '/videos',
   authenticateAdmin,
   videoUpload.single('video'),
-  (req: Request, res: Response) => {
-    const file = (req as Request & { file?: Express.Multer.File }).file;
-    if (!file) {
-      return res.status(400).json({ error: 'No file uploaded' });
-    }
-    return res.json({ success: true, data: { url: getPublicUrl(req, `videos/${file.filename}`) } });
-  }
+  respondWithUploadedFile((file) => `videos/${file.filename}`)
+);
+
+// Backward-compatible aliases for older frontend bundles.
+router.post(
+  '/image',
+  authenticateAdmin,
+  productImageUpload.single('image'),
+  respondWithUploadedFile((file) => `products/${file.filename}`)
+);
+
+router.post(
+  '/pdf',
+  authenticateAdmin,
+  pdfUpload.single('file'),
+  respondWithUploadedFile((file) => `products/brochures/${file.filename}`)
+);
+
+router.post(
+  '/video',
+  authenticateAdmin,
+  videoUpload.single('video'),
+  respondWithUploadedFile((file) => `videos/${file.filename}`)
 );
 
 export default router;
