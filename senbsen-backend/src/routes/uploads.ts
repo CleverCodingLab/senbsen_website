@@ -73,8 +73,13 @@ const videoUpload = multer({
   },
 });
 
-const getPublicUrl = (req: Request, relativePath: string) =>
-  `${req.protocol}://${req.get('host')}/storage/uploads/${relativePath}`.replace(/\\/g, '/');
+const getPublicUrl = (req: Request, relativePath: string) => {
+  const protocol =
+    process.env.NODE_ENV === 'production'
+      ? 'https'
+      : (req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim();
+  return `${protocol}://${req.get('host')}/storage/uploads/${relativePath}`.replace(/\\/g, '/');
+};
 
 const respondWithUploadedFile =
   (relativePathFactory: (file: Express.Multer.File) => string) =>
