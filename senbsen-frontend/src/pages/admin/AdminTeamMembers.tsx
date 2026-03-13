@@ -106,7 +106,7 @@ export default function AdminTeamMembers() {
     const formData = new FormData();
     formData.append('image', file);
 
-    const res = await fetch(`${ADMIN_API_URL}/uploads/image`, {
+    const res = await fetch(`${ADMIN_API_URL}/uploads/team/image`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -127,11 +127,7 @@ export default function AdminTeamMembers() {
       throw new Error(message);
     }
 
-    const rawUrl = json.data?.url || json.url;
-    const fileName = String(rawUrl || '').split('/').pop()?.split('?')[0];
-    if (!fileName) return rawUrl;
-    const apiOrigin = new URL(ADMIN_API_URL).origin;
-    return `${apiOrigin}/storage/uploads/products/${encodeURIComponent(fileName)}`;
+    return json.data?.url || json.url;
   };
 
   const activeCount = useMemo(() => members.filter((m) => m.isActive !== false).length, [members]);
@@ -336,7 +332,7 @@ export default function AdminTeamMembers() {
                 <Input
                   value={editing.image}
                   onChange={(e) => setEditing({ ...editing, image: e.target.value })}
-                  placeholder="https://senbsen.in/storage/uploads/team-member.jpg"
+                  placeholder="https://senbsen.in/storage/uploads/team/team-member.jpg"
                 />
                 <div className="mt-2 space-y-2">
                   <Label htmlFor="memberImageFile" className="text-xs text-muted-foreground">

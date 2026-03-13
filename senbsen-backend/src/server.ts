@@ -59,7 +59,7 @@ function validateEnvironmentVariables() {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Uploads directory for static serving (actual upload handled in uploads router)
+// Upload root directory for static serving (actual upload handled in uploads router)
 const uploadDir = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
@@ -128,11 +128,13 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Serve uploaded assets
-// Dev: http://localhost:3000/uploads/...
-// Prod: https://senbsen.in/storage/uploads/products/...
+// Serve uploaded assets from the upload root.
+// Examples:
+//   /storage/uploads/products/...
+//   /storage/uploads/team/...
+//   /storage/uploads/<hero-file>
 app.use('/uploads', express.static(uploadDir));
-app.use('/storage/uploads/products', express.static(uploadDir));
+app.use('/storage/uploads', express.static(uploadDir));
 
 // Apply rate limiting to all requests except auth
 app.use('/api/', (req, res, next) => {

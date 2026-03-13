@@ -98,7 +98,7 @@ export default function AdminProducts() {
     const formData = new FormData();
     formData.append('image', file);
 
-    const res = await fetch(`${ADMIN_API_URL}/uploads/image`, {
+    const res = await fetch(`${ADMIN_API_URL}/uploads/products/image`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -118,18 +118,14 @@ export default function AdminProducts() {
       throw new Error(message);
     }
 
-    const rawUrl = json.data?.url || json.url;
-    const fileName = String(rawUrl || '').split('/').pop()?.split('?')[0];
-    if (!fileName) return rawUrl;
-    const apiOrigin = new URL(ADMIN_API_URL).origin;
-    return `${apiOrigin}/storage/uploads/products/${encodeURIComponent(fileName)}`;
+    return json.data?.url || json.url;
   };
 
   const uploadPdf = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file);
 
-    const res = await fetch(`${ADMIN_API_URL}/uploads/pdf`, {
+    const res = await fetch(`${ADMIN_API_URL}/uploads/products/pdf`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -149,11 +145,7 @@ export default function AdminProducts() {
       throw new Error(message);
     }
 
-    const rawUrl = json.data?.url || json.url;
-    const fileName = String(rawUrl || '').split('/').pop()?.split('?')[0];
-    if (!fileName) return rawUrl;
-    const apiOrigin = new URL(ADMIN_API_URL).origin;
-    return `${apiOrigin}/storage/uploads/products/brochures/${encodeURIComponent(fileName)}`;
+    return json.data?.url || json.url;
   };
 
   const { data: productsData, isLoading } = useQuery({

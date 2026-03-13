@@ -111,7 +111,7 @@ export default function AdminHeroSlides() {
     const formData = new FormData();
     formData.append('image', file);
 
-    const res = await fetch(`${ADMIN_API_URL}/uploads/image`, {
+    const res = await fetch(`${ADMIN_API_URL}/uploads/root/image`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -132,18 +132,14 @@ export default function AdminHeroSlides() {
       throw new Error(message);
     }
 
-    const rawUrl = json.data?.url || json.url;
-    const fileName = String(rawUrl || '').split('/').pop()?.split('?')[0];
-    if (!fileName) return rawUrl;
-    const apiOrigin = new URL(ADMIN_API_URL).origin;
-    return `${apiOrigin}/storage/uploads/products/${encodeURIComponent(fileName)}`;
+    return json.data?.url || json.url;
   };
 
   const uploadVideo = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append('video', file);
 
-    const res = await fetch(`${ADMIN_API_URL}/uploads/video`, {
+    const res = await fetch(`${ADMIN_API_URL}/uploads/videos`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -164,11 +160,7 @@ export default function AdminHeroSlides() {
       throw new Error(message);
     }
 
-    const rawUrl = json.data?.url || json.url;
-    const fileName = String(rawUrl || '').split('/').pop()?.split('?')[0];
-    if (!fileName) return rawUrl;
-    const apiOrigin = new URL(ADMIN_API_URL).origin;
-    return `${apiOrigin}/storage/uploads/products/videos/${encodeURIComponent(fileName)}`;
+    return json.data?.url || json.url;
   };
 
   const activeSlides = useMemo(() => slides.filter((s) => s.isActive !== false), [slides]);
@@ -513,7 +505,7 @@ export default function AdminHeroSlides() {
                     <Input
                       value={editing.videoUrl ?? ''}
                       onChange={(e) => setEditing({ ...editing, videoUrl: e.target.value })}
-                      placeholder="https://senbsen.in/storage/uploads/products/videos/hero-desktop.mp4"
+                      placeholder="https://senbsen.in/storage/uploads/videos/hero-desktop.mp4"
                     />
                     <div className="mt-2 space-y-2">
                       <Label htmlFor="desktopVideoFile" className="text-xs text-muted-foreground">
@@ -547,7 +539,7 @@ export default function AdminHeroSlides() {
                     <Input
                       value={editing.mobileVideoUrl ?? ''}
                       onChange={(e) => setEditing({ ...editing, mobileVideoUrl: e.target.value })}
-                      placeholder="https://senbsen.in/storage/uploads/products/videos/hero-mobile.mp4"
+                      placeholder="https://senbsen.in/storage/uploads/videos/hero-mobile.mp4"
                     />
                     <div className="mt-2 space-y-2">
                       <Label htmlFor="mobileVideoFile" className="text-xs text-muted-foreground">
