@@ -1,30 +1,14 @@
-import { useState, createContext, ReactNode, useCallback, useEffect, useRef } from 'react';
+import { useState, ReactNode, useCallback, useEffect, useRef } from 'react';
 
 import { API_BASE_URL } from '@/lib/config';
-
-interface User {
-  id: string;
-  email: string;
-  name: string | null;
-}
-
-interface AuthContextType {
-  user: User | null;
-  token: string | null;
-  isLoading: boolean;
-  isAdmin: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signOut: () => void;
-}
-
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, type AuthUser } from '@/hooks/auth-context';
 
 const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 const LAST_ACTIVITY_KEY = 'adminLastActivityAt';
 const ACTIVITY_WRITE_THROTTLE_MS = 60 * 1000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
