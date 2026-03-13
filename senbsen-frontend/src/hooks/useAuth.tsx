@@ -1,4 +1,4 @@
-import { useState, createContext, useContext, ReactNode, useCallback, useEffect } from 'react';
+import { useState, createContext, useContext, ReactNode, useCallback, useEffect, useRef } from 'react';
 
 import { API_BASE_URL } from '@/lib/config';
 
@@ -19,45 +19,47 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+const LAST_ACTIVITY_KEY = 'adminLastActivityAt';
+const ACTIVITY_WRITE_THROTTLE_MS = 60 * 1000;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const lastActivityWriteRef = useRef(0);
 
-  // Check for existing token on mount
-  useEffect(() => {
-    const initializeAuth = async () => {
-      const storedToken = localStorage.getItem('token');
+  const clearSession = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
+    setToken(null);
+    setUser(null);
+    setIsAdmin(false);
+  }, []);
 
-      if (storedToken) {
-        setToken(storedToken);
+  const getLastActivity = useCallback(() => {
+    const storedValue = localStorage.getItem(LAST_ACTIVITY_KEY);
+    const parsedValue = storedValue ? Number(storedValue) : NaN;
 
-        // Try to get user data, but don't fail if it doesn't work
-        try {
-          const response = await fetch(`${API_BASE_URL}/auth/me`, {
-            headers: {
-              Authorization: `Bearer ${storedToken}`,
-            },
-          });
+    return Number.isFinite(parsedValue) ? parsedValue : null;
+  }, []);
 
-          if (response.ok) {
-            const { data } = await response.json();
-            setUser(data);
-            await checkAdminRole(data.id, storedToken);
-          }
-          // If API call fails, just continue with token only
-        } catch (error) {
-          console.error('Error fetching user data:', error);
-          // Continue with token only
-        }
-      }
+  const isSessionIdleExpired = useCallback(() => {
+    const lastActivity = getLastActivity();
+    return lastActivity !== null && Date.now() - lastActivity >= IDLE_TIMEOUT_MS;
+  }, [getLastActivity]);
 
-      // Set loading to false regardless
-      setIsLoading(false);
-    };
+  const recordActivity = useCallback((force = false) => {
+    if (!localStorage.getItem('token')) return;
 
-    initializeAuth();
+    const now = Date.now();
+    if (!force && now - lastActivityWriteRef.current < ACTIVITY_WRITE_THROTTLE_MS) {
+      return;
+    }
+
+    localStorage.setItem(LAST_ACTIVITY_KEY, now.toString());
+    lastActivityWriteRef.current = now;
   }, []);
 
   const checkAdminRole = useCallback(async (userId: string, authToken?: string) => {
@@ -82,6 +84,120 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [token]);
 
+  // Check for existing token on mount
+  useEffect(() => {
+    const initializeAuth = async () => {
+      const storedToken = localStorage.getItem('token');
+
+      if (storedToken) {
+        if (isSessionIdleExpired()) {
+          clearSession();
+          setIsLoading(false);
+          return;
+        }
+
+        setToken(storedToken);
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/auth/me`, {
+            headers: {
+              Authorization: `Bearer ${storedToken}`,
+            },
+          });
+
+          if (response.ok) {
+            const { data } = await response.json();
+            setUser(data);
+            const adminAccess = await checkAdminRole(data.id, storedToken);
+
+            if (!adminAccess) {
+              clearSession();
+            } else {
+              recordActivity(true);
+            }
+          } else {
+            clearSession();
+          }
+        } catch (error) {
+          console.error('Error fetching user data:', error);
+          clearSession();
+        }
+      }
+
+      setIsLoading(false);
+    };
+
+    initializeAuth();
+  }, [checkAdminRole, clearSession, isSessionIdleExpired, recordActivity]);
+
+  useEffect(() => {
+    if (!token || !user || !isAdmin) return;
+
+    let timeoutId: number | undefined;
+
+    const scheduleIdleLogout = () => {
+      if (timeoutId) {
+        window.clearTimeout(timeoutId);
+      }
+
+      const lastActivity = getLastActivity() ?? Date.now();
+      const remainingTime = IDLE_TIMEOUT_MS - (Date.now() - lastActivity);
+
+      if (remainingTime <= 0) {
+        clearSession();
+        return;
+      }
+
+      timeoutId = window.setTimeout(() => {
+        clearSession();
+      }, remainingTime);
+    };
+
+    const handleActivity = () => {
+      recordActivity();
+      scheduleIdleLogout();
+    };
+
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'token' && !event.newValue) {
+        clearSession();
+        return;
+      }
+
+      if (event.key === LAST_ACTIVITY_KEY) {
+        scheduleIdleLogout();
+      }
+    };
+
+    recordActivity(true);
+    scheduleIdleLogout();
+
+    const activityEvents: Array<keyof WindowEventMap> = [
+      'click',
+      'keydown',
+      'mousemove',
+      'scroll',
+      'touchstart',
+      'focus',
+    ];
+
+    activityEvents.forEach((eventName) => {
+      window.addEventListener(eventName, handleActivity, { passive: true });
+    });
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      if (timeoutId) {
+        window.clearTimeout(timeoutId);
+      }
+
+      activityEvents.forEach((eventName) => {
+        window.removeEventListener(eventName, handleActivity);
+      });
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [clearSession, getLastActivity, isAdmin, recordActivity, token, user]);
+
   const signIn = async (email: string, password: string) => {
     try {
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -96,14 +212,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data } = await response.json();
         const { token, user } = data;
 
-        // Set token and user data immediately
         localStorage.setItem('token', token);
         setToken(token);
         setUser(user);
-        setIsLoading(false); // Ensure loading is false after successful login
 
-        // Check admin role and ensure it's set before returning
         const isUserAdmin = await checkAdminRole(user.id, token);
+        if (!isUserAdmin) {
+          clearSession();
+          setIsLoading(false);
+          return { error: 'Admin access required' };
+        }
+
+        recordActivity(true);
+        setIsLoading(false);
 
         return { error: null, isAdmin: isUserAdmin };
       } else {
@@ -133,10 +254,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = () => {
-    localStorage.removeItem('token');
-    setToken(null);
-    setUser(null);
-    setIsAdmin(false);
+    clearSession();
   };
 
   return (

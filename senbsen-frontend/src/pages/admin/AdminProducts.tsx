@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, MoreHorizontal, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
+import { Plus, Search, MoreHorizontal, Edit, Trash2, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { format } from 'date-fns/format';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,10 @@ interface Product {
   shortDescription: string | null;
   fullDescription: string | null;
   imageUrl: string | null;
+  images?: string[] | null;
+  pdfUrl?: string | null;
+  videoUrl?: string | null;
+  features?: string[] | null;
   categoryId: string | null;
   isActive: boolean | null;
   isFeatured: boolean | null;
@@ -42,6 +46,10 @@ const emptyProduct = {
   shortDescription: '',
   fullDescription: '',
   imageUrl: '',
+  images: [] as string[],
+  pdfUrl: '',
+  videoUrl: '',
+  features: [] as string[],
   categoryId: '',
   isActive: true,
   isFeatured: false,
@@ -50,9 +58,103 @@ const emptyProduct = {
 
 export default function AdminProducts() {
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [createdSort, setCreatedSort] = useState<'none' | 'asc' | 'desc'>('none');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Partial<Product> | null>(null);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
+  const [featuresText, setFeaturesText] = useState('');
+  const [mainImageFile, setMainImageFile] = useState<File | null>(null);
+  const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
+  const [thumbFiles, setThumbFiles] = useState<File[]>([]);
+  const [thumbPreviews, setThumbPreviews] = useState<string[]>([]);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfFileName, setPdfFileName] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const dropdownItemClass = 'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
+  const dropdownMenuItemClass = 'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
+
+  const getFileNameFromUrl = (value?: string | null) => {
+    if (!value) return '';
+    try {
+      const parsed = new URL(value);
+      const last = parsed.pathname.split('/').pop();
+      return decodeURIComponent(last || value);
+    } catch {
+      const last = value.split('/').pop();
+      return decodeURIComponent(last || value);
+    }
+  };
+  const slugify = (value: string) =>
+    value
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-]/g, '')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+
+  const uploadImage = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const res = await fetch(`${ADMIN_API_URL}/uploads/image`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: formData,
+    });
+
+    let json: any = null;
+    try {
+      json = await res.json();
+    } catch {
+      // ignore json parse error
+    }
+
+    if (!res.ok || !json) {
+      const message = json?.error || 'Failed to upload image';
+      throw new Error(message);
+    }
+
+    const rawUrl = json.data?.url || json.url;
+    const fileName = String(rawUrl || '').split('/').pop()?.split('?')[0];
+    if (!fileName) return rawUrl;
+    const apiOrigin = new URL(ADMIN_API_URL).origin;
+    return `${apiOrigin}/storage/uploads/products/${encodeURIComponent(fileName)}`;
+  };
+
+  const uploadPdf = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const res = await fetch(`${ADMIN_API_URL}/uploads/pdf`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: formData,
+    });
+
+    let json: any = null;
+    try {
+      json = await res.json();
+    } catch {
+      // ignore json parse error
+    }
+
+    if (!res.ok || !json) {
+      const message = json?.error || 'Failed to upload PDF';
+      throw new Error(message);
+    }
+
+    const rawUrl = json.data?.url || json.url;
+    const fileName = String(rawUrl || '').split('/').pop()?.split('?')[0];
+    if (!fileName) return rawUrl;
+    const apiOrigin = new URL(ADMIN_API_URL).origin;
+    return `${apiOrigin}/storage/uploads/products/brochures/${encodeURIComponent(fileName)}`;
+  };
 
   const { data: productsData, isLoading } = useQuery({
     queryKey: ['admin-products', search],
@@ -66,14 +168,18 @@ export default function AdminProducts() {
         throw new Error('Network response was not ok');
       }
       const data = await response.json();
-      // Transform snake_case to camelCase
+      // Transform API response to camelCase
       const transformedProducts = data.data.products.map((product: any) => ({
         ...product,
-        imageUrl: product.image_url,
-        categoryId: product.category_id,
-        isActive: product.is_active,
-        isFeatured: product.is_featured,
-        displayOrder: product.display_order,
+        imageUrl: product.imageUrl ?? product.image_url,
+        images: product.images ?? [],
+        pdfUrl: product.pdfUrl ?? product.pdf_url ?? null,
+        videoUrl: product.videoUrl ?? product.video_url ?? null,
+        features: product.features ?? [],
+        categoryId: product.categoryId ?? product.category_id,
+        isActive: product.isActive ?? product.is_active,
+        isFeatured: product.isFeatured ?? product.is_featured,
+        displayOrder: product.displayOrder ?? product.display_order,
         createdAt: product.createdAt,
       }));
       return {
@@ -98,6 +204,18 @@ export default function AdminProducts() {
       return data.data;
     },
   });
+
+  const filteredProducts = (productsData?.products || [])
+    .filter((product: Product) => {
+      if (categoryFilter !== 'all' && product.categoryId !== categoryFilter) return false;
+      return true;
+    })
+    .sort((a: Product, b: Product) => {
+      if (createdSort === 'none') return 0;
+      const at = new Date(a.createdAt).getTime();
+      const bt = new Date(b.createdAt).getTime();
+      return createdSort === 'asc' ? at - bt : bt - at;
+    });
 
   const saveMutation = useMutation({
     mutationFn: async (product: Partial<Product>) => {
@@ -171,31 +289,107 @@ export default function AdminProducts() {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProduct) return;
 
-    // Auto-generate slug if not provided and convert to snake_case
-    const productToSave = {
-      ...editingProduct,
-      slug: editingProduct.slug || editingProduct.name?.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''),
-      category_id: editingProduct.categoryId || null,
-      image_url: editingProduct.imageUrl || null,
-      is_active: editingProduct.isActive,
-      is_featured: editingProduct.isFeatured,
-      display_order: editingProduct.displayOrder || 0,
-    };
+    try {
+      // Auto-generate slug if not provided
+      const slug =
+        editingProduct.slug ||
+        editingProduct.name
+          ?.toLowerCase()
+          .replace(/\s+/g, '-')
+          .replace(/[^a-z0-9-]/g, '');
 
-    saveMutation.mutate(productToSave);
+      let images: string[] = Array.isArray(editingProduct.images)
+        ? [...editingProduct.images]
+        : editingProduct.images
+          ? String(editingProduct.images)
+            .split('\n')
+            .map((s) => s.trim())
+            .filter(Boolean)
+          : [];
+
+      // If new thumbnail files selected, upload them (max 4) and use those URLs
+      if (thumbFiles.length) {
+        const uploadedThumbUrls: string[] = [];
+        for (const file of thumbFiles.slice(0, 4)) {
+          const url = await uploadImage(file);
+          uploadedThumbUrls.push(url);
+        }
+        images = uploadedThumbUrls;
+      }
+
+      let imageUrl: string | null =
+        editingProduct.imageUrl || (images.length ? images[0] : null);
+
+      // If a new main image file is selected, upload and override imageUrl
+      if (mainImageFile) {
+        imageUrl = await uploadImage(mainImageFile);
+      }
+
+      let pdfUrl: string | null = editingProduct.pdfUrl || null;
+      if (pdfFile) {
+        pdfUrl = await uploadPdf(pdfFile);
+      }
+
+      const features = featuresText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const productToSave = {
+        ...editingProduct,
+        slug,
+        categoryId: editingProduct.categoryId || null,
+        imageUrl,
+        images,
+        pdfUrl,
+        videoUrl: editingProduct.videoUrl || null,
+        features,
+        isActive: editingProduct.isActive,
+        isFeatured: editingProduct.isFeatured,
+        displayOrder: editingProduct.displayOrder || 0,
+      };
+
+      saveMutation.mutate(productToSave);
+    } catch (err) {
+      toast({
+        title: 'Error uploading images',
+        description: (err as Error).message,
+        variant: 'destructive',
+      });
+    }
   };
 
   const openNewProductDialog = () => {
     setEditingProduct(emptyProduct);
+    setIsSlugManuallyEdited(false);
+    setFeaturesText('');
+    setMainImageFile(null);
+    setMainImagePreview(null);
+    setThumbFiles([]);
+    setThumbPreviews([]);
+    setPdfFile(null);
+    setPdfFileName(null);
     setIsDialogOpen(true);
   };
 
   const openEditDialog = (product: Product) => {
-    setEditingProduct(product);
+    setEditingProduct({
+      ...product,
+      images: product.images ?? (product.imageUrl ? [product.imageUrl] : []),
+      features: product.features ?? [],
+    });
+    setIsSlugManuallyEdited(true);
+    setFeaturesText((product.features || []).join('\n'));
+    setMainImageFile(null);
+    setMainImagePreview(null);
+    setThumbFiles([]);
+    setThumbPreviews([]);
+    setPdfFile(null);
+    setPdfFileName(null);
     setIsDialogOpen(true);
   };
 
@@ -214,14 +408,52 @@ export default function AdminProducts() {
 
       <Card>
         <CardHeader>
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search products..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div className="relative md:col-span-2">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Search products..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="h-10">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" className={dropdownItemClass}>All Categories</SelectItem>
+                {categories?.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id} className={dropdownItemClass}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={createdSort} onValueChange={(v) => setCreatedSort(v as 'none' | 'asc' | 'desc')}>
+              <SelectTrigger className="h-10">
+                <SelectValue placeholder="Date: Default" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none" className={dropdownItemClass}>Date: Default</SelectItem>
+                <SelectItem value="desc" className={dropdownItemClass}>Date: Newest first</SelectItem>
+                <SelectItem value="asc" className={dropdownItemClass}>Date: Oldest first</SelectItem>
+              </SelectContent>
+            </Select>
+            <button
+              type="button"
+              aria-label="Reset filters"
+              title="Reset filters"
+              className="h-10 w-10 inline-flex items-center justify-center rounded-md border border-input bg-background text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              onClick={() => {
+                setSearch('');
+                setCategoryFilter('all');
+                setCreatedSort('none');
+              }}
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
           </div>
         </CardHeader>
         <CardContent>
@@ -246,7 +478,7 @@ export default function AdminProducts() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {productsData?.products?.map((product) => (
+                  {filteredProducts.map((product) => (
                     <TableRow key={product.id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -286,16 +518,21 @@ export default function AdminProducts() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-muted-foreground hover:bg-accent hover:text-white data-[state=open]:bg-accent data-[state=open]:text-white"
+                            >
                               <MoreHorizontal className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => openEditDialog(product)}>
+                            <DropdownMenuItem className={dropdownMenuItemClass} onClick={() => openEditDialog(product)}>
                               <Edit className="w-4 h-4 mr-2" />
                               Edit
                             </DropdownMenuItem>
                             <DropdownMenuItem
+                              className={dropdownMenuItemClass}
                               onClick={() => toggleActiveMutation.mutate({
                                 id: product.id,
                                 isActive: !product.isActive
@@ -314,7 +551,7 @@ export default function AdminProducts() {
                               )}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className={`text-destructive ${dropdownMenuItemClass}`}
                               onClick={() => deleteMutation.mutate(product.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />
@@ -325,7 +562,7 @@ export default function AdminProducts() {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {!productsData?.products?.length && (
+                  {!filteredProducts.length && (
                     <TableRow>
                       <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                         No products found
@@ -354,7 +591,14 @@ export default function AdminProducts() {
                   <Input
                     id="name"
                     value={editingProduct.name || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                    onChange={(e) => {
+                      const nextName = e.target.value;
+                      setEditingProduct({
+                        ...editingProduct,
+                        name: nextName,
+                        slug: isSlugManuallyEdited ? editingProduct.slug : slugify(nextName),
+                      });
+                    }}
                     required
                   />
                 </div>
@@ -363,7 +607,10 @@ export default function AdminProducts() {
                   <Input
                     id="slug"
                     value={editingProduct.slug || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, slug: e.target.value })}
+                    onChange={(e) => {
+                      setIsSlugManuallyEdited(true);
+                      setEditingProduct({ ...editingProduct, slug: slugify(e.target.value) });
+                    }}
                     placeholder="auto-generated if empty"
                   />
                 </div>
@@ -386,11 +633,141 @@ export default function AdminProducts() {
                   />
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <Label htmlFor="imageUrl">Image URL</Label>
+                  <Label htmlFor="imageUrl">Main Image URL</Label>
                   <Input
                     id="imageUrl"
                     value={editingProduct.imageUrl || ''}
                     onChange={(e) => setEditingProduct({ ...editingProduct, imageUrl: e.target.value })}
+                    placeholder="Primary product image"
+                  />
+                  <div className="mt-2 space-y-2">
+                    <Label htmlFor="mainImageFile" className="text-xs text-muted-foreground">
+                      Or upload main image
+                    </Label>
+                    <Input
+                      id="mainImageFile"
+                      type="file"
+                      accept="image/*"
+                      className="cursor-pointer file:cursor-pointer"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) {
+                          setMainImageFile(null);
+                          setMainImagePreview(null);
+                          return;
+                        }
+                        setMainImageFile(file);
+                        setMainImagePreview(URL.createObjectURL(file));
+                      }}
+                    />
+                    {(mainImagePreview || editingProduct.imageUrl) && (
+                      <img
+                        src={mainImagePreview || (editingProduct.imageUrl as string)}
+                        alt="Main preview"
+                        className="mt-2 h-24 w-24 rounded object-cover border"
+                      />
+                    )}
+                  </div>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <Label htmlFor="pdfUrl">PDF Brochure URL</Label>
+                  <Input
+                    id="pdfUrl"
+                    value={editingProduct.pdfUrl || ''}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, pdfUrl: e.target.value })}
+                    placeholder="Link to product brochure"
+                  />
+                  <div className="mt-2 space-y-2">
+                    <Label htmlFor="pdfFile" className="text-xs text-muted-foreground">
+                      Or upload brochure PDF
+                    </Label>
+                    <Input
+                      id="pdfFile"
+                      type="file"
+                      accept="application/pdf"
+                      className="cursor-pointer file:cursor-pointer"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) {
+                          setPdfFile(null);
+                          setPdfFileName(null);
+                          return;
+                        }
+                        setPdfFile(file);
+                        setPdfFileName(file.name);
+                      }}
+                    />
+                    {(pdfFileName || editingProduct.pdfUrl) && (
+                      <p
+                        className="mt-1 max-w-full truncate text-xs text-muted-foreground"
+                        title={pdfFileName || editingProduct.pdfUrl || ''}
+                      >
+                        {pdfFileName || getFileNameFromUrl(editingProduct.pdfUrl)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <Label htmlFor="videoUrl">Video URL (YouTube embed)</Label>
+                  <Input
+                    id="videoUrl"
+                    value={editingProduct.videoUrl || ''}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, videoUrl: e.target.value })}
+                    placeholder="https://www.youtube.com/embed/..."
+                  />
+                </div>
+                <div className="col-span-2">
+                  <Label htmlFor="images">Thumbnail image URLs (one per line, max 4)</Label>
+                  <Textarea
+                    id="images"
+                    value={(editingProduct.images || []).join('\n')}
+                    onChange={(e) =>
+                      setEditingProduct({
+                        ...editingProduct,
+                        images: e.target.value.split('\n'),
+                      })
+                    }
+                    rows={2}
+                    placeholder="One thumbnail URL per line (max 4)"
+                  />
+                  <div className="mt-2 space-y-2">
+                    <Label htmlFor="thumbFiles" className="text-xs text-muted-foreground">
+                      Or upload up to 4 thumbnail images
+                    </Label>
+                    <Input
+                      id="thumbFiles"
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="cursor-pointer file:cursor-pointer"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []).slice(0, 4);
+                        setThumbFiles(files);
+                        setThumbPreviews(files.map((file) => URL.createObjectURL(file)));
+                      }}
+                    />
+                    {!!thumbPreviews.length && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {thumbPreviews.map((src, idx) => (
+                          <img
+                            key={idx}
+                            src={src}
+                            alt={`Thumbnail ${idx + 1}`}
+                            className="h-16 w-16 rounded object-cover border"
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="col-span-2">
+                  <Label htmlFor="features">Features (one per line)</Label>
+                  <Textarea
+                    id="features"
+                    value={featuresText}
+                    onChange={(e) => setFeaturesText(e.target.value)}
+                    rows={4}
+                    placeholder="One feature per line"
                   />
                 </div>
                 <div className="col-span-2 sm:col-span-1">
@@ -404,7 +781,7 @@ export default function AdminProducts() {
                     </SelectTrigger>
                     <SelectContent>
                       {categories?.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id}>
+                        <SelectItem key={cat.id} value={cat.id} className={dropdownItemClass}>
                           {cat.name}
                         </SelectItem>
                       ))}
@@ -440,10 +817,10 @@ export default function AdminProducts() {
                 </div>
               </div>
               <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                <Button className={dropdownMenuItemClass} type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={saveMutation.isPending}>
+                <Button type="submit" disabled={saveMutation.isPending} className="bg-accent hover:bg-accent/90">
                   {saveMutation.isPending ? 'Saving...' : 'Save'}
                 </Button>
               </div>

@@ -5,7 +5,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns/format';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
 
 // Helper function to safely format dates
 const formatDate = (dateString: string) => {
@@ -99,6 +98,7 @@ export default function AdminDashboard() {
       return data.data; // The API returns { success: true, data: quotes }
     },
   });
+
 
 
   const statCards = [
@@ -208,6 +208,7 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+
     </div>
   );
 }

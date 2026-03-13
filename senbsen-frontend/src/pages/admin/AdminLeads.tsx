@@ -62,6 +62,7 @@ interface Lead {
 }
 
 export default function AdminLeads() {
+  const dropdownItemClass = 'focus:bg-accent focus:text-white data-[highlighted]:bg-accent data-[highlighted]:text-white';
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [dateSort, setDateSort] = useState<string>('desc'); // 'desc' for newest first, 'asc' for oldest first
@@ -313,11 +314,11 @@ export default function AdminLeads() {
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="new">New</SelectItem>
-                  <SelectItem value="contacted">Contacted</SelectItem>
-                  <SelectItem value="converted">Converted</SelectItem>
-                  <SelectItem value="lost">Lost</SelectItem>
+                  <SelectItem value="all" className={dropdownItemClass}>All Status</SelectItem>
+                  <SelectItem value="new" className={dropdownItemClass}>New</SelectItem>
+                  <SelectItem value="contacted" className={dropdownItemClass}>Contacted</SelectItem>
+                  <SelectItem value="converted" className={dropdownItemClass}>Converted</SelectItem>
+                  <SelectItem value="lost" className={dropdownItemClass}>Lost</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={dateSort} onValueChange={(value) => {
@@ -328,8 +329,8 @@ export default function AdminLeads() {
                   <SelectValue placeholder="Sort by date" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="desc">Newest First</SelectItem>
-                  <SelectItem value="asc">Oldest First</SelectItem>
+                  <SelectItem value="desc" className={dropdownItemClass}>Newest First</SelectItem>
+                  <SelectItem value="asc" className={dropdownItemClass}>Oldest First</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={pageSize.toString()} onValueChange={(value) => {
@@ -340,9 +341,9 @@ export default function AdminLeads() {
                   <SelectValue placeholder="Page size" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="25">25</SelectItem>
-                  <SelectItem value="50">50</SelectItem>
-                  <SelectItem value="100">100</SelectItem>
+                  <SelectItem value="25" className={dropdownItemClass}>25</SelectItem>
+                  <SelectItem value="50" className={dropdownItemClass}>50</SelectItem>
+                  <SelectItem value="100" className={dropdownItemClass}>100</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -391,10 +392,10 @@ export default function AdminLeads() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="new">New</SelectItem>
-                            <SelectItem value="contacted">Contacted</SelectItem>
-                            <SelectItem value="converted">Converted</SelectItem>
-                            <SelectItem value="lost">Lost</SelectItem>
+                            <SelectItem value="new" className={dropdownItemClass}>New</SelectItem>
+                            <SelectItem value="contacted" className={dropdownItemClass}>Contacted</SelectItem>
+                            <SelectItem value="converted" className={dropdownItemClass}>Converted</SelectItem>
+                            <SelectItem value="lost" className={dropdownItemClass}>Lost</SelectItem>
                           </SelectContent>
                         </Select>
                       </TableCell>
@@ -404,12 +405,16 @@ export default function AdminLeads() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-muted-foreground hover:bg-accent hover:text-white data-[state=open]:bg-accent data-[state=open]:text-white"
+                            >
                               <MoreHorizontal className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => {
+                            <DropdownMenuItem className={dropdownItemClass} onClick={() => {
                               setSelectedLead(lead);
                               setNotes(lead.notes || '');
                             }}>
@@ -417,7 +422,7 @@ export default function AdminLeads() {
                               View / Notes
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className={`text-destructive ${dropdownItemClass}`}
                               onClick={() => deleteMutation.mutate(lead.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />

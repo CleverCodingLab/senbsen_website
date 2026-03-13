@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { ADMIN_ADMIN_API_URL } from '@/lib/config';
+import { ADMIN_API_URL } from '@/lib/config';
 
 interface ContactEnquiry {
   id: string;
@@ -28,6 +28,7 @@ interface ContactEnquiry {
 }
 
 export default function AdminContacts() {
+  const dropdownItemClass = 'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedContact, setSelectedContact] = useState<ContactEnquiry | null>(null);
@@ -133,7 +134,7 @@ export default function AdminContacts() {
       }
 
       const data = await response.json();
-      const contacts = data.contactEnquiries;
+      const contacts = data.data?.contacts ?? [];
 
       // Create Excel-compatible CSV with proper formatting
       const headers = ['ID', 'Name', 'Email', 'Subject', 'Message', 'Status', 'Notes', 'Created At'];
@@ -199,10 +200,10 @@ export default function AdminContacts() {
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="new">New</SelectItem>
-                <SelectItem value="replied">Replied</SelectItem>
-                <SelectItem value="resolved">Resolved</SelectItem>
+                <SelectItem value="all" className={dropdownItemClass}>All Status</SelectItem>
+                <SelectItem value="new" className={dropdownItemClass}>New</SelectItem>
+                <SelectItem value="replied" className={dropdownItemClass}>Replied</SelectItem>
+                <SelectItem value="resolved" className={dropdownItemClass}>Resolved</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -244,24 +245,28 @@ export default function AdminContacts() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="new">New</SelectItem>
-                            <SelectItem value="replied">Replied</SelectItem>
-                            <SelectItem value="resolved">Resolved</SelectItem>
+                            <SelectItem value="new" className={dropdownItemClass}>New</SelectItem>
+                            <SelectItem value="replied" className={dropdownItemClass}>Replied</SelectItem>
+                            <SelectItem value="resolved" className={dropdownItemClass}>Resolved</SelectItem>
                           </SelectContent>
                         </Select>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {format(new Date(contact.created_at), 'MMM d, yyyy')}
+                        {format(new Date(contact.createdAt), 'MMM d, yyyy')}
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-muted-foreground hover:bg-accent hover:text-white data-[state=open]:bg-accent data-[state=open]:text-white"
+                            >
                               <MoreHorizontal className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => {
+                            <DropdownMenuItem className={dropdownItemClass} onClick={() => {
                               setSelectedContact(contact);
                               setNotes(contact.notes || '');
                             }}>
@@ -269,7 +274,7 @@ export default function AdminContacts() {
                               View / Notes
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className={`text-destructive ${dropdownItemClass}`}
                               onClick={() => deleteMutation.mutate(contact.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />

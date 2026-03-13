@@ -1,10 +1,13 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Youtube, Facebook, Instagram, Linkedin } from 'lucide-react';
-import { contactInfo, socialLinks } from '@/data/mockData';
+import { useSettings } from '@/hooks/useWebsiteData';
 import logoImage from '@/assets/Logo Senbsen.png';
 
 const Footer = () => {
   const location = useLocation();
+  const { data: settings } = useSettings();
+  const contactInfo = settings?.contactInfo ?? { phones: [], emails: [], address: '', workingHours: '', mapEmbedUrl: '' };
+  const socialLinks = settings?.socialLinks ?? { youtube: '#', facebook: '#', instagram: '#', x: '#', linkedin: '#' };
   const isHidden = location.pathname === '/promotional-page';
 
   // Don't render footer on promotional page

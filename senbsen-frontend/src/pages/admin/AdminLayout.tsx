@@ -6,6 +6,8 @@ import {
   FileText,
   MessageSquare,
   Package,
+  Home,
+  Image,
   FolderTree,
   HelpCircle,
   LogOut,
@@ -28,6 +30,9 @@ const navItems = [
   { path: '/admin/quotes', icon: FileText, label: 'Quote Requests' },
   { path: '/admin/contacts', icon: MessageSquare, label: 'Contact Enquiries' },
   { path: '/admin/products', icon: Package, label: 'Products' },
+  { path: '/admin/home-products', icon: Home, label: 'Home Products' },
+  { path: '/admin/hero-slides', icon: Image, label: 'Hero Slides' },
+  { path: '/admin/team', icon: Users, label: 'Team Members' },
   { path: '/admin/categories', icon: FolderTree, label: 'Categories' },
   { path: '/admin/faqs', icon: HelpCircle, label: 'FAQs' },
   { path: '/admin/settings', icon: Settings, label: 'Settings' },
@@ -64,13 +69,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <div className="w-10" />
       </div>
 
-      <div className="flex h-screen">
+      <div className="flex h-[calc(100vh-57px)] lg:h-screen">
         {/* Sidebar */}
         <aside className={cn(
-          "fixed inset-y-0 left-0 z-40 w-56 bg-background border-r transform transition-transform duration-200 lg:translate-x-0 lg:static lg:h-screen",
+          "fixed left-0 top-14 bottom-0 z-40 w-56 bg-background border-r transform transition-transform duration-200 lg:translate-x-0 lg:static lg:top-0 lg:h-screen",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}>
-          <div className="flex flex-col h-screen">
+          <div className="flex flex-col h-full">
             {/* Logo */}
             <div className="flex-shrink-0 p-6 border-b hidden lg:block">
               <Link to="/admin" className="flex items-center gap-2">
@@ -82,36 +87,36 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 p-3 space-y-1 mt-16 lg:mt-0 min-h-0">
+            <nav className="flex-1 p-2 lg:p-3 space-y-[clamp(2px,0.45vh,4px)] min-h-0">
               {navItems.map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
                   onClick={() => setSidebarOpen(false)}
                   className={cn(
-                    "flex items-center gap-2 px-2 py-2 rounded-lg transition-colors text-sm",
+                    "flex items-center gap-[clamp(7px,1.05vh,10px)] px-[clamp(9px,1.3vh,13px)] py-[clamp(6.5px,1.2vh,10.5px)] rounded-lg transition-colors text-[clamp(14px,1.85vh,16px)] leading-tight",
                     isActive(item.path, item.exact)
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
-                  <item.icon className="w-4 h-4 flex-shrink-0" />
+                  <item.icon className="w-[clamp(16px,2.2vh,18px)] h-[clamp(16px,2.2vh,18px)] flex-shrink-0" />
                   <span className="font-medium truncate">{item.label}</span>
                 </Link>
               ))}
             </nav>
 
             {/* User section - always visible at bottom */}
-            <div className="flex-shrink-0 p-4 border-t">
-              <div className="text-sm text-muted-foreground mb-2 truncate">
+            <div className="flex-shrink-0 p-[clamp(8px,1.4vh,16px)] border-t">
+              <div className="text-[clamp(13px,1.75vh,15px)] text-muted-foreground mb-2 truncate">
                 {user?.email}
               </div>
               <Button
                 variant="outline"
-                className="w-full justify-start"
+                className="w-full justify-start h-[clamp(36px,4.9vh,44px)] text-[clamp(13px,1.7vh,15px)] hover:bg-muted hover:text-foreground"
                 onClick={handleSignOut}
               >
-                <LogOut className="w-4 h-4 mr-2" />
+                <LogOut className="w-[clamp(15px,2vh,17px)] h-[clamp(15px,2vh,17px)] mr-2" />
                 Sign Out
               </Button>
             </div>

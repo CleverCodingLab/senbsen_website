@@ -29,6 +29,7 @@ interface QuoteRequest {
 }
 
 export default function AdminQuotes() {
+  const dropdownItemClass = 'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedQuote, setSelectedQuote] = useState<QuoteRequest | null>(null);
@@ -134,7 +135,7 @@ export default function AdminQuotes() {
       }
 
       const data = await response.json();
-      const quotes = data.quoteRequests;
+      const quotes = data.data?.quotes ?? [];
 
       // Create Excel-compatible CSV with proper formatting
       const headers = ['ID', 'Name', 'Email', 'Phone', 'Message', 'Product ID', 'Status', 'Notes', 'Created At'];
@@ -202,11 +203,11 @@ export default function AdminQuotes() {
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="new">New</SelectItem>
-                <SelectItem value="quoted">Quoted</SelectItem>
-                <SelectItem value="won">Won</SelectItem>
-                <SelectItem value="lost">Lost</SelectItem>
+                <SelectItem value="all" className={dropdownItemClass}>All Status</SelectItem>
+                <SelectItem value="new" className={dropdownItemClass}>New</SelectItem>
+                <SelectItem value="quoted" className={dropdownItemClass}>Quoted</SelectItem>
+                <SelectItem value="won" className={dropdownItemClass}>Won</SelectItem>
+                <SelectItem value="lost" className={dropdownItemClass}>Lost</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -250,10 +251,10 @@ export default function AdminQuotes() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="new">New</SelectItem>
-                            <SelectItem value="quoted">Quoted</SelectItem>
-                            <SelectItem value="won">Won</SelectItem>
-                            <SelectItem value="lost">Lost</SelectItem>
+                            <SelectItem value="new" className={dropdownItemClass}>New</SelectItem>
+                            <SelectItem value="quoted" className={dropdownItemClass}>Quoted</SelectItem>
+                            <SelectItem value="won" className={dropdownItemClass}>Won</SelectItem>
+                            <SelectItem value="lost" className={dropdownItemClass}>Lost</SelectItem>
                           </SelectContent>
                         </Select>
                       </TableCell>
@@ -263,12 +264,16 @@ export default function AdminQuotes() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-muted-foreground hover:bg-accent hover:text-white data-[state=open]:bg-accent data-[state=open]:text-white"
+                            >
                               <MoreHorizontal className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => {
+                            <DropdownMenuItem className={dropdownItemClass} onClick={() => {
                               setSelectedQuote(quote);
                               setNotes(quote.notes || '');
                             }}>
@@ -276,7 +281,7 @@ export default function AdminQuotes() {
                               View / Notes
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className={`text-destructive ${dropdownItemClass}`}
                               onClick={() => deleteMutation.mutate(quote.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />

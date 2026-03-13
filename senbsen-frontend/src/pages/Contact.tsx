@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { contactInfo } from '@/data/mockData';
+import { useSettings } from '@/hooks/useWebsiteData';
 import { toast } from '@/hooks/use-toast';
 import { contactFormSchema, type ContactFormData } from '@/lib/validations';
 import { submitContact } from '@/lib/api';
@@ -15,6 +15,8 @@ import heroImage from '@/assets/about-us.jpg';
 import contactUsImage from '@/assets/contact-us.jpg';
 
 const Contact = () => {
+  const { data: settings } = useSettings();
+  const contactInfo = settings?.contactInfo ?? { phones: [], emails: [], address: '', workingHours: '', mapEmbedUrl: '' };
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 

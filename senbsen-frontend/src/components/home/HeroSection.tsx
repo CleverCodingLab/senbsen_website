@@ -3,16 +3,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { heroSlides } from '@/data/mockData';
+import { heroSlides as mockHeroSlides } from '@/data/mockData';
 import desktopPoster from '@/assets/desktop_poster.jpg';
 import mobilePoster from '@/assets/mobile_poster.jpg';
+import { useSettings } from '@/hooks/useWebsiteData';
 
 
 interface HeroSlide {
   id: string;
   type: 'image' | 'video';
-  title: string;
-  subtitle: string;
+  title?: string;
+  subtitle?: string;
   catchyText?: string;
   cta: string;
   ctaLink: string;
@@ -22,6 +23,10 @@ interface HeroSlide {
   mobileImgUrl?: string;
 }
 const HeroSection = () => {
+  const { data: settings } = useSettings();
+  const heroSlides =
+    (Array.isArray(settings?.heroSlides) ? (settings?.heroSlides as HeroSlide[]) : null) ??
+    (mockHeroSlides as unknown as HeroSlide[]);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMobileViewport, setIsMobileViewport] = useState(
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
@@ -32,7 +37,8 @@ const HeroSection = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const swipeStartX = useRef<number | null>(null);
   const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
-  const currentHeroSlide = heroSlides[currentSlide] as HeroSlide;
+  const safeSlides = heroSlides.length ? heroSlides : (mockHeroSlides as unknown as HeroSlide[]);
+  const currentHeroSlide = safeSlides[currentSlide % safeSlides.length] as HeroSlide;
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 767px)');
@@ -131,15 +137,15 @@ const HeroSection = () => {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentSlide(prev => (prev + 1) % heroSlides.length);
+      setCurrentSlide((prev) => (prev + 1) % safeSlides.length);
     }, currentSlide === 0 ? 20000 : 6000); // 20 seconds for video, 6 seconds for images
     return () => clearInterval(timer);
-  }, [currentSlide]);
+  }, [currentSlide, safeSlides.length]);
   const nextSlide = () => {
-    setCurrentSlide(prev => (prev + 1) % heroSlides.length);
+    setCurrentSlide((prev) => (prev + 1) % safeSlides.length);
   };
   const prevSlide = () => {
-    setCurrentSlide(prev => (prev - 1 + heroSlides.length) % heroSlides.length);
+    setCurrentSlide((prev) => (prev - 1 + safeSlides.length) % safeSlides.length);
   };
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
     swipeStartX.current = e.touches[0].clientX;
@@ -312,7 +318,7 @@ const HeroSection = () => {
               }} transition={{
                 delay: 0.3
               }} className="font-display text-[1.85rem] md:text-[1.5rem] lg:text-[2.45rem] xl:text-[3.1rem] font-bold text-primary-foreground mb-3 md:mb-5 leading-tight max-w-2xl whitespace-pre-line">
-                {currentHeroSlide.title}
+                {currentHeroSlide.title ?? ''}
               </motion.h1>
 
               <motion.p initial={{
@@ -324,7 +330,7 @@ const HeroSection = () => {
               }} transition={{
                 delay: 0.4
               }} className="text-xs md:text-sm text-primary-foreground/80 mb-5 md:mb-7 max-w-[22rem] md:max-w-2xl mx-auto md:mx-0 whitespace-pre-line line-clamp-2 md:line-clamp-none">
-                {currentHeroSlide.subtitle}
+                {currentHeroSlide.subtitle ?? ''}
               </motion.p>
 
               {/* CTA Buttons for image slides */}
@@ -395,7 +401,7 @@ const HeroSection = () => {
 
         {/* Slide Indicators */}
         <div className="absolute bottom-24 left-1/2 -translate-x-1/2 flex gap-2">
-          {heroSlides.map((_, index) => (
+          {safeSlides.map((_, index) => (
             <button
               key={index}
               onClick={() => setCurrentSlide(index)}

@@ -29,9 +29,16 @@ const AdminLeads = lazy(() => import("./pages/admin/AdminLeads"));
 const AdminQuotes = lazy(() => import("./pages/admin/AdminQuotes"));
 const AdminContacts = lazy(() => import("./pages/admin/AdminContacts"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts"));
+const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
+const AdminFaqs = lazy(() => import("./pages/admin/AdminFaqs"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
+const AdminHomeProducts = lazy(() => import("./pages/admin/AdminHomeProducts"));
+const AdminHeroSlides = lazy(() => import("./pages/admin/AdminHeroSlides"));
+const AdminTeamMembers = lazy(() => import("./pages/admin/AdminTeamMembers"));
 
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { heroSlides } from "@/data/mockData";
+import { fetchSettings } from "@/lib/api";
 
 const queryClient = new QueryClient();
 
@@ -95,13 +102,11 @@ const ScrollToTop = () => {
 };
 
 const ProtectedAdminRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, isLoading, token } = useAuth();
+  const { user, isLoading, token, isAdmin } = useAuth();
 
   if (isLoading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-  if (!token) return <Navigate to="/admin/login" replace />;
+  if (!token || !user || !isAdmin) return <Navigate to="/admin/login" replace />;
 
-  // If we have a token, assume user is authenticated
-  // Backend will handle admin role verification for API calls
   return <AdminLayout>{children}</AdminLayout>;
 };
 
@@ -118,17 +123,25 @@ const AppLayout = () => {
   // Handle admin routes
   if (isAdminRoute) {
     return (
-      <Suspense fallback={<LoadingScreen />}>
-        <Routes>
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
-          <Route path="/admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
-          <Route path="/admin/quotes" element={<ProtectedAdminRoute><AdminQuotes /></ProtectedAdminRoute>} />
-          <Route path="/admin/contacts" element={<ProtectedAdminRoute><AdminContacts /></ProtectedAdminRoute>} />
-          <Route path="/admin/products" element={<ProtectedAdminRoute><AdminProducts /></ProtectedAdminRoute>} />
-          <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
-        </Routes>
-      </Suspense>
+      <div className="[--primary:var(--accent)] [--primary-foreground:0_0%_100%] [--accent-foreground:0_0%_100%]">
+        <Suspense fallback={<LoadingScreen />}>
+          <Routes>
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
+            <Route path="/admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
+            <Route path="/admin/quotes" element={<ProtectedAdminRoute><AdminQuotes /></ProtectedAdminRoute>} />
+            <Route path="/admin/contacts" element={<ProtectedAdminRoute><AdminContacts /></ProtectedAdminRoute>} />
+            <Route path="/admin/products" element={<ProtectedAdminRoute><AdminProducts /></ProtectedAdminRoute>} />
+            <Route path="/admin/home-products" element={<ProtectedAdminRoute><AdminHomeProducts /></ProtectedAdminRoute>} />
+            <Route path="/admin/hero-slides" element={<ProtectedAdminRoute><AdminHeroSlides /></ProtectedAdminRoute>} />
+            <Route path="/admin/team" element={<ProtectedAdminRoute><AdminTeamMembers /></ProtectedAdminRoute>} />
+            <Route path="/admin/categories" element={<ProtectedAdminRoute><AdminCategories /></ProtectedAdminRoute>} />
+            <Route path="/admin/faqs" element={<ProtectedAdminRoute><AdminFaqs /></ProtectedAdminRoute>} />
+            <Route path="/admin/settings" element={<ProtectedAdminRoute><AdminSettings /></ProtectedAdminRoute>} />
+            <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
+          </Routes>
+        </Suspense>
+      </div>
     );
   }
 
@@ -173,23 +186,32 @@ const App = () => {
 
     const preloadCriticalAssets = async () => {
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
-      const videoSlide = heroSlides.find((slide) => slide.type === "video") as
-        | { videoUrl?: string; mobileVideoUrl?: string }
-        | undefined;
-      const firstImageSlide = heroSlides.find((slide) => slide.type === "image") as
-        | { imageUrl?: string; mobileImgUrl?: string }
-        | undefined;
-
-      const criticalVideoSrc = isMobile
-        ? (videoSlide?.mobileVideoUrl || videoSlide?.videoUrl)
-        : (videoSlide?.videoUrl || videoSlide?.mobileVideoUrl);
-      const criticalImageSrc = isMobile
-        ? (firstImageSlide?.mobileImgUrl || firstImageSlide?.imageUrl)
-        : (firstImageSlide?.imageUrl || firstImageSlide?.mobileImgUrl);
+      // Fetch settings early so we can preload ALL hero slide media (smooth UX)
+      let slides: any[] = heroSlides as any[];
+      try {
+        const s = await fetchSettings();
+        if (Array.isArray((s as any)?.heroSlides) && (s as any).heroSlides.length) {
+          slides = (s as any).heroSlides as any[];
+        }
+      } catch {
+        // fallback to mock slides
+      }
 
       await Promise.all([
-        preloadImage(criticalImageSrc),
-        preloadVideo(criticalVideoSrc),
+        ...slides
+          .map((slide) => {
+            const type = slide?.type === 'video' ? 'video' : 'image';
+            if (type === 'video') {
+              const src = isMobile
+                ? (slide?.mobileVideoUrl || slide?.videoUrl)
+                : (slide?.videoUrl || slide?.mobileVideoUrl);
+              return typeof src === 'string' ? preloadVideo(src) : Promise.resolve();
+            }
+            const src = isMobile
+              ? (slide?.mobileImgUrl || slide?.imageUrl)
+              : (slide?.imageUrl || slide?.mobileImgUrl);
+            return typeof src === 'string' ? preloadImage(src) : Promise.resolve();
+          }),
         import("./pages/Index"),
         new Promise((resolve) => setTimeout(resolve, 600)),
       ]);

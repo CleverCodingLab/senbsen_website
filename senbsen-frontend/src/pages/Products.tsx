@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Search, Filter, ArrowRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { categories, products } from '@/data/mockData';
+import { useProducts, useCategories } from '@/hooks/useWebsiteData';
 import factoryImage from '@/assets/factory-floor.jpg';
 
 // Skeleton component for product cards
@@ -28,19 +28,13 @@ const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [visibleProductsCount, setVisibleProductsCount] = useState(INITIAL_PRODUCTS_COUNT);
   const throttleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Simulate loading
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 800); // 800ms loading time
-    return () => clearTimeout(timer);
-  }, []);
-
   const activeCategory = searchParams.get('category') || 'all';
+
+  const { data: products = [], isLoading: productsLoading } = useProducts();
+  const { data: categories = [] } = useCategories();
 
   const filteredProducts = useMemo(() => {
     let result = products;
@@ -54,17 +48,19 @@ const Products = () => {
       result = result.filter(
         (p) =>
           p.name.toLowerCase().includes(query) ||
-          p.shortDescription.toLowerCase().includes(query)
+          (p.shortDescription && p.shortDescription.toLowerCase().includes(query))
       );
     }
 
     return result;
-  }, [activeCategory, searchQuery]);
+  }, [products, activeCategory, searchQuery]);
 
   const visibleProducts = useMemo(
     () => filteredProducts.slice(0, visibleProductsCount),
     [filteredProducts, visibleProductsCount]
   );
+
+  const isLoading = productsLoading;
 
   // Reset visible count on filter/search change
   useEffect(() => {
@@ -107,8 +103,8 @@ const Products = () => {
   // Calculate real product counts for each category
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    categories.forEach(category => {
-      counts[category.slug] = products.filter(product => product.categorySlug === category.slug).length;
+    categories.forEach((category) => {
+      counts[category.slug] = products.filter((p) => p.categorySlug === category.slug).length;
     });
     return counts;
   }, [categories, products]);

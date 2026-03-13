@@ -3,6 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
+import path from 'path';
+import fs from 'fs';
 import { prisma, ensureISTTimezone } from './utils/database';
 
 // Import routes
@@ -10,6 +12,9 @@ import formRoutes from './routes/forms';
 import adminRoutes from './routes/admin';
 import authRoutes from './routes/auth';
 import productsRoutes from './routes/products';
+import homeProductsRoutes from './routes/homeProducts';
+import publicRoutes from './routes/public';
+import uploadsRoutes from './routes/uploads';
 
 // Load environment variables
 dotenv.config();
@@ -54,11 +59,30 @@ function validateEnvironmentVariables() {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Uploads directory for static serving (actual upload handled in uploads router)
+const uploadDir = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  max: 400, // limit each IP to 400 requests per window (enough for normal browsing)
   message: 'Too many requests from this IP, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => {
+    // Skip rate limiting for admin routes when admin is authenticated (Bearer or x-admin-secret)
+    if (req.path.startsWith('/api/admin')) {
+      const auth = req.headers.authorization;
+      const adminSecret = req.headers['x-admin-secret'];
+      if ((auth && auth.startsWith('Bearer ')) || (adminSecret && adminSecret === process.env.ADMIN_SECRET)) {
+        return true;
+      }
+    }
+    return false;
+  },
 });
 
 // Login rate limiting - more restrictive
@@ -104,6 +128,12 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// Serve uploaded assets
+// Dev: http://localhost:3000/uploads/...
+// Prod: https://senbsen.in/storage/uploads/products/...
+app.use('/uploads', express.static(uploadDir));
+app.use('/storage/uploads/products', express.static(uploadDir));
+
 // Apply rate limiting to all requests except auth
 app.use('/api/', (req, res, next) => {
   // Skip rate limiting for auth routes (they have their own limiter)
@@ -121,8 +151,12 @@ app.get('/api/health', (req, res) => {
 // Routes
 app.use('/api', formRoutes);
 app.use('/api/auth', authRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api/public', publicRoutes);
+// Admin sub-routes must be registered before /api/admin (more specific first)
+app.use('/api/admin/home-products', homeProductsRoutes);
 app.use('/api/admin/products', productsRoutes);
+app.use('/api/admin/uploads', uploadsRoutes);
+app.use('/api/admin', adminRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {

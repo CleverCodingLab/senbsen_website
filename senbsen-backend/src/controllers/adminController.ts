@@ -247,6 +247,30 @@ export const updateContactEnquiry = async (req: AuthRequest, res: Response<ApiRe
   }
 };
 
+// Delete contact enquiry
+export const deleteContactEnquiry = async (req: AuthRequest, res: Response<ApiResponse>): Promise<void> => {
+  try {
+    const { id } = req.params;
+    await prisma.contactEnquiry.delete({ where: { id } });
+    res.json({ success: true, message: 'Contact enquiry deleted successfully' });
+  } catch (error) {
+    console.error('Delete contact error:', error);
+    res.status(500).json({ error: 'Failed to delete contact enquiry' });
+  }
+};
+
+// Delete quote request
+export const deleteQuoteRequest = async (req: AuthRequest, res: Response<ApiResponse>): Promise<void> => {
+  try {
+    const { id } = req.params;
+    await prisma.quoteRequest.delete({ where: { id } });
+    res.json({ success: true, message: 'Quote request deleted successfully' });
+  } catch (error) {
+    console.error('Delete quote error:', error);
+    res.status(500).json({ error: 'Failed to delete quote request' });
+  }
+};
+
 // Export data endpoint
 export const exportData = async (req: AuthRequest, res: Response<ApiResponse>): Promise<void> => {
   try {
@@ -403,5 +427,52 @@ export const getRecentQuotes = async (req: AuthRequest, res: Response<ApiRespons
   } catch (error) {
     console.error('Recent quotes error:', error);
     res.status(500).json({ error: 'Failed to fetch recent quotes' });
+  }
+};
+
+// Get lead trends for dashboard (last 14 days)
+export const getLeadTrends = async (req: AuthRequest, res: Response<ApiResponse>): Promise<void> => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const startDate = new Date(today);
+    startDate.setDate(startDate.getDate() - 13); // include today => 14 days total
+
+    const leads = await prisma.lead.findMany({
+      where: {
+        createdAt: {
+          gte: startDate,
+        },
+      },
+      select: {
+        createdAt: true,
+      },
+    });
+
+    const countsByDay = new Map<string, number>();
+    for (const lead of leads) {
+      const dateKey = lead.createdAt.toISOString().slice(0, 10);
+      countsByDay.set(dateKey, (countsByDay.get(dateKey) || 0) + 1);
+    }
+
+    const trend = Array.from({ length: 14 }).map((_, idx) => {
+      const date = new Date(startDate);
+      date.setDate(startDate.getDate() + idx);
+      const dateKey = date.toISOString().slice(0, 10);
+
+      return {
+        date: dateKey,
+        label: formatIST(date).split(',')[0], // e.g. Jan 29, 2026
+        count: countsByDay.get(dateKey) || 0,
+      };
+    });
+
+    res.json({
+      success: true,
+      data: trend,
+    });
+  } catch (error) {
+    console.error('Lead trends error:', error);
+    res.status(500).json({ error: 'Failed to fetch lead trends' });
   }
 };

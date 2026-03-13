@@ -12,6 +12,7 @@ if (!API_URL && import.meta.env.DEV) {
 // Export validated API URLs
 export const API_BASE_URL = API_URL || 'http://localhost:3000/api';
 export const ADMIN_API_URL = `${API_BASE_URL}/admin`;
+export const PUBLIC_API_URL = `${API_BASE_URL}/public`;
 
 // Environment checks
 export const isProduction = import.meta.env.PROD;

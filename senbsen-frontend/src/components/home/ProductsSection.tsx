@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { categories, homeProducts } from '@/data/mockData';
+import { useHomeProducts, useCategories } from '@/hooks/useWebsiteData';
 
 const ProductSkeleton = () => (
   <>
@@ -22,11 +22,27 @@ const ProductSkeleton = () => (
   </>
 );
 const ProductsSection = () => {
-  const [activeCategory, setActiveCategory] = useState(categories[0].slug);
+  const { data: allCategories = [] } = useCategories();
+  const { data: homeProducts = [] } = useHomeProducts();
+  // Derive categories from home products to respect display order (order of first occurrence)
+  const categories = homeProducts.length
+    ? Array.from(
+      new Map(
+        homeProducts.map((p) => [p.categorySlug, { id: p.categorySlug, slug: p.categorySlug, name: p.category }])
+      ).values()
+    )
+    : allCategories.slice(0, 4);
+  const [activeCategory, setActiveCategory] = useState(categories[0]?.slug || 'cnc-cutting');
   const [hoveredProduct, setHoveredProduct] = useState<string | null>(null);
   const [isProductLoading, setIsProductLoading] = useState(true);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
+
+  useEffect(() => {
+    if (categories.length && !categories.find((c) => c.slug === activeCategory)) {
+      setActiveCategory(categories[0].slug);
+    }
+  }, [categories, activeCategory]);
 
   const filteredProducts = homeProducts.filter(
     (p) => p.categorySlug === activeCategory
@@ -72,7 +88,7 @@ const ProductsSection = () => {
             className="lg:col-span-1"
           >
             <div className="bg-card rounded-2xl border border-border p-2 h-[320px] flex flex-col">
-              {categories.slice(0, 4).map((category) => (
+              {categories.map((category) => (
                 <button
                   key={category.id}
                   onClick={() => setActiveCategory(category.slug)}

@@ -3,13 +3,14 @@ import { motion } from 'framer-motion';
 import { type PointerEvent, useRef, useState } from 'react';
 import { ChevronLeft, Download, Loader2, Play, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { products } from '@/data/mockData';
+import { useProductBySlug } from '@/hooks/useWebsiteData';
 import { useQuoteModal } from '@/hooks/useQuoteModal';
 import factoryImage from '@/assets/factory-floor.jpg';
 import themeImage from '@/assets/pdp-banner.jpg';
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { data: product, isLoading } = useProductBySlug(slug);
   const { openModal } = useQuoteModal();
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -18,7 +19,13 @@ const ProductDetail = () => {
   const pointerStartX = useRef<number | null>(null);
   const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const product = products.find((p) => p.slug === slug);
+  if (isLoading) {
+    return (
+      <main className="min-h-screen pt-20 md:pt-24 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </main>
+    );
+  }
 
   if (!product) {
     return (

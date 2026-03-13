@@ -20,15 +20,14 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function AdminLogin() {
   const [isLoading, setIsLoading] = useState(false);
-  const { signIn, token, isLoading: authLoading } = useAuth();
+  const { signIn, token, user, isAdmin, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
 
-  // Redirect to dashboard if already authenticated
   useEffect(() => {
-    if (!authLoading && token) {
+    if (!authLoading && token && user && isAdmin) {
       navigate('/admin', { replace: true });
     }
-  }, [token, authLoading, navigate]);
+  }, [token, user, isAdmin, authLoading, navigate]);
 
   const {
     register,

@@ -1271,8 +1271,8 @@ export const heroSlides = [
     subtitle: 'Advanced technology for the modern furniture industry',
     cta: 'Explore Products',
     ctaLink: '/products',
-    imageUrl: heroImage1,
-    mobileImgUrl: mobheroImage1
+    imageUrl: 'https://senbsen.in/storage/uploads/Banner 1.jpg',
+    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 1.jpg'
   },
   {
     id: '3',
@@ -1281,8 +1281,8 @@ export const heroSlides = [
     subtitle: 'Computer-controlled precision for complex operations',
     cta: 'View CNC Series',
     ctaLink: '/products?category=cnc-cutting',
-    imageUrl: heroImage2,
-    mobileImgUrl: mobheroImage2
+    imageUrl: 'https://senbsen.in/storage/uploads/Banner 2.jpg',
+    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 2.jpg'
   },
   {
     id: '4',
@@ -1291,24 +1291,12 @@ export const heroSlides = [
     subtitle: 'Engineered for flawless finishing, high-speed \noutput, and zero-compromise precision.',
     cta: 'View Edge Banding Series',
     ctaLink: '/products?category=edge-banding',
-    imageUrl: heroImage3,
-    mobileImgUrl: mobheroImage3
+    imageUrl: 'https://senbsen.in/storage/uploads/Banner 3.jpg',
+    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 3.jpg'
   },
 ];
 
 // Team Section Data
-export interface TeamMember {
-  id: string;
-  name: string;
-  position: string;
-  image: string;
-  bio: string;
-  experience: string;
-  specialization: string;
-}
-
-
-
 export interface TeamMember {
   id: string;
   name: string;

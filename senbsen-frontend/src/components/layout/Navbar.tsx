@@ -4,11 +4,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronRight, ArrowUpRight, Instagram, Facebook } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { categories, products, socialLinks } from '@/data/mockData';
+import { useProducts, useCategories, useSettings } from '@/hooks/useWebsiteData';
 import { useQuoteModal } from '@/hooks/useQuoteModal';
 import logoImage from '@/assets/Logo Senbsen.png';
 
 const Navbar = () => {
+  const { data: categories = [] } = useCategories();
+  const { data: products = [] } = useProducts();
+  const { data: settings } = useSettings();
+  const socialLinks = settings?.socialLinks ?? { instagram: '#', x: '#', facebook: '#' };
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProductsHovered, setIsProductsHovered] = useState(false);
   const [activeCategory, setActiveCategory] = useState(categories[0]?.slug || '');
@@ -26,6 +31,12 @@ const Navbar = () => {
   const {
     openModal
   } = useQuoteModal();
+  useEffect(() => {
+    if (categories.length && !activeCategory) {
+      setActiveCategory(categories[0].slug);
+    }
+  }, [categories, activeCategory]);
+
   useEffect(() => {
     setIsMobileMenuOpen(false);
     // Only reset products hover if we're not on a products-related page

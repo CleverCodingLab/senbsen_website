@@ -50,8 +50,8 @@ model ContactEnquiry {
 
 model FAQ {
   id           String   @id @default(cuid())
-  question     String
-  answer       String
+  question     String   @db.Text
+  answer       String   @db.Text
   displayOrder Int?     @default(0)
   isActive     Boolean? @default(true)
   createdAt    DateTime @default(now())
@@ -80,8 +80,8 @@ model Product {
   categoryId       String?
   name             String
   slug             String   @unique
-  shortDescription String?
-  fullDescription  String?
+  shortDescription String?  @db.VarChar(500)
+  fullDescription  String?  @db.Text
   imageUrl         String?
   images           Json?    @default("[]")
   pdfUrl           String?
@@ -96,8 +96,24 @@ model Product {
 
   category      Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   quoteRequests QuoteRequest[]
+  homeProducts  HomeProduct[]
 
   @@map("products")
+}
+
+model HomeProduct {
+  id          String   @id @default(cuid())
+  productId   String   @unique
+  routeSlug   String?
+  homeImageUrl String?
+  homeImages  Json?    @default("[]")
+  displayOrder Int     @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("home_products")
 }
 
 model PromotionalContent {

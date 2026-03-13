@@ -2,6 +2,37 @@ import { Request, Response } from 'express';
 import { prisma } from '../utils/database';
 import { ApiResponse, AuthRequest } from '../types';
 
+const STORAGE_BASE_URL = (process.env.STORAGE_BASE_URL || 'https://senbsen.in').replace(/\/+$/, '');
+const STORAGE_PRODUCTS_BASE_URL = `${STORAGE_BASE_URL}/storage/uploads/products`;
+
+const getFileNameFromUrl = (value?: string | null): string | null => {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const withoutQuery = trimmed.split('?')[0];
+  const fileName = withoutQuery.split('/').pop();
+  return fileName ? fileName.trim() : null;
+};
+
+const normalizeImageUrl = (value?: string | null): string | null => {
+  const fileName = getFileNameFromUrl(value);
+  if (!fileName) return null;
+  return `${STORAGE_PRODUCTS_BASE_URL}/${encodeURIComponent(fileName)}`;
+};
+
+const normalizePdfUrl = (value?: string | null): string | null => {
+  const fileName = getFileNameFromUrl(value);
+  if (!fileName) return null;
+  return `${STORAGE_PRODUCTS_BASE_URL}/brochures/${encodeURIComponent(fileName)}`;
+};
+
+const normalizeImageList = (values: unknown): string[] => {
+  if (!Array.isArray(values)) return [];
+  return values
+    .map((value) => normalizeImageUrl(typeof value === 'string' ? value : null))
+    .filter((value): value is string => Boolean(value));
+};
+
 // Get products with filtering and pagination
 export const getProducts = async (req: AuthRequest, res: Response<ApiResponse>): Promise<void> => {
   try {
@@ -96,11 +127,20 @@ export const createProduct = async (req: AuthRequest, res: Response<ApiResponse>
       shortDescription,
       fullDescription,
       imageUrl,
+      images,
+      pdfUrl,
+      videoUrl,
+      features,
       categoryId,
       isActive = true,
       isFeatured = false,
       displayOrder = 0,
     } = req.body;
+
+    const parsedImages = images ? (Array.isArray(images) ? images : JSON.parse(images)) : [];
+    const normalizedImages = normalizeImageList(parsedImages);
+    const normalizedImageUrl = normalizeImageUrl(imageUrl) || (normalizedImages[0] ?? null);
+    const normalizedPdfUrl = normalizePdfUrl(pdfUrl);
 
     const product = await prisma.product.create({
       data: {
@@ -108,8 +148,12 @@ export const createProduct = async (req: AuthRequest, res: Response<ApiResponse>
         slug,
         shortDescription,
         fullDescription,
-        imageUrl,
-        categoryId,
+        imageUrl: normalizedImageUrl,
+        images: normalizedImages,
+        pdfUrl: normalizedPdfUrl,
+        videoUrl: videoUrl || null,
+        features: features ? (Array.isArray(features) ? features : JSON.parse(features)) : [],
+        categoryId: categoryId || null,
         isActive,
         isFeatured,
         displayOrder,
@@ -132,31 +176,58 @@ export const createProduct = async (req: AuthRequest, res: Response<ApiResponse>
 export const updateProduct = async (req: AuthRequest, res: Response<ApiResponse>): Promise<void> => {
   try {
     const { id } = req.params;
+    const body = req.body;
     const {
       name,
       slug,
       shortDescription,
       fullDescription,
       imageUrl,
+      images,
+      pdfUrl,
+      videoUrl,
+      features,
+      categoryId,
+      isActive = body.is_active,
+      isFeatured = body.is_featured,
+      displayOrder = body.display_order,
+    } = body;
+
+    const parsedImages = images !== undefined
+      ? (Array.isArray(images) ? images : (images ? JSON.parse(images) : []))
+      : undefined;
+    const normalizedImages = parsedImages !== undefined ? normalizeImageList(parsedImages) : undefined;
+    const normalizedImageUrl = imageUrl !== undefined ? normalizeImageUrl(imageUrl) : undefined;
+    const normalizedPdfUrl = pdfUrl !== undefined ? normalizePdfUrl(pdfUrl) : undefined;
+
+    const updateData: any = {
+      name,
+      slug,
+      shortDescription,
+      fullDescription,
+      imageUrl: normalizedImageUrl,
+      pdfUrl: normalizedPdfUrl,
+      videoUrl,
       categoryId,
       isActive,
       isFeatured,
       displayOrder,
-    } = req.body;
+    };
+    if (normalizedImages !== undefined) {
+      updateData.images = normalizedImages;
+    }
+    if (features !== undefined) {
+      updateData.features = Array.isArray(features) ? features : (features ? JSON.parse(features) : []);
+    }
+    if (normalizedImageUrl && !updateData.images?.length) {
+      updateData.imageUrl = normalizedImageUrl;
+    } else if (updateData.images?.length && !updateData.imageUrl) {
+      updateData.imageUrl = updateData.images[0];
+    }
 
     const product = await prisma.product.update({
       where: { id },
-      data: {
-        name,
-        slug,
-        shortDescription,
-        fullDescription,
-        imageUrl,
-        categoryId,
-        isActive,
-        isFeatured,
-        displayOrder,
-      },
+      data: updateData,
       include: {
         category: {
           select: { id: true, name: true },

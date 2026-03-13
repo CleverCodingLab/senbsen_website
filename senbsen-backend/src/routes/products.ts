@@ -14,14 +14,12 @@ const router = Router();
 // Apply authentication to all routes
 router.use(authenticateAdmin);
 
-// Product routes
+// Product routes - specific routes before parameterized
 router.get('/', getProducts);
+router.get('/categories/list', getCategories);
 router.get('/:id', getProduct);
 router.post('/', createProduct);
 router.put('/:id', updateProduct);
 router.delete('/:id', deleteProduct);
-
-// Category routes
-router.get('/categories/list', getCategories);
 
 export default router;
