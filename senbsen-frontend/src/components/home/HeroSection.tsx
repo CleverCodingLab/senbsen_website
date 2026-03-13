@@ -35,6 +35,7 @@ const HeroSection = () => {
   const [hasVideoPlayedOnce, setHasVideoPlayedOnce] = useState(false);
   const [isAutoplayBlocked, setIsAutoplayBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const lastVideoSrcRef = useRef<string | undefined>(undefined);
   const swipeStartX = useRef<number | null>(null);
   const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
   const safeSlides = heroSlides.length ? heroSlides : (mockHeroSlides as unknown as HeroSlide[]);
@@ -71,21 +72,30 @@ const HeroSection = () => {
   const videoPosterSrc = isMobileViewport ? mobilePoster : desktopPoster;
   const showBottomCta = currentHeroSlide.type === 'video' || isMobileViewport;
 
+  const primeVideoElement = useCallback((video: HTMLVideoElement) => {
+    video.defaultMuted = true;
+    video.muted = true;
+    video.autoplay = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('autoplay', '');
+    video.setAttribute('loop', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', 'true');
+    video.setAttribute('x-webkit-airplay', 'deny');
+  }, []);
+
   const tryPlayVideo = useCallback(async () => {
     if (currentHeroSlide.type !== 'video' || !videoRef.current) return;
     try {
-      videoRef.current.defaultMuted = true;
-      videoRef.current.muted = true;
-      videoRef.current.playsInline = true;
-      videoRef.current.setAttribute('muted', '');
-      videoRef.current.setAttribute('playsinline', '');
-      videoRef.current.setAttribute('webkit-playsinline', 'true');
+      primeVideoElement(videoRef.current);
       await videoRef.current.play();
       setIsAutoplayBlocked(false);
     } catch {
       setIsAutoplayBlocked(true);
     }
-  }, [currentHeroSlide.type]);
+  }, [currentHeroSlide.type, primeVideoElement]);
 
   useEffect(() => {
     if (currentHeroSlide.type === 'video') {
@@ -95,23 +105,22 @@ const HeroSection = () => {
   }, [currentHeroSlide.type, currentVideoSrcForPlayback, hasVideoPlayedOnce]);
 
   useEffect(() => {
-    if (currentHeroSlide.type !== 'video') return;
-    const timer = setTimeout(() => {
-      tryPlayVideo();
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [currentHeroSlide.type, currentVideoSrcForPlayback, tryPlayVideo]);
-
-  useEffect(() => {
     if (currentHeroSlide.type !== 'video' || !videoRef.current) return;
-    // iOS may keep a paused state when returning to slide 1; force reload + play for the active source.
     const video = videoRef.current;
-    video.load();
+    const sourceChanged = lastVideoSrcRef.current !== currentVideoSrcForPlayback;
+    lastVideoSrcRef.current = currentVideoSrcForPlayback;
+
+    // Avoid reloading the first hero video on initial mount because it discards the buffer
+    // and makes autoplay look stuck. Keep the iOS recovery path only for later source changes.
+    if (sourceChanged && isIOS && hasVideoPlayedOnce) {
+      video.load();
+    }
+
     const timer = setTimeout(() => {
       tryPlayVideo();
-    }, 120);
+    }, sourceChanged && isIOS ? 120 : 50);
     return () => clearTimeout(timer);
-  }, [currentHeroSlide.type, currentVideoSrcForPlayback, tryPlayVideo]);
+  }, [currentHeroSlide.type, currentVideoSrcForPlayback, tryPlayVideo, isIOS, hasVideoPlayedOnce]);
 
   useEffect(() => {
     if (currentHeroSlide.type !== 'video') return;
@@ -196,11 +205,12 @@ const HeroSection = () => {
                   <video
                     ref={videoRef}
                     poster={hasVideoPlayedOnce ? undefined : videoPosterSrc}
-                    preload="metadata"
+                    preload="auto"
                     autoPlay
                     muted
                     loop
                     playsInline
+                    disablePictureInPicture
                     className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 object-cover will-change-transform"
                     style={{
                       width: '100%',
@@ -208,16 +218,15 @@ const HeroSection = () => {
                       objectFit: 'cover',
                       transform: `translate(-50%, -50%) scale(${videoOverscanScale})`,
                     }}
-                    onLoadedData={() => setIsVideoReady(true)}
+                    onLoadedData={() => {
+                      setIsVideoReady(true);
+                      tryPlayVideo();
+                    }}
                     onLoadedMetadata={() => {
                       if (videoRef.current) {
-                        videoRef.current.defaultMuted = true;
-                        videoRef.current.muted = true;
-                        videoRef.current.playsInline = true;
-                        videoRef.current.setAttribute('muted', '');
-                        videoRef.current.setAttribute('playsinline', '');
-                        videoRef.current.setAttribute('webkit-playsinline', 'true');
+                        primeVideoElement(videoRef.current);
                       }
+                      tryPlayVideo();
                     }}
                     onCanPlay={() => {
                       setIsVideoReady(true);
@@ -231,6 +240,13 @@ const HeroSection = () => {
                       setIsVideoReady(true);
                       setHasVideoPlayedOnce(true);
                       setIsAutoplayBlocked(false);
+                    }}
+                    onPause={() => {
+                      if (currentHeroSlide.type === 'video' && document.visibilityState === 'visible') {
+                        window.setTimeout(() => {
+                          void tryPlayVideo();
+                        }, 80);
+                      }
                     }}
                     onError={(e) => console.log('Video failed to load:', e)}
                   >

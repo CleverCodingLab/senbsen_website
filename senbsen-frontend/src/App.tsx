@@ -36,11 +36,31 @@ const AdminHomeProducts = lazy(() => import("./pages/admin/AdminHomeProducts"));
 const AdminHeroSlides = lazy(() => import("./pages/admin/AdminHeroSlides"));
 const AdminTeamMembers = lazy(() => import("./pages/admin/AdminTeamMembers"));
 
-import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { AuthProvider } from "@/hooks/AuthProvider";
+import { useAuth } from "@/hooks/useAuth";
 import { heroSlides } from "@/data/mockData";
 import { fetchSettings } from "@/lib/api";
 
 const queryClient = new QueryClient();
+type PreloadableSlide = {
+  type?: "image" | "video";
+  videoUrl?: string;
+  mobileVideoUrl?: string;
+  imageUrl?: string;
+  mobileImgUrl?: string;
+};
+
+type IdleCapableWindow = Window &
+  typeof globalThis & {
+    requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
+  };
+
+const getPlayableVideoSrc = (src: string | undefined, isIOS: boolean) => {
+  if (!src) return undefined;
+  return isIOS && src.toLowerCase().endsWith(".webm")
+    ? src.replace(/\.webm(\?.*)?$/i, ".mp4$1")
+    : src;
+};
 
 const preloadImage = (src?: string) =>
   new Promise<void>((resolve) => {
@@ -90,6 +110,80 @@ const preloadVideo = (src?: string) =>
     window.setTimeout(finish, 20000);
   });
 
+const preloadSlideAsset = (slide: PreloadableSlide | undefined, isMobile: boolean, isIOS: boolean) => {
+  if (!slide) return Promise.resolve();
+
+  if (slide.type === "video") {
+    const rawSrc = isMobile ? (slide.mobileVideoUrl || slide.videoUrl) : (slide.videoUrl || slide.mobileVideoUrl);
+    const src = getPlayableVideoSrc(rawSrc, isIOS);
+    return typeof src === "string" && src ? preloadVideo(src) : Promise.resolve();
+  }
+
+  const src = isMobile ? (slide.mobileImgUrl || slide.imageUrl) : (slide.imageUrl || slide.mobileImgUrl);
+  return typeof src === "string" && src ? preloadImage(src) : Promise.resolve();
+};
+
+const queueBackgroundHeroPreload = (slides: PreloadableSlide[], isMobile: boolean, isIOS: boolean) => {
+  const remainingSlides = slides.slice(1);
+  if (!remainingSlides.length) return;
+  const idleWindow = window as IdleCapableWindow;
+
+  const preloadRest = () => {
+    void Promise.all(remainingSlides.map((slide) => preloadSlideAsset(slide, isMobile, isIOS)));
+  };
+
+  if (typeof idleWindow.requestIdleCallback === "function") {
+    idleWindow.requestIdleCallback(() => preloadRest(), { timeout: 2500 });
+    return;
+  }
+
+  window.setTimeout(preloadRest, 1200);
+};
+
+const getSlideAssetForViewport = (slide: PreloadableSlide | undefined, isMobile: boolean, isIOS: boolean) => {
+  if (!slide) return undefined;
+
+  if (slide.type === "video") {
+    const rawSrc = isMobile ? (slide.mobileVideoUrl || slide.videoUrl) : (slide.videoUrl || slide.mobileVideoUrl);
+    const src = getPlayableVideoSrc(rawSrc, isIOS);
+    return typeof src === "string" && src ? { type: "video" as const, src } : undefined;
+  }
+
+  const src = isMobile ? (slide.mobileImgUrl || slide.imageUrl) : (slide.imageUrl || slide.mobileImgUrl);
+  return typeof src === "string" && src ? { type: "image" as const, src } : undefined;
+};
+
+const injectPreloadLink = (asset: { type: "image" | "video"; src: string } | undefined) => {
+  if (!asset || typeof document === "undefined") return () => { };
+
+  const href = asset.src;
+  let link = document.head.querySelector(`link[data-codex-preload="hero"][href="${href}"]`) as HTMLLinkElement | null;
+  let created = false;
+
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "preload";
+    link.as = asset.type;
+    link.href = href;
+    link.setAttribute("data-codex-preload", "hero");
+    if (asset.type === "video") {
+      link.type = href.toLowerCase().includes(".mp4") ? "video/mp4" : "video/webm";
+      link.crossOrigin = "anonymous";
+      link.fetchPriority = "high";
+    } else {
+      link.fetchPriority = "high";
+    }
+    document.head.appendChild(link);
+    created = true;
+  }
+
+  return () => {
+    if (created && link?.parentNode) {
+      link.parentNode.removeChild(link);
+    }
+  };
+};
+
 // Scroll to top on route change
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -101,10 +195,16 @@ const ScrollToTop = () => {
   return null;
 };
 
+const AdminLoadingMessage = () => (
+  <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
+    Loading...
+  </div>
+);
+
 const ProtectedAdminRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, isLoading, token, isAdmin } = useAuth();
 
-  if (isLoading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  if (isLoading) return <AdminLoadingMessage />;
   if (!token || !user || !isAdmin) return <Navigate to="/admin/login" replace />;
 
   return <AdminLayout>{children}</AdminLayout>;
@@ -124,7 +224,7 @@ const AppLayout = () => {
   if (isAdminRoute) {
     return (
       <div className="[--primary:var(--accent)] [--primary-foreground:0_0%_100%] [--accent-foreground:0_0%_100%]">
-        <Suspense fallback={<LoadingScreen />}>
+        <Suspense fallback={<AdminLoadingMessage />}>
           <Routes>
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
@@ -160,7 +260,7 @@ const AppLayout = () => {
         )}
       </AnimatePresence>
       <Navbar />
-      <Suspense fallback={<LoadingScreen />}>
+      <Suspense fallback={<LoadingScreen complete />}>
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/products" element={<Products />} />
@@ -179,51 +279,61 @@ const AppLayout = () => {
 };
 
 const App = () => {
-  const [isBootReady, setIsBootReady] = useState(false);
+  const isAdminEntry =
+    typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+  const [isBootLoadComplete, setIsBootLoadComplete] = useState(isAdminEntry);
+  const [isBootReady, setIsBootReady] = useState(isAdminEntry);
 
   useEffect(() => {
+    if (isAdminEntry) {
+      return;
+    }
+
     let cancelled = false;
+    let finishTimer: number | undefined;
 
     const preloadCriticalAssets = async () => {
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
-      // Fetch settings early so we can preload ALL hero slide media (smooth UX)
-      let slides: any[] = heroSlides as any[];
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      let slides: PreloadableSlide[] = heroSlides as unknown as PreloadableSlide[];
+      let cleanupPreloadLink = () => { };
       try {
         const s = await fetchSettings();
+        queryClient.setQueryData(['public-settings'], s);
         if (Array.isArray((s as any)?.heroSlides) && (s as any).heroSlides.length) {
-          slides = (s as any).heroSlides as any[];
+          slides = (s as any).heroSlides as PreloadableSlide[];
         }
       } catch {
         // fallback to mock slides
       }
 
+      cleanupPreloadLink = injectPreloadLink(getSlideAssetForViewport(slides[0], isMobile, isIOS));
+
       await Promise.all([
-        ...slides
-          .map((slide) => {
-            const type = slide?.type === 'video' ? 'video' : 'image';
-            if (type === 'video') {
-              const src = isMobile
-                ? (slide?.mobileVideoUrl || slide?.videoUrl)
-                : (slide?.videoUrl || slide?.mobileVideoUrl);
-              return typeof src === 'string' ? preloadVideo(src) : Promise.resolve();
-            }
-            const src = isMobile
-              ? (slide?.mobileImgUrl || slide?.imageUrl)
-              : (slide?.imageUrl || slide?.mobileImgUrl);
-            return typeof src === 'string' ? preloadImage(src) : Promise.resolve();
-          }),
+        preloadSlideAsset(slides[0], isMobile, isIOS),
         import("./pages/Index"),
         new Promise((resolve) => setTimeout(resolve, 600)),
       ]);
 
-      if (!cancelled) setIsBootReady(true);
+      if (!cancelled) {
+        setIsBootLoadComplete(true);
+        queueBackgroundHeroPreload(slides, isMobile, isIOS);
+        finishTimer = window.setTimeout(() => {
+          setIsBootReady(true);
+        }, 320);
+      } else {
+        cleanupPreloadLink();
+      }
     };
 
     preloadCriticalAssets();
     return () => {
       cancelled = true;
+      if (finishTimer) {
+        window.clearTimeout(finishTimer);
+      }
     };
-  }, []);
+  }, [isAdminEntry]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -242,7 +352,7 @@ const App = () => {
               <AppLayout />
             </BrowserRouter>
           ) : (
-            <LoadingScreen />
+            <LoadingScreen complete={isBootLoadComplete} />
           )}
         </AuthProvider>
       </TooltipProvider>
