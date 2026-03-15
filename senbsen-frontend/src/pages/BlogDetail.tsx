@@ -33,7 +33,7 @@ const BlogDetail = () => {
   };
   const isRichText = (value?: string | null) => !!value && /<\/?[a-z][\s\S]*>/i.test(value);
   const richContentClass =
-    'text-base md:text-lg leading-relaxed text-foreground/90 [&_p]:mb-6 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_u]:underline [&_em]:italic';
+    'text-base md:text-lg leading-relaxed text-foreground/90 text-left [&_p]:mb-6 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_u]:underline [&_em]:italic';
   const renderBlock = (block: string, key: string) => {
     if (isRichText(block)) {
       return (

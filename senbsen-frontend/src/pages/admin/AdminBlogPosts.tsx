@@ -60,7 +60,8 @@ export default function AdminBlogPosts() {
   const [editingPost, setEditingPost] = useState<Partial<BlogPost> | null>(null);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
   const [contentText, setContentText] = useState('');
-  const [selectedFontSize, setSelectedFontSize] = useState(16);
+  const [selectedFontSize, setSelectedFontSize] = useState(18);
+  const lastFontSizeRef = useRef(16);
   const [activeFormats, setActiveFormats] = useState({
     bold: false,
     italic: false,
@@ -99,15 +100,118 @@ export default function AdminBlogPosts() {
     return formatDateInput(parsed);
   };
   const applyCommand = (command: string, value?: string) => {
-    contentEditorRef.current?.focus();
-    document.execCommand(command, false, value);
-    setContentText(contentEditorRef.current?.innerHTML ?? '');
-    setActiveFormats((prev) => ({
-      ...prev,
+    const selection = window.getSelection();
+    const editor = contentEditorRef.current;
+    if (!editor || !selection || selection.rangeCount === 0) {
+      return;
+    }
+    const range = selection.getRangeAt(0);
+    const blocks = Array.from(editor.querySelectorAll('p, div, li, blockquote')).filter((el) =>
+      range.intersectsNode(el)
+    );
+    if (blocks.length > 1 && ['bold', 'italic', 'underline'].includes(command)) {
+      const tag = command === 'bold' ? 'strong' : command === 'italic' ? 'em' : 'u';
+      blocks.forEach((block) => {
+        const wrapper = document.createElement(tag);
+        while (block.firstChild) {
+          wrapper.appendChild(block.firstChild);
+        }
+        block.appendChild(wrapper);
+      });
+      const newRange = document.createRange();
+      newRange.setStartBefore(blocks[0]);
+      newRange.setEndAfter(blocks[blocks.length - 1]);
+      selection.removeAllRanges();
+      selection.addRange(newRange);
+      setContentText(contentEditorRef.current?.innerHTML ?? '');
+    } else {
+      editor.focus();
+      document.execCommand(command, false, value);
+      setContentText(contentEditorRef.current?.innerHTML ?? '');
+    }
+    setActiveFormats({
       bold: document.queryCommandState('bold'),
       italic: document.queryCommandState('italic'),
       underline: document.queryCommandState('underline'),
-    }));
+    });
+  };
+  const clearFormatting = () => {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      applyCommand('removeFormat');
+      setSelectedFontSize(16);
+      lastFontSizeRef.current = 16;
+      return;
+    }
+    const range = selection.getRangeAt(0);
+    if (range.collapsed) {
+      const anchor =
+        (selection.anchorNode?.nodeType === Node.ELEMENT_NODE
+          ? (selection.anchorNode as HTMLElement)
+          : selection.anchorNode?.parentElement) || null;
+      if (anchor) {
+        const styled = anchor.closest('span[style*="font-size"], strong, b, em, i, u, font');
+        if (styled) {
+          const parent = styled.parentNode;
+          if (parent) {
+            while (styled.firstChild) {
+              parent.insertBefore(styled.firstChild, styled);
+            }
+            parent.removeChild(styled);
+            setContentText(contentEditorRef.current?.innerHTML ?? '');
+            setActiveFormats({ bold: false, italic: false, underline: false });
+            setSelectedFontSize(16);
+            lastFontSizeRef.current = 16;
+            return;
+          }
+        }
+      }
+      applyCommand('removeFormat');
+      setSelectedFontSize(16);
+      lastFontSizeRef.current = 16;
+      return;
+    }
+    const container = document.createElement('div');
+    container.appendChild(range.cloneContents());
+    container.querySelectorAll('span, strong, b, em, i, u, font').forEach((el) => {
+      const parent = el.parentNode;
+      if (!parent) return;
+      while (el.firstChild) {
+        parent.insertBefore(el.firstChild, el);
+      }
+      parent.removeChild(el);
+    });
+    container.querySelectorAll<HTMLElement>('*').forEach((el) => {
+      if (el.style?.fontSize) el.style.fontSize = '';
+      if (el.getAttribute('style') === '') el.removeAttribute('style');
+    });
+    container.querySelectorAll('p').forEach((p, index) => {
+      const parent = p.parentNode;
+      if (!parent) return;
+      const frag = document.createDocumentFragment();
+      while (p.firstChild) {
+        frag.appendChild(p.firstChild);
+      }
+      if (index > 0) {
+        frag.insertBefore(document.createElement('br'), frag.firstChild);
+        frag.insertBefore(document.createElement('br'), frag.firstChild);
+      }
+      parent.insertBefore(frag, p);
+      parent.removeChild(p);
+    });
+    const fragment = document.createDocumentFragment();
+    Array.from(container.childNodes).forEach((node) => fragment.appendChild(node));
+    range.deleteContents();
+    range.insertNode(fragment);
+    selection.removeAllRanges();
+    const newRange = document.createRange();
+    newRange.setStart(range.startContainer, range.startOffset);
+    newRange.collapse(true);
+    selection.addRange(newRange);
+    setContentText(contentEditorRef.current?.innerHTML ?? '');
+    setActiveFormats({ bold: false, italic: false, underline: false });
+    setSelectedFontSize(16);
+    lastFontSizeRef.current = 16;
   };
   const wrapSelectionWithSpan = (style: string) => {
     const selection = window.getSelection();
@@ -123,10 +227,260 @@ export default function AdminBlogPosts() {
     selection.addRange(newRange);
     setContentText(contentEditorRef.current?.innerHTML ?? '');
   };
+  const getSelectionFontSize = () => {
+    const selection = window.getSelection();
+    const editor = contentEditorRef.current;
+    if (!selection || selection.rangeCount === 0) return lastFontSizeRef.current;
+    if (editor && selection.anchorNode && !editor.contains(selection.anchorNode)) {
+      return lastFontSizeRef.current;
+    }
+    if (editor && selection.anchorNode === editor) {
+      return lastFontSizeRef.current;
+    }
+    const node = selection.focusNode;
+    if (!node) return lastFontSizeRef.current;
+    const element =
+      node.nodeType === Node.ELEMENT_NODE ? (node as HTMLElement) : node.parentElement;
+    if (!element) return lastFontSizeRef.current;
+    if (element.tagName?.toLowerCase() === 'span' && element.style?.fontSize) {
+      const parsed = parseFloat(element.style.fontSize);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    const parentSpan = element.closest('span[style*="font-size"]') as HTMLElement | null;
+    if (parentSpan?.style?.fontSize) {
+      const parsed = parseFloat(parentSpan.style.fontSize);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    if (editor && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_ELEMENT, {
+        acceptNode: (n) => {
+          if (!(n instanceof HTMLElement)) return NodeFilter.FILTER_REJECT;
+          if (n.tagName.toLowerCase() !== 'span') return NodeFilter.FILTER_REJECT;
+          if (!n.style?.fontSize) return NodeFilter.FILTER_REJECT;
+          return range.intersectsNode(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        },
+      });
+      const span = walker.nextNode() as HTMLElement | null;
+      if (span?.style?.fontSize) {
+        const parsed = parseFloat(span.style.fontSize);
+        if (Number.isFinite(parsed)) return parsed;
+      }
+    }
+    const block = element.closest('p, div, li, blockquote') as HTMLElement | null;
+    if (block) {
+      const span = block.querySelector<HTMLElement>('span[style*="font-size"]');
+      if (span?.style?.fontSize) {
+        const parsed = parseFloat(span.style.fontSize);
+        if (Number.isFinite(parsed)) return parsed;
+      }
+    }
+    let cursor: HTMLElement | null = element;
+    while (cursor) {
+      const inlineSize = cursor.style?.fontSize;
+      if (inlineSize) {
+        const parsed = parseFloat(inlineSize);
+        if (Number.isFinite(parsed)) return parsed;
+      }
+      cursor = cursor.parentElement;
+    }
+    const size = parseFloat(window.getComputedStyle(element).fontSize || '16');
+    return Number.isFinite(size) ? size : lastFontSizeRef.current;
+  };
   const setFontSize = (size: number) => {
-    const clamped = Math.max(14, Math.min(20, size));
+    const clamped = Math.max(16, Math.min(24, size));
     setSelectedFontSize(clamped);
+    lastFontSizeRef.current = clamped;
     wrapSelectionWithSpan(`font-size: ${clamped}px;`);
+  };
+  const adjustFontSize = (delta: number) => {
+    const base = getSelectionFontSize();
+    const selection = window.getSelection();
+    const editor = contentEditorRef.current;
+    if (!selection || !editor || selection.rangeCount === 0) {
+      return;
+    }
+    const range = selection.getRangeAt(0);
+    if (range.collapsed) {
+      return;
+    }
+    const clamped = Math.max(16, Math.min(24, base + delta));
+    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) => {
+        if (!node.textContent || !node.textContent.trim()) return NodeFilter.FILTER_REJECT;
+        return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    const textNodes: Text[] = [];
+    while (walker.nextNode()) {
+      textNodes.push(walker.currentNode as Text);
+    }
+    if (!textNodes.length) return;
+    const updatedSpans: HTMLElement[] = [];
+    textNodes.forEach((textNode) => {
+      const nodeRange = document.createRange();
+      nodeRange.selectNodeContents(textNode);
+      if (nodeRange.compareBoundaryPoints(Range.START_TO_START, range) < 0) {
+        nodeRange.setStart(range.startContainer, range.startOffset);
+      }
+      if (nodeRange.compareBoundaryPoints(Range.END_TO_END, range) > 0) {
+        nodeRange.setEnd(range.endContainer, range.endOffset);
+      }
+      const existing = (textNode.parentElement && textNode.parentElement.closest('span[style*="font-size"]')) as HTMLElement | null;
+      if (existing) {
+        existing.style.fontSize = `${clamped}px`;
+        updatedSpans.push(existing);
+        return;
+      }
+      const span = document.createElement('span');
+      span.setAttribute('style', `font-size: ${clamped}px;`);
+      try {
+        nodeRange.surroundContents(span);
+      } catch {
+        const extracted = nodeRange.extractContents();
+        span.appendChild(extracted);
+        nodeRange.insertNode(span);
+      }
+      updatedSpans.push(span);
+    });
+    const newRange = document.createRange();
+    const startSpan = updatedSpans[0];
+    const endSpan = updatedSpans[updatedSpans.length - 1];
+    if (startSpan && endSpan) {
+      newRange.setStartBefore(startSpan);
+      newRange.setEndAfter(endSpan);
+    } else {
+      newRange.setStart(range.startContainer, range.startOffset);
+      newRange.setEnd(range.endContainer, range.endOffset);
+    }
+    selection.removeAllRanges();
+    selection.addRange(newRange);
+    setSelectedFontSize(clamped);
+    lastFontSizeRef.current = clamped;
+    setContentText(contentEditorRef.current?.innerHTML ?? '');
+  };
+  const toHtmlFromContentArray = (paragraphs: string[]) =>
+    paragraphs
+      .map((p) => {
+        if (/<\/?[a-z][\s\S]*>/i.test(p)) {
+          return p.trim();
+        }
+        const escaped = p
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/\n/g, '<br />');
+        return `<p>${escaped}</p>`;
+      })
+      .join('');
+  const parseContentToBlocks = (html: string) => {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = html;
+    const blocks: string[] = [];
+    const blockTags = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'BLOCKQUOTE']);
+    const cleanInlineStyles = (el: HTMLElement) => {
+      el.querySelectorAll<HTMLElement>('span, strong, b, em, i, u, font').forEach((node) => {
+        const text = node.textContent?.replace(/\u00A0/g, ' ').trim() || '';
+        if (!text) {
+          node.remove();
+        }
+      });
+      el.querySelectorAll<HTMLElement>('*').forEach((node) => {
+        if (node.getAttribute('style') === '') node.removeAttribute('style');
+      });
+    };
+    const splitParagraphHtml = (html: string) =>
+      html
+        .split(/<br\s*\/?>\s*<br\s*\/?>/i)
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+    wrapper.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent?.trim();
+        if (text) {
+          blocks.push(text);
+        }
+        return;
+      }
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const el = node as HTMLElement;
+        const tag = el.tagName.toUpperCase();
+        if (blockTags.has(tag)) {
+          const clone = el.cloneNode(true) as HTMLElement;
+          cleanInlineStyles(clone);
+          const innerHtml = clone.innerHTML.trim();
+          const parts = splitParagraphHtml(innerHtml);
+          if (parts.length) {
+            parts.forEach((part) => {
+              const text = part.replace(/<[^>]*>/g, '').replace(/\u00A0/g, ' ').trim();
+              if (text) blocks.push(`<p>${part}</p>`);
+            });
+          }
+        } else if (tag === 'BR') {
+          // ignore standalone breaks
+        } else {
+          const clone = el.cloneNode(true) as HTMLElement;
+          cleanInlineStyles(clone);
+          const innerHtml = clone.outerHTML.trim();
+          const parts = splitParagraphHtml(innerHtml);
+          if (parts.length) {
+            parts.forEach((part) => {
+              const text = part.replace(/<[^>]*>/g, '').replace(/\u00A0/g, ' ').trim();
+              if (text) blocks.push(`<p>${part}</p>`);
+            });
+          }
+        }
+      }
+    });
+    return blocks.filter((b) => b.trim().length > 0);
+  };
+  const normalizeContentHtml = (html: string) => {
+    if (!html) return '';
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = html;
+    wrapper.querySelectorAll<HTMLElement>('*').forEach((el) => {
+      if (el.style?.textAlign === 'right') el.style.textAlign = 'left';
+      if (el.getAttribute('dir') === 'rtl') el.setAttribute('dir', 'ltr');
+    });
+    return wrapper.innerHTML;
+  };
+  const cleanupContentHtml = (html: string) => {
+    if (!html) return '';
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = html;
+    wrapper.querySelectorAll<HTMLElement>('span, strong, b, em, i, u, font').forEach((node) => {
+      const text = node.textContent?.replace(/\u00A0/g, ' ').trim() || '';
+      if (!text) node.remove();
+    });
+    wrapper.querySelectorAll<HTMLElement>('p').forEach((p) => {
+      const text = p.textContent?.replace(/\u00A0/g, ' ').trim() || '';
+      if (!text) p.remove();
+    });
+    wrapper.querySelectorAll<HTMLElement>('span').forEach((span) => {
+      const parent = span.parentElement;
+      if (!parent || parent.tagName.toLowerCase() !== 'span') return;
+      const spanStyle = span.getAttribute('style') || '';
+      const parentStyle = parent.getAttribute('style') || '';
+      if (spanStyle === parentStyle) {
+        while (span.firstChild) {
+          parent.insertBefore(span.firstChild, span);
+        }
+        span.remove();
+      }
+    });
+    wrapper.querySelectorAll<HTMLElement>('span').forEach((span) => {
+      if (!span.getAttribute('style')) {
+        const parent = span.parentNode;
+        if (!parent) return;
+        while (span.firstChild) {
+          parent.insertBefore(span.firstChild, span);
+        }
+        parent.removeChild(span);
+      }
+    });
+    return wrapper.innerHTML;
   };
   const syncEditorHtml = (html: string) => {
     if (contentEditorRef.current) {
@@ -156,6 +510,8 @@ export default function AdminBlogPosts() {
         italic: document.queryCommandState('italic'),
         underline: document.queryCommandState('underline'),
       });
+      setSelectedFontSize(getSelectionFontSize());
+      lastFontSizeRef.current = getSelectionFontSize();
     };
     document.addEventListener('selectionchange', updateFormats);
     contentEditorRef.current?.addEventListener('keyup', updateFormats);
@@ -287,27 +643,13 @@ export default function AdminBlogPosts() {
   };
 
   const openEditDialog = (post: BlogPost) => {
-    const toHtml = (paragraphs: string[]) =>
-      paragraphs
-        .map((p) => {
-          const escaped = p
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;')
-            .replace(/\n/g, '<br />');
-          return `<p>${escaped}</p>`;
-        })
-        .join('');
     setEditingPost({
       ...post,
       images: post.images || [],
       content: post.content || [],
     });
     setIsSlugManuallyEdited(true);
-    const contentHtml =
-      (post.content || []).some((p) => /<\/?[a-z][\s\S]*>/i.test(p)) ? (post.content || []).join('') : toHtml(post.content || []);
+    const contentHtml = toHtmlFromContentArray(post.content || []);
     syncEditorHtml(contentHtml);
     setFormError('');
     setMainImageFile(null);
@@ -355,8 +697,9 @@ export default function AdminBlogPosts() {
         imageUrl = await uploadImage(mainImageFile);
       }
 
-      const contentHtml = contentEditorRef.current?.innerHTML ?? contentText;
-      const content = [contentHtml];
+      const rawHtml = contentEditorRef.current?.innerHTML ?? contentText;
+      const contentHtml = cleanupContentHtml(normalizeContentHtml(rawHtml));
+      const content = parseContentToBlocks(contentHtml);
 
       const postToSave = {
         ...editingPost,
@@ -727,19 +1070,25 @@ export default function AdminBlogPosts() {
                     <Button type="button" variant="outline" className={`${dropdownItemClass} ${activeFormats.underline ? 'bg-accent text-white' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => applyCommand('underline')}>
                       Underline
                     </Button>
-                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={() => setFontSize(selectedFontSize - 2)}>
+                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={clearFormatting}>
+                      Clear
+                    </Button>
+                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={() => adjustFontSize(-2)}>
                       A-
                     </Button>
-                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={() => setFontSize(selectedFontSize + 2)}>
+                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={() => adjustFontSize(2)}>
                       A+
                     </Button>
+                    <span className="inline-flex items-center rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+                      {Math.round(selectedFontSize)}px
+                    </span>
                   </div>
                   <div
                     id="content"
                     ref={contentEditorRef}
                     contentEditable
                     dir="ltr"
-                    className="mt-3 min-h-[220px] rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="mt-3 min-h-[220px] rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     onInput={(e) => setContentText((e.currentTarget as HTMLDivElement).innerHTML)}
                     suppressContentEditableWarning
                   />
