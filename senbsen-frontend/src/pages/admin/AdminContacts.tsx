@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 
 import { ADMIN_API_URL } from '@/lib/config';
 
@@ -33,7 +34,10 @@ export default function AdminContacts() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedContact, setSelectedContact] = useState<ContactEnquiry | null>(null);
   const [notes, setNotes] = useState('');
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const openConfirm = (id: string) => setConfirmId(id);
+  const closeConfirm = () => setConfirmId(null);
 
   const { data: contactsData, isLoading } = useQuery({
     queryKey: ['admin-contacts', search, statusFilter],
@@ -275,7 +279,7 @@ export default function AdminContacts() {
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className={`text-destructive ${dropdownItemClass}`}
-                              onClick={() => deleteMutation.mutate(contact.id)}
+                              onClick={() => openConfirm(contact.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />
                               Delete
@@ -349,6 +353,18 @@ export default function AdminContacts() {
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={!!confirmId}
+        title="Delete contact enquiry?"
+        description="This will permanently remove the contact enquiry."
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          if (confirmId) {
+            deleteMutation.mutate(confirmId);
+          }
+          closeConfirm();
+        }}
+      />
     </div>
   );
 }

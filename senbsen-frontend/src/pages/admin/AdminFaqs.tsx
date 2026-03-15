@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { ADMIN_API_URL } from '@/lib/config';
 
 interface FAQ {
@@ -50,8 +51,11 @@ export default function AdminFaqs() {
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingFaq, setEditingFaq] = useState<FAQ | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const actionButtonClass =
     'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
+  const openConfirm = (id: string) => setConfirmId(id);
+  const closeConfirm = () => setConfirmId(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-faqs'],
@@ -291,11 +295,11 @@ export default function AdminFaqs() {
                         variant="ghost"
                         size="icon"
                         className={`text-destructive ${actionButtonClass}`}
-                        onClick={() => void handleDelete(faq.id)}
-                        disabled={deleteMutation.isPending || reorderMutation.isPending}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                              onClick={() => openConfirm(faq.id)}
+                              disabled={deleteMutation.isPending || reorderMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                     </div>
                   </div>
                 );
@@ -386,6 +390,18 @@ export default function AdminFaqs() {
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={!!confirmId}
+        title="Delete FAQ?"
+        description="This will permanently remove the FAQ."
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          if (confirmId) {
+            void handleDelete(confirmId);
+          }
+          closeConfirm();
+        }}
+      />
     </div>
   );
 }

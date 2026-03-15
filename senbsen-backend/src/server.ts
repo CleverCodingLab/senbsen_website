@@ -13,6 +13,7 @@ import adminRoutes from './routes/admin';
 import authRoutes from './routes/auth';
 import productsRoutes from './routes/products';
 import homeProductsRoutes from './routes/homeProducts';
+import blogPostsRoutes from './routes/blogPosts';
 import publicRoutes from './routes/public';
 import uploadsRoutes from './routes/uploads';
 
@@ -158,6 +159,7 @@ app.use('/api/public', publicRoutes);
 // Admin sub-routes must be registered before /api/admin (more specific first)
 app.use('/api/admin/home-products', homeProductsRoutes);
 app.use('/api/admin/products', productsRoutes);
+app.use('/api/admin/blog-posts', blogPostsRoutes);
 app.use('/api/admin/uploads', uploadsRoutes);
 app.use('/api/admin', adminRoutes);
 

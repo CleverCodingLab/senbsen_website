@@ -116,6 +116,28 @@ model HomeProduct {
   @@map("home_products")
 }
 
+model BlogPost {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  excerpt      String?  @db.Text
+  section      String
+  category     String
+  author       String
+  readTime     String?
+  dateLabel    String?
+  imageUrl     String?
+  images       Json?    @default("[]")
+  content      Json?    @default("[]")
+  isFeatured   Boolean? @default(false)
+  isActive     Boolean? @default(true)
+  displayOrder Int?     @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  @@map("blog_posts")
+}
+
 model PromotionalContent {
   id        String    @id @default(cuid())
   title     String

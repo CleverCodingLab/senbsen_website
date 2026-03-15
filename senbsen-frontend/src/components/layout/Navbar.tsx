@@ -101,6 +101,9 @@ const Navbar = () => {
   //   path: '/videos'
   // }, 
   {
+    name: 'Blog',
+    path: '/blog'
+  }, {
     name: 'Contact',
     path: '/contact'
   }];

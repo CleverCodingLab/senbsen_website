@@ -14,6 +14,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 
 import { ADMIN_API_URL } from '@/lib/config';
 
@@ -70,9 +71,12 @@ export default function AdminProducts() {
   const [thumbPreviews, setThumbPreviews] = useState<string[]>([]);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfFileName, setPdfFileName] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const dropdownItemClass = 'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
   const dropdownMenuItemClass = 'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
+  const openConfirm = (id: string) => setConfirmId(id);
+  const closeConfirm = () => setConfirmId(null);
 
   const getFileNameFromUrl = (value?: string | null) => {
     if (!value) return '';
@@ -544,7 +548,7 @@ export default function AdminProducts() {
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className={`text-destructive ${dropdownMenuItemClass}`}
-                              onClick={() => deleteMutation.mutate(product.id)}
+                              onClick={() => openConfirm(product.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />
                               Delete
@@ -820,6 +824,18 @@ export default function AdminProducts() {
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={!!confirmId}
+        title="Delete product?"
+        description="This will permanently remove the product."
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          if (confirmId) {
+            deleteMutation.mutate(confirmId);
+          }
+          closeConfirm();
+        }}
+      />
     </div>
   );
 }

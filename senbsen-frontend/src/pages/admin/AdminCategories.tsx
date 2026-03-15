@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { ADMIN_API_URL } from '@/lib/config';
 
 interface Category {
@@ -29,7 +30,10 @@ export default function AdminCategories() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Partial<Category> | null>(null);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const openConfirm = (id: string) => setConfirmId(id);
+  const closeConfirm = () => setConfirmId(null);
 
   const slugify = (value: string) =>
     value
@@ -191,7 +195,7 @@ export default function AdminCategories() {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className={`text-destructive ${dropdownItemClass}`}
-                            onClick={() => deleteMutation.mutate(cat.id)}
+                            onClick={() => openConfirm(cat.id)}
                           >
                             <Trash2 className="w-4 h-4 mr-2" />
                             Delete
@@ -281,6 +285,18 @@ export default function AdminCategories() {
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={!!confirmId}
+        title="Delete category?"
+        description="This will permanently remove the category."
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          if (confirmId) {
+            deleteMutation.mutate(confirmId);
+          }
+          closeConfirm();
+        }}
+      />
     </div>
   );
 }

@@ -17,6 +17,8 @@ const Index = lazy(() => import("./pages/Index"));
 const Products = lazy(() => import("./pages/Products"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const Videos = lazy(() => import("./pages/Videos"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogDetail = lazy(() => import("./pages/BlogDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
 const PromotionalPage = lazy(() => import("./pages/PromotionalPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -29,6 +31,7 @@ const AdminLeads = lazy(() => import("./pages/admin/AdminLeads"));
 const AdminQuotes = lazy(() => import("./pages/admin/AdminQuotes"));
 const AdminContacts = lazy(() => import("./pages/admin/AdminContacts"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts"));
+const AdminBlogPosts = lazy(() => import("./pages/admin/AdminBlogPosts"));
 const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
 const AdminFaqs = lazy(() => import("./pages/admin/AdminFaqs"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
@@ -232,6 +235,7 @@ const AppLayout = () => {
             <Route path="/admin/quotes" element={<ProtectedAdminRoute><AdminQuotes /></ProtectedAdminRoute>} />
             <Route path="/admin/contacts" element={<ProtectedAdminRoute><AdminContacts /></ProtectedAdminRoute>} />
             <Route path="/admin/products" element={<ProtectedAdminRoute><AdminProducts /></ProtectedAdminRoute>} />
+            <Route path="/admin/blog-posts" element={<ProtectedAdminRoute><AdminBlogPosts /></ProtectedAdminRoute>} />
             <Route path="/admin/home-products" element={<ProtectedAdminRoute><AdminHomeProducts /></ProtectedAdminRoute>} />
             <Route path="/admin/hero-slides" element={<ProtectedAdminRoute><AdminHeroSlides /></ProtectedAdminRoute>} />
             <Route path="/admin/team" element={<ProtectedAdminRoute><AdminTeamMembers /></ProtectedAdminRoute>} />
@@ -266,6 +270,8 @@ const AppLayout = () => {
           <Route path="/products" element={<Products />} />
           <Route path="/products/:slug" element={<ProductDetail />} />
           {/* <Route path="/videos" element={<Videos />} /> */}
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogDetail />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/promotional-page" element={<PromotionalPage />} />
           <Route path="*" element={<NotFound />} />

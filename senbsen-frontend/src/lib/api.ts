@@ -4,6 +4,7 @@
  */
 import { PUBLIC_API_URL, API_BASE_URL } from './config';
 import type { Product, Category, ContactInfo, SocialLinks, FAQ, TeamMember } from '@/data/mockData';
+import type { BlogPost } from '@/data/blogPosts';
 import {
   products as mockProducts,
   homeProducts as mockHomeProducts,
@@ -14,6 +15,7 @@ import {
   teamMembers as mockTeamMembers,
   heroSlides as mockHeroSlides,
 } from '@/data/mockData';
+import { blogPosts as mockBlogPosts } from '@/data/blogPosts';
 
 const USE_API = true; // Set to false to always use mockData
 
@@ -66,6 +68,35 @@ export async function fetchHomeProducts(): Promise<Product[]> {
   } catch (error) {
     console.error('Failed to fetch home products:', error);
     return [];
+  }
+}
+
+export async function fetchBlogPosts(): Promise<BlogPost[]> {
+  if (!USE_API) return [];
+  try {
+    const res = await fetch(`${PUBLIC_API_URL}/blog-posts`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Blog posts API error');
+    const json = await res.json();
+    const data = json.data ?? json;
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+  if (!USE_API) {
+    return null;
+  }
+  try {
+    const res = await fetch(`${PUBLIC_API_URL}/blog-posts/slug/${encodeURIComponent(slug)}`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return (json.data ?? json) as BlogPost;
+  } catch {
+    return null;
   }
 }
 

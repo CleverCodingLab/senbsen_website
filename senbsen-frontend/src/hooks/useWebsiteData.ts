@@ -8,10 +8,13 @@ import {
   fetchProducts,
   fetchProductBySlug,
   fetchHomeProducts,
+  fetchBlogPosts,
+  fetchBlogPostBySlug,
   fetchCategories,
   fetchSettings,
 } from '@/lib/api';
 import type { Product, Category } from '@/data/mockData';
+import type { BlogPost } from '@/data/blogPosts';
 
 const PUBLIC_QUERY_OPTIONS = {
   refetchOnWindowFocus: false,
@@ -34,6 +37,25 @@ export function useHomeProducts() {
     queryFn: fetchHomeProducts,
     staleTime: 5 * 60 * 1000,
     placeholderData: [],
+    ...PUBLIC_QUERY_OPTIONS,
+  });
+}
+
+export function useBlogPosts() {
+  return useQuery({
+    queryKey: ['public-blog-posts'],
+    queryFn: fetchBlogPosts,
+    staleTime: 5 * 60 * 1000,
+    placeholderData: [] as BlogPost[],
+    ...PUBLIC_QUERY_OPTIONS,
+  });
+}
+
+export function useBlogPostBySlug(slug: string | undefined) {
+  return useQuery({
+    queryKey: ['public-blog-post', slug],
+    queryFn: () => (slug ? fetchBlogPostBySlug(slug) : Promise.resolve(null)),
+    enabled: !!slug,
     ...PUBLIC_QUERY_OPTIONS,
   });
 }

@@ -170,6 +170,68 @@ router.get('/home-products', async (req: Request, res: Response<ApiResponse>): P
   }
 });
 
+// Get active blog posts
+router.get('/blog-posts', async (_req: Request, res: Response<ApiResponse>): Promise<void> => {
+  try {
+    const posts = await prisma.blogPost.findMany({
+      where: { isActive: true },
+      orderBy: [{ isFeatured: 'desc' }, { displayOrder: 'asc' }, { createdAt: 'desc' }],
+    });
+    const transformed = posts.map((p) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      excerpt: p.excerpt || '',
+      section: p.section,
+      category: p.category,
+      author: p.author,
+      readTime: p.readTime || '',
+      date: p.dateLabel || '',
+      image: p.imageUrl || '',
+      images: (Array.isArray(p.images) ? p.images : p.images ? JSON.parse(String(p.images)) : []) as string[],
+      content: (Array.isArray(p.content) ? p.content : p.content ? JSON.parse(String(p.content)) : []) as string[],
+      isFeatured: !!p.isFeatured,
+    }));
+    res.json({ success: true, data: transformed });
+  } catch (error) {
+    console.error('Public blog posts error:', error);
+    res.status(500).json({ error: 'Failed to fetch blog posts' });
+  }
+});
+
+// Get blog post by slug
+router.get('/blog-posts/slug/:slug', async (req: Request, res: Response<ApiResponse>): Promise<void> => {
+  try {
+    const { slug } = req.params;
+    const post = await prisma.blogPost.findFirst({
+      where: { slug, isActive: true },
+    });
+    if (!post) {
+      res.status(404).json({ error: 'Blog post not found' });
+      return;
+    }
+    const transformed = {
+      id: post.id,
+      title: post.title,
+      slug: post.slug,
+      excerpt: post.excerpt || '',
+      section: post.section,
+      category: post.category,
+      author: post.author,
+      readTime: post.readTime || '',
+      date: post.dateLabel || '',
+      image: post.imageUrl || '',
+      images: (Array.isArray(post.images) ? post.images : post.images ? JSON.parse(String(post.images)) : []) as string[],
+      content: (Array.isArray(post.content) ? post.content : post.content ? JSON.parse(String(post.content)) : []) as string[],
+      isFeatured: !!post.isFeatured,
+    };
+    res.json({ success: true, data: transformed });
+  } catch (error) {
+    console.error('Public blog post error:', error);
+    res.status(500).json({ error: 'Failed to fetch blog post' });
+  }
+});
+
 // Get website settings (contact, social, hero, team, faqs, videos)
 router.get('/settings', async (req: Request, res: Response<ApiResponse>): Promise<void> => {
   try {

@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
@@ -68,9 +69,12 @@ export default function AdminLeads() {
   const [dateSort, setDateSort] = useState<string>('desc'); // 'desc' for newest first, 'asc' for oldest first
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [notes, setNotes] = useState('');
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(50); // 50 items per page
   const queryClient = useQueryClient();
+  const openConfirm = (id: string) => setConfirmId(id);
+  const closeConfirm = () => setConfirmId(null);
 
   const { data: leadsData, isLoading } = useQuery({
     queryKey: ['admin-leads', search, statusFilter, dateSort, currentPage, pageSize],
@@ -423,7 +427,7 @@ export default function AdminLeads() {
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className={`text-destructive ${dropdownItemClass}`}
-                              onClick={() => deleteMutation.mutate(lead.id)}
+                              onClick={() => openConfirm(lead.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />
                               Delete
@@ -549,6 +553,18 @@ export default function AdminLeads() {
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={!!confirmId}
+        title="Delete lead?"
+        description="This will permanently remove the lead."
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          if (confirmId) {
+            deleteMutation.mutate(confirmId);
+          }
+          closeConfirm();
+        }}
+      />
     </div>
   );
 }

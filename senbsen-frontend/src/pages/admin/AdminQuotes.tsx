@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 
 import { ADMIN_API_URL } from '@/lib/config';
 
@@ -34,7 +35,10 @@ export default function AdminQuotes() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedQuote, setSelectedQuote] = useState<QuoteRequest | null>(null);
   const [notes, setNotes] = useState('');
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const openConfirm = (id: string) => setConfirmId(id);
+  const closeConfirm = () => setConfirmId(null);
 
   const { data: quotesData, isLoading } = useQuery({
     queryKey: ['admin-quotes', search, statusFilter],
@@ -282,7 +286,7 @@ export default function AdminQuotes() {
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className={`text-destructive ${dropdownItemClass}`}
-                              onClick={() => deleteMutation.mutate(quote.id)}
+                              onClick={() => openConfirm(quote.id)}
                             >
                               <Trash2 className="w-4 h-4 mr-2" />
                               Delete
@@ -356,6 +360,18 @@ export default function AdminQuotes() {
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={!!confirmId}
+        title="Delete quote request?"
+        description="This will permanently remove the quote request."
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          if (confirmId) {
+            deleteMutation.mutate(confirmId);
+          }
+          closeConfirm();
+        }}
+      />
     </div>
   );
 }

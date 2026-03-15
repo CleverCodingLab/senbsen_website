@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { ADMIN_API_URL } from '@/lib/config';
 
 interface HomeProductItem {
@@ -43,9 +44,12 @@ export default function AdminHomeProducts() {
   const [homeImageUrl, setHomeImageUrl] = useState('');
   const [homeImageFile, setHomeImageFile] = useState<File | null>(null);
   const [homeImagePreview, setHomeImagePreview] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const dropdownItemClass = 'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
   const dropdownMenuItemClass = 'hover:bg-accent hover:!text-white focus:bg-accent focus:!text-white data-[highlighted]:bg-accent data-[highlighted]:!text-white';
+  const openConfirm = (id: string) => setConfirmId(id);
+  const closeConfirm = () => setConfirmId(null);
   const uploadImage = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append('image', file);
@@ -338,7 +342,7 @@ export default function AdminHomeProducts() {
                         variant="ghost"
                         size="icon"
                         className={`text-destructive ${dropdownMenuItemClass}`}
-                        onClick={() => deleteMutation.mutate(hp.id)}
+                        onClick={() => openConfirm(hp.id)}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -551,6 +555,18 @@ export default function AdminHomeProducts() {
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={!!confirmId}
+        title="Remove from home products?"
+        description="This will remove the product from the home page list."
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          if (confirmId) {
+            deleteMutation.mutate(confirmId);
+          }
+          closeConfirm();
+        }}
+      />
     </div>
   );
 }

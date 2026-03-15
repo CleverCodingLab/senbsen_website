@@ -12,6 +12,7 @@ const uploadRootDir = process.env.UPLOAD_DIR || path.join(process.cwd(), 'upload
 const productsDir = path.join(uploadRootDir, 'products');
 const teamDir = path.join(uploadRootDir, 'team');
 const videosDir = path.join(uploadRootDir, 'videos');
+const blogDir = path.join(uploadRootDir, 'blog');
 const brochuresDir = path.join(productsDir, 'brochures');
 
 const ensureDir = (dir: string) => {
@@ -20,7 +21,7 @@ const ensureDir = (dir: string) => {
   }
 };
 
-[uploadRootDir, productsDir, teamDir, videosDir, brochuresDir].forEach(ensureDir);
+[uploadRootDir, productsDir, teamDir, videosDir, blogDir, brochuresDir].forEach(ensureDir);
 
 const sanitizeFileName = (originalName: string, fallbackExt: string) => {
   const ext = path.extname(originalName) || fallbackExt;
@@ -47,6 +48,11 @@ const teamImageUpload = multer({
 const rootImageUpload = multer({
   storage: createStorage(uploadRootDir, '.jpg'),
   limits: { fileSize: 8 * 1024 * 1024 },
+});
+
+const blogImageUpload = multer({
+  storage: createStorage(blogDir, '.jpg'),
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
 
 const pdfUpload = multer({
@@ -124,6 +130,13 @@ router.post(
   authenticateAdmin,
   videoUpload.single('video'),
   respondWithUploadedFile((file) => `videos/${file.filename}`)
+);
+
+router.post(
+  '/blog/image',
+  authenticateAdmin,
+  blogImageUpload.single('image'),
+  respondWithUploadedFile((file) => `blog/${file.filename}`)
 );
 
 // Backward-compatible aliases for older frontend bundles.

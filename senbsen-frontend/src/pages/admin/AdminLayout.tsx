@@ -30,6 +30,7 @@ const navItems = [
   { path: '/admin/quotes', icon: FileText, label: 'Quote Requests' },
   { path: '/admin/contacts', icon: MessageSquare, label: 'Contact Enquiries' },
   { path: '/admin/products', icon: Package, label: 'Products' },
+  { path: '/admin/blog-posts', icon: FileText, label: 'Blog Posts' },
   { path: '/admin/home-products', icon: Home, label: 'Home Products' },
   { path: '/admin/hero-slides', icon: Image, label: 'Hero Slides' },
   { path: '/admin/team', icon: Users, label: 'Team Members' },
