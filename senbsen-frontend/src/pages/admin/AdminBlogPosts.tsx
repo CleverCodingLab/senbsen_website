@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, MoreHorizontal, Edit, Trash2, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { format } from 'date-fns/format';
@@ -60,6 +60,13 @@ export default function AdminBlogPosts() {
   const [editingPost, setEditingPost] = useState<Partial<BlogPost> | null>(null);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
   const [contentText, setContentText] = useState('');
+  const [selectedFontSize, setSelectedFontSize] = useState(16);
+  const [activeFormats, setActiveFormats] = useState({
+    bold: false,
+    italic: false,
+    underline: false,
+  });
+  const contentEditorRef = useRef<HTMLDivElement | null>(null);
   const [mainImageFile, setMainImageFile] = useState<File | null>(null);
   const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
@@ -91,6 +98,75 @@ export default function AdminBlogPosts() {
     if (Number.isNaN(parsed.getTime())) return '';
     return formatDateInput(parsed);
   };
+  const applyCommand = (command: string, value?: string) => {
+    contentEditorRef.current?.focus();
+    document.execCommand(command, false, value);
+    setContentText(contentEditorRef.current?.innerHTML ?? '');
+    setActiveFormats((prev) => ({
+      ...prev,
+      bold: document.queryCommandState('bold'),
+      italic: document.queryCommandState('italic'),
+      underline: document.queryCommandState('underline'),
+    }));
+  };
+  const wrapSelectionWithSpan = (style: string) => {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || selection.toString().length === 0) return;
+    const range = selection.getRangeAt(0);
+    const span = document.createElement('span');
+    span.setAttribute('style', style);
+    span.appendChild(range.extractContents());
+    range.insertNode(span);
+    const newRange = document.createRange();
+    newRange.selectNodeContents(span);
+    selection.removeAllRanges();
+    selection.addRange(newRange);
+    setContentText(contentEditorRef.current?.innerHTML ?? '');
+  };
+  const setFontSize = (size: number) => {
+    const clamped = Math.max(14, Math.min(20, size));
+    setSelectedFontSize(clamped);
+    wrapSelectionWithSpan(`font-size: ${clamped}px;`);
+  };
+  const syncEditorHtml = (html: string) => {
+    if (contentEditorRef.current) {
+      contentEditorRef.current.innerHTML = html;
+    }
+    setContentText(html);
+  };
+
+  useEffect(() => {
+    if (!isDialogOpen) return;
+    const sync = () => {
+      const editor = contentEditorRef.current;
+      if (!editor) return;
+      const nextHtml = contentText || '';
+      if (editor.innerHTML !== nextHtml) {
+        editor.innerHTML = nextHtml;
+      }
+    };
+    const raf = requestAnimationFrame(sync);
+    return () => cancelAnimationFrame(raf);
+  }, [isDialogOpen, contentText]);
+  useEffect(() => {
+    if (!isDialogOpen) return;
+    const updateFormats = () => {
+      setActiveFormats({
+        bold: document.queryCommandState('bold'),
+        italic: document.queryCommandState('italic'),
+        underline: document.queryCommandState('underline'),
+      });
+    };
+    document.addEventListener('selectionchange', updateFormats);
+    contentEditorRef.current?.addEventListener('keyup', updateFormats);
+    contentEditorRef.current?.addEventListener('mouseup', updateFormats);
+    updateFormats();
+    return () => {
+      document.removeEventListener('selectionchange', updateFormats);
+      contentEditorRef.current?.removeEventListener('keyup', updateFormats);
+      contentEditorRef.current?.removeEventListener('mouseup', updateFormats);
+    };
+  }, [isDialogOpen]);
 
   const slugify = (value: string) =>
     value
@@ -201,7 +277,7 @@ export default function AdminBlogPosts() {
   const openNewDialog = () => {
     setEditingPost({ ...emptyPost, dateLabel: formatDateLabel(new Date()) });
     setIsSlugManuallyEdited(false);
-    setContentText('');
+    syncEditorHtml('');
     setFormError('');
     setMainImageFile(null);
     setMainImagePreview(null);
@@ -211,13 +287,28 @@ export default function AdminBlogPosts() {
   };
 
   const openEditDialog = (post: BlogPost) => {
+    const toHtml = (paragraphs: string[]) =>
+      paragraphs
+        .map((p) => {
+          const escaped = p
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/\n/g, '<br />');
+          return `<p>${escaped}</p>`;
+        })
+        .join('');
     setEditingPost({
       ...post,
       images: post.images || [],
       content: post.content || [],
     });
     setIsSlugManuallyEdited(true);
-    setContentText((post.content || []).join('\n\n'));
+    const contentHtml =
+      (post.content || []).some((p) => /<\/?[a-z][\s\S]*>/i.test(p)) ? (post.content || []).join('') : toHtml(post.content || []);
+    syncEditorHtml(contentHtml);
     setFormError('');
     setMainImageFile(null);
     setMainImagePreview(null);
@@ -231,7 +322,7 @@ export default function AdminBlogPosts() {
     if (!editingPost) return;
     const missing: string[] = [];
     if (!editingPost.title?.trim()) missing.push('Title');
-    if (!contentText.trim()) missing.push('Content');
+    if (!contentText.replace(/<[^>]*>/g, '').trim()) missing.push('Content');
     if (!editingPost.excerpt?.trim()) missing.push('Excerpt');
     if (missing.length) {
       const message = `Please fill all required input fields: ${missing.join(', ')}.`;
@@ -264,10 +355,8 @@ export default function AdminBlogPosts() {
         imageUrl = await uploadImage(mainImageFile);
       }
 
-      const content = contentText
-        .split(/\n\s*\n/)
-        .map((p) => p.trim())
-        .filter(Boolean);
+      const contentHtml = contentEditorRef.current?.innerHTML ?? contentText;
+      const content = [contentHtml];
 
       const postToSave = {
         ...editingPost,
@@ -625,38 +714,48 @@ export default function AdminBlogPosts() {
                 </div>
                 <div className="col-span-2">
                   <Label htmlFor="content">
-                    Content (use blank lines to separate paragraphs, use \n for a new line)
+                    Content (select text to bold/italic/underline or resize)
                   </Label>
 
-                  <Textarea
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" className={`${dropdownItemClass} ${activeFormats.bold ? 'bg-accent text-white' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => applyCommand('bold')}>
+                      Bold
+                    </Button>
+                    <Button type="button" variant="outline" className={`${dropdownItemClass} ${activeFormats.italic ? 'bg-accent text-white' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => applyCommand('italic')}>
+                      Italic
+                    </Button>
+                    <Button type="button" variant="outline" className={`${dropdownItemClass} ${activeFormats.underline ? 'bg-accent text-white' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => applyCommand('underline')}>
+                      Underline
+                    </Button>
+                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={() => setFontSize(selectedFontSize - 2)}>
+                      A-
+                    </Button>
+                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={() => setFontSize(selectedFontSize + 2)}>
+                      A+
+                    </Button>
+                  </div>
+                  <div
                     id="content"
-                    value={contentText}
-                    onChange={(e) => setContentText(e.target.value)}
-                    rows={8}
+                    ref={contentEditorRef}
+                    contentEditable
+                    dir="ltr"
+                    className="mt-3 min-h-[220px] rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    onInput={(e) => setContentText((e.currentTarget as HTMLDivElement).innerHTML)}
+                    suppressContentEditableWarning
                   />
+                  {!contentText.replace(/<[^>]*>/g, '').trim() && (
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      Start typing your content. Use the toolbar to format selected text.
+                    </div>
+                  )}
                   <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4">
                     <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
                       Preview
                     </div>
-                    <div className="space-y-4 text-sm text-foreground/90">
-                      {contentText
-                        .replace(/\\n/g, '\n')
-                        .split(/\n\s*\n/)
-                        .filter((p) => p.trim().length > 0)
-                        .map((paragraph, idx) => (
-                          <p key={`preview-${idx}`} className="leading-relaxed">
-                            {paragraph.split('\n').map((line, lineIndex) => (
-                              <span key={`preview-${idx}-${lineIndex}`}>
-                                {line}
-                                {lineIndex < paragraph.split('\n').length - 1 ? <br /> : null}
-                              </span>
-                            ))}
-                          </p>
-                        ))}
-                      {!contentText.trim() && (
-                        <p className="text-muted-foreground">Start typing to see a live preview.</p>
-                      )}
-                    </div>
+                    <div
+                      className="text-sm text-foreground/90 [&_p]:mb-4 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_u]:underline [&_em]:italic"
+                      dangerouslySetInnerHTML={{ __html: contentText || '' }}
+                    />
                   </div>
                 </div>
                 <div className="col-span-2 sm:col-span-1">

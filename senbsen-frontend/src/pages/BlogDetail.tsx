@@ -31,6 +31,25 @@ const BlogDetail = () => {
       );
     });
   };
+  const isRichText = (value?: string | null) => !!value && /<\/?[a-z][\s\S]*>/i.test(value);
+  const richContentClass =
+    'text-base md:text-lg leading-relaxed text-foreground/90 [&_p]:mb-6 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_u]:underline [&_em]:italic';
+  const renderBlock = (block: string, key: string) => {
+    if (isRichText(block)) {
+      return (
+        <div
+          key={key}
+          className={richContentClass}
+          dangerouslySetInnerHTML={{ __html: block }}
+        />
+      );
+    }
+    return (
+      <p key={key} className="text-base md:text-lg leading-relaxed text-foreground/90">
+        {renderParagraph(block, key)}
+      </p>
+    );
+  };
 
   if (!post && isLoading) {
     return (
@@ -115,24 +134,20 @@ const BlogDetail = () => {
                   <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
                 </div>
                 <div className="space-y-6 hidden md:block">
-                  {post.content.slice(0, 1).map((paragraph, index) => (
-                    <p key={`${post.id}-p-${index}`} className="text-base md:text-lg leading-relaxed text-foreground/90">
-                      {renderParagraph(paragraph, `${post.id}-p-${index}`)}
-                    </p>
-                  ))}
+                  {post.content.slice(0, 1).map((paragraph, index) =>
+                    renderBlock(paragraph, `${post.id}-p-${index}`)
+                  )}
                 </div>
               </div>
               <div className="mt-8 space-y-6">
                 {post.content.slice(0, 1).map((paragraph, index) => (
-                  <p key={`${post.id}-p-mobile-${index}`} className="text-base md:text-lg leading-relaxed text-foreground/90 md:hidden">
-                    {renderParagraph(paragraph, `${post.id}-p-mobile-${index}`)}
-                  </p>
+                  <div key={`${post.id}-p-mobile-${index}`} className="md:hidden">
+                    {renderBlock(paragraph, `${post.id}-p-mobile-${index}`)}
+                  </div>
                 ))}
-                {post.content.slice(1, 3).map((paragraph, index) => (
-                  <p key={`${post.id}-p-${index + 1}`} className="text-base md:text-lg leading-relaxed text-foreground/90">
-                    {renderParagraph(paragraph, `${post.id}-p-${index + 1}`)}
-                  </p>
-                ))}
+                {post.content.slice(1, 3).map((paragraph, index) =>
+                  renderBlock(paragraph, `${post.id}-p-${index + 1}`)
+                )}
               </div>
               {post.images && post.images.length > 0 && (
                 <div className="mt-8 grid md:grid-cols-2 gap-6">
@@ -144,20 +159,14 @@ const BlogDetail = () => {
                 </div>
               )}
               <div className="mt-8 space-y-6">
-                {post.content.slice(3).map((paragraph, index) => (
-                  <p key={`${post.id}-p-${index + 3}`} className="text-base md:text-lg leading-relaxed text-foreground/90">
-                    {renderParagraph(paragraph, `${post.id}-p-${index + 3}`)}
-                  </p>
-                ))}
+                {post.content.slice(3).map((paragraph, index) =>
+                  renderBlock(paragraph, `${post.id}-p-${index + 3}`)
+                )}
               </div>
             </article>
           ) : (
             <article className="max-w-3xl mx-auto space-y-6 text-foreground">
-              {post.content.map((paragraph, index) => (
-                <p key={`${post.id}-p-${index}`} className="text-base md:text-lg leading-relaxed text-foreground/90">
-                  {renderParagraph(paragraph, `${post.id}-p-${index}`)}
-                </p>
-              ))}
+              {post.content.map((paragraph, index) => renderBlock(paragraph, `${post.id}-p-${index}`))}
             </article>
           )}
         </div>
