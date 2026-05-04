@@ -6,7 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { leadFormSchema, type LeadFormData } from '@/lib/validations';
 import { submitLead } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
-import SuccessModal from '@/components/SuccessModal';
+import { useNavigate } from 'react-router-dom';
+import { trackLead } from '@/lib/metaPixel';
 
 interface FinalCtaProps {
   className?: string;
@@ -14,9 +15,9 @@ interface FinalCtaProps {
 
 const FinalCta: React.FC<FinalCtaProps> = ({ className = '' }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
   const [form, setForm] = useState<LeadFormData>({ name: '', mobile: '', email: '', city: '', company: '' });
   const [localErrors, setLocalErrors] = useState<{ mobile?: string; email?: string }>({});
+  const navigate = useNavigate();
 
   // Validate mobile number (only + and digits)
   const validateMobile = (mobile: string): string | undefined => {
@@ -118,7 +119,11 @@ const FinalCta: React.FC<FinalCtaProps> = ({ className = '' }) => {
 
     try {
       const response = await submitLead({
-        ...combinedData,
+        name: combinedData.name ?? '',
+        mobile: combinedData.mobile ?? '',
+        email: combinedData.email ?? '',
+        city: combinedData.city ?? '',
+        company: combinedData.company ?? '',
         source: 'final_cta',
       });
 
@@ -131,7 +136,13 @@ const FinalCta: React.FC<FinalCtaProps> = ({ className = '' }) => {
       } else {
         reset(); // Resets fields managed by react-hook-form
         setForm({ name: '', mobile: '', email: '', city: '', company: '' }); // Resets local state
-        setIsSuccessOpen(true);
+        trackLead({ source: 'final_cta' });
+        try {
+          sessionStorage.setItem('thankyou:allow', JSON.stringify({ source: 'final_cta', ts: Date.now() }));
+        } catch {
+          // ignore
+        }
+        navigate('/thank-you?source=final_cta');
       }
     } catch (error) {
       console.error('Lead submission error:', error);
@@ -262,12 +273,6 @@ const FinalCta: React.FC<FinalCtaProps> = ({ className = '' }) => {
           </div>
         </motion.div>
       </div>
-      <SuccessModal
-        isOpen={isSuccessOpen}
-        onClose={() => {
-          setIsSuccessOpen(false);
-        }}
-      />
     </>
   );
 };

@@ -26,8 +26,8 @@ const Navbar = () => {
   const dragStartXRef = useRef(0);
   const dragStartScrollLeftRef = useRef(0);
 
-  // Hide navbar on promotional page
-  const isHidden = location.pathname === '/promotional-page';
+  // Hide navbar on promotional + thank-you pages
+  const isHidden = location.pathname === '/bundle-package' || location.pathname === '/thank-you';
   const {
     openModal
   } = useQuoteModal();

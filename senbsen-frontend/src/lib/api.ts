@@ -158,6 +158,7 @@ export async function submitLead(data: {
   email?: string;
   city?: string;
   company?: string;
+  source?: string;
 }): Promise<{ error?: string }> {
   try {
     const res = await fetch(`${API_BASE_URL}/submit-lead`, {

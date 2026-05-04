@@ -21,6 +21,7 @@ const Blog = lazy(() => import("./pages/Blog"));
 const BlogDetail = lazy(() => import("./pages/BlogDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
 const PromotionalPage = lazy(() => import("./pages/PromotionalPage"));
+const ThankYou = lazy(() => import("./pages/ThankYou"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Lazy load admin components
@@ -273,7 +274,9 @@ const AppLayout = () => {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogDetail />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/promotional-page" element={<PromotionalPage />} />
+          {/* <Route path="/promotional-page" element={<PromotionalPage />} /> */}
+          <Route path="/bundle-package" element={<PromotionalPage />} />
+          <Route path="/thank-you" element={<ThankYou />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

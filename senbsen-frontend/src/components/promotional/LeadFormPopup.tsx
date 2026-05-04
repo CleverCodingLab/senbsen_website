@@ -6,7 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { leadFormSchema, type LeadFormData } from '@/lib/validations';
 import { submitLead } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
-import SuccessModal from '@/components/SuccessModal';
+import { useNavigate } from 'react-router-dom';
+import { trackLead } from '@/lib/metaPixel';
 
 interface LeadFormPopupProps {
   isOpen: boolean;
@@ -15,9 +16,9 @@ interface LeadFormPopupProps {
 
 const LeadFormPopup: React.FC<LeadFormPopupProps> = ({ isOpen, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
   const [form, setForm] = useState<LeadFormData>({ name: '', mobile: '', email: '', city: '', company: '' });
   const [localErrors, setLocalErrors] = useState<{ mobile?: string; email?: string }>({});
+  const navigate = useNavigate();
 
   // Validate mobile number (only + and digits)
   const validateMobile = (mobile: string): string | undefined => {
@@ -119,7 +120,11 @@ const LeadFormPopup: React.FC<LeadFormPopupProps> = ({ isOpen, onClose }) => {
 
     try {
       const response = await submitLead({
-        ...combinedData,
+        name: combinedData.name ?? '',
+        mobile: combinedData.mobile ?? '',
+        email: combinedData.email ?? '',
+        city: combinedData.city ?? '',
+        company: combinedData.company ?? '',
         source: 'promotional_popup',
       });
 
@@ -132,7 +137,14 @@ const LeadFormPopup: React.FC<LeadFormPopupProps> = ({ isOpen, onClose }) => {
       } else {
         reset(); // Resets fields managed by react-hook-form
         setForm({ name: '', mobile: '', email: '', city: '', company: '' }); // Resets local state
-        setIsSuccessOpen(true);
+        trackLead({ source: 'promotional_popup' });
+        onClose();
+        try {
+          sessionStorage.setItem('thankyou:allow', JSON.stringify({ source: 'promotional_popup', ts: Date.now() }));
+        } catch {
+          // ignore
+        }
+        navigate('/thank-you?source=promotional_popup');
       }
     } catch (error) {
       console.error('Lead submission error:', error);
@@ -285,18 +297,6 @@ const LeadFormPopup: React.FC<LeadFormPopupProps> = ({ isOpen, onClose }) => {
           </form>
         </motion.div>
       </motion.div>
-
-      <SuccessModal
-        isOpen={isSuccessOpen}
-        onClose={() => {
-          setIsSuccessOpen(false);
-          // toast({
-          //   title: 'Success!',
-          //   description: 'Thank you! We will contact you shortly.',
-          // });
-          onClose();
-        }}
-      />
     </>
   );
 };

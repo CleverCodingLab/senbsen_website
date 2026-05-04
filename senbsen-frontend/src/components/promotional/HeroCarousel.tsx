@@ -41,13 +41,15 @@ const slides: Slide[] = [
     },
     {
         id: 2,
-        badge: 'Premium Edge Finishing',
+        // badge: 'Premium Edge Finishing',
+        badge: 'Complete Setup @25 Lakh',
         title: 'Automatic Edge Banding Machine',
         subtitle: 'Professional finish for modern furniture production',
     },
     {
         id: 3,
-        badge: 'Precision Panel Cutting',
+        // badge: 'Precision Panel Cutting',
+        badge: 'Complete Setup @25 Lakh',
         title: 'Heavy Duty Panel Saw Machine',
         subtitle: 'Designed for high-speed, accurate panel processing',
     },
@@ -281,7 +283,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onCtaClick }) => {
                             initial="enter"
                             animate="center"
                             exit="exit"
-                            className="inline-block bg-transparent border-2 border-[#ff5e1f] text-white px-6 py-2 rounded-full text-sm font-semibold mb-6"
+                            className="inline-block bg-transparent border-2 border-[#ff5e1f] text-white px-6 py-2 rounded-full text-sm sm:text-lg font-semibold mb-6"
                             style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}
                         >
                             {slides[currentSlide].badge.replace('@25 Lakh', '')}

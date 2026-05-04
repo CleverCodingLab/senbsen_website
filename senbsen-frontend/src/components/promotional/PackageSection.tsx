@@ -120,7 +120,7 @@ const PackageSection: React.FC = () => {
                 border: '1px solid rgba(216, 91, 0, 0.3)'
               }}
             >
-              Complete Factory Setup
+              Complete Factory Setup @25 Lakh
             </motion.span>
             <h2 className="text-3xl md:text-5xl font-bold text-foreground">
               What You Get in This{' '}

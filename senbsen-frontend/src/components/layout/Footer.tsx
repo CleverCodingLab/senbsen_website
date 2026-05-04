@@ -8,7 +8,7 @@ const Footer = () => {
   const { data: settings } = useSettings();
   const contactInfo = settings?.contactInfo ?? { phones: [], emails: [], address: '', workingHours: '', mapEmbedUrl: '' };
   const socialLinks = settings?.socialLinks ?? { youtube: '#', facebook: '#', instagram: '#', x: '#', linkedin: '#' };
-  const isHidden = location.pathname === '/promotional-page';
+  const isHidden = location.pathname === '/bundle-package';
 
   // Don't render footer on promotional page
   if (isHidden) return null;

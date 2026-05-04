@@ -11,6 +11,8 @@ import { useQuoteModal } from '@/hooks/useQuoteModal';
 import { toast } from '@/hooks/use-toast';
 import { quoteFormSchema, type QuoteFormData } from '@/lib/validations';
 import { submitQuote } from '@/lib/api';
+import { trackLead } from '@/lib/metaPixel';
+import { useNavigate } from 'react-router-dom';
 
 const defaultValues: QuoteFormData = {
   name: '',
@@ -23,6 +25,7 @@ const QuoteModal = () => {
   const { isOpen, closeModal } = useQuoteModal();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const navigate = useNavigate();
 
   const {
     register,
@@ -67,17 +70,26 @@ const QuoteModal = () => {
         });
       } else {
         setIsSuccess(true);
+        trackLead({ source: 'quote_modal' });
         toast({
           title: 'Quote Request Sent!',
           description: 'Our team will contact you shortly.',
         });
 
+        // Redirect to a dedicated thank-you page for analytics/ad attribution.
+        // Keep replace=true so refresh/back doesn't create extra history noise.
         setTimeout(() => {
           setIsSuccess(false);
           reset(defaultValues);
           clearErrors();
           closeModal();
-        }, 2000);
+          try {
+            sessionStorage.setItem('thankyou:allow', JSON.stringify({ source: 'quote', ts: Date.now() }));
+          } catch {
+            // ignore
+          }
+          navigate('/thank-you?source=quote');
+        }, 600);
       }
     } catch (error) {
       toast({
