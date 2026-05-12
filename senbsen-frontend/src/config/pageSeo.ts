@@ -32,28 +32,28 @@ export const PAGE_SEO = {
     verbatimTitle: true,
   },
   products: {
-    title: "Products | Senbsen Woodworking Machinery",
+    title: "Panel Saw Machine Manufacturer in India | Sliding Table Saw – SENBSEN",
     description:
-      "Explore Senbsen’s range of advanced woodworking machines. Browse categories, compare features, and find the right solution for your production needs.",
+      "Buy high-precision panel saw machines in India from SENBSEN. Our sliding table panel saw machines deliver accurate wood cutting for modular furniture and woodworking industries.",
     path: "/products",
   },
   blog: {
-    title: "Blog",
+    title: "Woodworking Machinery Blogs | CNC Router & Panel Saw Guides – SENBSEN",
     description:
-      "Company updates, product highlights, and industry insights from Senbsen — woodworking machinery and manufacturing in India.",
+      "Read the latest blogs on woodworking machinery, CNC routers, panel saw machines, edge banding machines, modular furniture production, and woodworking industry trends.",
     path: "/blog",
   },
   contact: {
-    title: "Contact",
+    title: "Contact SENBSEN | Woodworking Machinery Manufacturer in India",
     description:
-      "Contact Senbsen for machine inquiries, service support, and product details. We respond quickly to help you choose the right solution.",
+      "Contact SENBSEN for panel saw machines, edge banding machines, CNC routers, and woodworking machinery solutions. Get expert support, pricing, and machine consultation.",
     path: "/contact",
   },
   /** Route: `/bundle-package` (PromotionalPage) */
   bundlePackage: {
-    title: "Bundle Package",
+    title: "Modular Furniture Machinery Package | Complete Woodworking Setup – SENBSEN",
     description:
-      "Explore Senbsen’s bundle package for woodworking machines. Get complete solutions and request details from our team.",
+      "Discover SENBSEN woodworking machinery bundle packages including panel saw, edge banding machine, CNC router, and drilling machines for modular furniture manufacturing.",
     path: "/bundle-package",
   },
 
