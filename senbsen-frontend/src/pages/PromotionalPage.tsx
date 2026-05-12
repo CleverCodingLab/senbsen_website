@@ -9,6 +9,8 @@ import FinalCta from '@/components/promotional/FinalCta';
 import PromotionalFooter from '@/components/promotional/PromotionalFooter';
 import LeadFormPopup from '@/components/promotional/LeadFormPopup';
 import FloatingButtons from '@/components/layout/FloatingButtons';
+import { Seo } from '@/components/seo/Seo';
+import { PAGE_SEO } from '@/config/pageSeo';
 
 const POPUP_SHOWN_KEY = 'promotional_popup_shown';
 
@@ -35,6 +37,7 @@ const PromotionalPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
+      <Seo {...PAGE_SEO.bundlePackage} />
       {/* Hero Carousel */}
       <HeroCarousel onCtaClick={handleCtaClick} />
 

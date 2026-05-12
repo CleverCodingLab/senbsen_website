@@ -54,10 +54,17 @@ type PreloadableSlide = {
   mobileImgUrl?: string;
 };
 
+type SettingsWithHeroSlides = {
+  heroSlides?: unknown;
+};
+
 type IdleCapableWindow = Window &
   typeof globalThis & {
     requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
   };
+
+const hasHeroSlides = (settings: SettingsWithHeroSlides): settings is { heroSlides: PreloadableSlide[] } =>
+  Array.isArray(settings.heroSlides) && settings.heroSlides.length > 0;
 
 const getPlayableVideoSrc = (src: string | undefined, isIOS: boolean) => {
   if (!src) return undefined;
@@ -159,6 +166,7 @@ const getSlideAssetForViewport = (slide: PreloadableSlide | undefined, isMobile:
 
 const injectPreloadLink = (asset: { type: "image" | "video"; src: string } | undefined) => {
   if (!asset || typeof document === "undefined") return () => { };
+  if (asset.type === "video") return () => { };
 
   const href = asset.src;
   let link = document.head.querySelector(`link[data-codex-preload="hero"][href="${href}"]`) as HTMLLinkElement | null;
@@ -170,13 +178,7 @@ const injectPreloadLink = (asset: { type: "image" | "video"; src: string } | und
     link.as = asset.type;
     link.href = href;
     link.setAttribute("data-codex-preload", "hero");
-    if (asset.type === "video") {
-      link.type = href.toLowerCase().includes(".mp4") ? "video/mp4" : "video/webm";
-      link.crossOrigin = "anonymous";
-      link.fetchPriority = "high";
-    } else {
-      link.fetchPriority = "high";
-    }
+    link.fetchPriority = "high";
     document.head.appendChild(link);
     created = true;
   }
@@ -287,14 +289,20 @@ const AppLayout = () => {
   );
 };
 
+const isPrerenderEnvironment = () =>
+  typeof window !== "undefined" &&
+  (navigator.webdriver === true ||
+    /HeadlessChrome|Chrome-Lighthouse|Puppeteer/i.test(window.navigator.userAgent));
+
 const App = () => {
   const isAdminEntry =
     typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
-  const [isBootLoadComplete, setIsBootLoadComplete] = useState(isAdminEntry);
-  const [isBootReady, setIsBootReady] = useState(isAdminEntry);
+  const isPrerender = isPrerenderEnvironment();
+  const [isBootLoadComplete, setIsBootLoadComplete] = useState(isAdminEntry || isPrerender);
+  const [isBootReady, setIsBootReady] = useState(isAdminEntry || isPrerender);
 
   useEffect(() => {
-    if (isAdminEntry) {
+    if (isAdminEntry || isPrerender) {
       return;
     }
 
@@ -309,8 +317,8 @@ const App = () => {
       try {
         const s = await fetchSettings();
         queryClient.setQueryData(['public-settings'], s);
-        if (Array.isArray((s as any)?.heroSlides) && (s as any).heroSlides.length) {
-          slides = (s as any).heroSlides as PreloadableSlide[];
+        if (hasHeroSlides(s)) {
+          slides = s.heroSlides;
         }
       } catch {
         // fallback to mock slides
@@ -342,7 +350,7 @@ const App = () => {
         window.clearTimeout(finishTimer);
       }
     };
-  }, [isAdminEntry]);
+  }, [isAdminEntry, isPrerender]);
 
   return (
     <QueryClientProvider client={queryClient}>

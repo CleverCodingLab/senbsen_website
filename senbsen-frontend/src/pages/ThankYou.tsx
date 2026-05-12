@@ -2,6 +2,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, CheckCircle, PhoneCall } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useEffect } from 'react';
+import { Seo } from '@/components/seo/Seo';
+import { NOINDEX_SEO } from '@/config/pageSeo';
 
 function useQueryParam(name: string) {
   const location = useLocation();
@@ -106,6 +108,7 @@ export default function ThankYou() {
 
   return (
     <div className="relative min-h-[calc(100vh-6rem)] overflow-hidden px-4 py-14">
+      <Seo {...NOINDEX_SEO.thankYou} />
       {/* Background */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-32 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#f06a32]/25 blur-3xl" />

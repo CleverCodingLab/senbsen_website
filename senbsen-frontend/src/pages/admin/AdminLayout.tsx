@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { Seo } from '@/components/seo/Seo';
+import { seoAdminLayout } from '@/config/pageSeo';
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -57,6 +59,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <div className="h-screen bg-muted/20">
+      <Seo {...seoAdminLayout(location.pathname)} />
       {/* Mobile header */}
       <div className="lg:hidden sticky top-0 z-50 bg-background border-b px-4 py-3 flex items-center justify-between">
         <Button

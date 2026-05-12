@@ -3,6 +3,15 @@ import { motion } from 'framer-motion';
 import { Calendar, Clock, User } from 'lucide-react';
 import { useBlogPostBySlug, useBlogPosts } from '@/hooks/useWebsiteData';
 import defaultDetailImage from '@/assets/blogdetailspage.jpg';
+import { Seo } from '@/components/seo/Seo';
+import { buildBlogPostSeo, NOINDEX_SEO } from '@/config/pageSeo';
+import {
+  getDefaultOgImageUrl,
+  getSiteUrl,
+  resolveAbsoluteMediaUrl,
+  SITE_DEFAULT_META_DESCRIPTION,
+  SITE_OG_BRAND_NAME,
+} from '@/config/seo';
 
 const BlogDetail = () => {
   const { slug } = useParams();
@@ -54,6 +63,7 @@ const BlogDetail = () => {
   if (!post && isLoading) {
     return (
       <main className="min-h-screen bg-[#fbf8f4] text-foreground">
+        <Seo {...NOINDEX_SEO.blogLoading} />
         <section className="py-20">
           <div className="container mx-auto px-4 text-center text-muted-foreground">
             Loading...
@@ -66,6 +76,7 @@ const BlogDetail = () => {
   if (!post) {
     return (
       <main className="min-h-screen">
+        <Seo {...NOINDEX_SEO.blogNotFound} />
         <section className="py-20">
           <div className="container mx-auto px-4 text-center">
             <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
@@ -83,8 +94,49 @@ const BlogDetail = () => {
     );
   }
 
+  const siteUrl = getSiteUrl();
+  const articleUrl = siteUrl ? `${siteUrl}/blog/${post.slug}` : `/blog/${post.slug}`;
+  const heroImageUrl =
+    resolveAbsoluteMediaUrl(post.image || defaultDetailImage) ?? getDefaultOgImageUrl();
+  const publishedIso = (() => {
+    const t = Date.parse(post.date);
+    return Number.isFinite(t) ? new Date(t).toISOString() : undefined;
+  })();
+
+  const blogPostingLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt || SITE_DEFAULT_META_DESCRIPTION,
+    image: [heroImageUrl],
+    datePublished: publishedIso,
+    author: {
+      '@type': 'Person',
+      name: post.author,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_OG_BRAND_NAME,
+      logo: {
+        '@type': 'ImageObject',
+        url: getDefaultOgImageUrl(),
+      },
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': articleUrl,
+    },
+  };
+
   return (
     <main className="min-h-screen bg-[#fbf8f4] text-foreground">
+      <Seo
+        {...buildBlogPostSeo(post)}
+        ogType="article"
+        image={post.image || defaultDetailImage}
+        author={post.author}
+        structuredData={[blogPostingLd]}
+      />
       <section className="relative">
         <div className="relative h-[42vh] min-h-[260px] md:h-[55vh] w-full overflow-hidden">
           <img src={post.image || defaultDetailImage} alt={post.title} className="w-full h-full object-cover" />

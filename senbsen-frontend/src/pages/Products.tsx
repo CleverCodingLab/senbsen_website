@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useProducts, useCategories } from '@/hooks/useWebsiteData';
 import factoryImage from '@/assets/factory-floor.jpg';
+import { Seo } from '@/components/seo/Seo';
+import { PAGE_SEO } from '@/config/pageSeo';
 
 // Skeleton component for product cards
 const ProductCardSkeleton = () => (
@@ -121,6 +123,7 @@ const Products = () => {
 
   return (
     <main className="min-h-screen">
+      <Seo {...PAGE_SEO.products} />
       {/* Hero Section - same padding & structure as home HeroSection */}
       <section className="relative p-2 md:p-[6px]">
         <div className="relative h-[20vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">

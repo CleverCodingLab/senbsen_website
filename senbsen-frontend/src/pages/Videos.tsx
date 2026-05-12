@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Play, X } from 'lucide-react';
 import { videos } from '@/data/mockData';
 import factoryImage from '@/assets/factory-floor.jpg';
+import { Seo } from '@/components/seo/Seo';
+import { PAGE_SEO } from '@/config/pageSeo';
 
 type VideoType = 'all' | 'product' | 'promotional' | 'process';
 
@@ -24,6 +26,7 @@ const Videos = () => {
 
   return (
     <main className="min-h-screen">
+      <Seo {...PAGE_SEO.videos} />
       {/* Hero Section - same padding & structure as home HeroSection */}
       <section className="relative p-2 md:p-[6px]">
         <div className="relative h-[50vh] min-h-[400px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">

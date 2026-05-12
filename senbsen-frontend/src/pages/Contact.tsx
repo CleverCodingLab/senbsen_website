@@ -13,6 +13,8 @@ import { contactFormSchema, type ContactFormData } from '@/lib/validations';
 import { submitContact } from '@/lib/api';
 import heroImage from '@/assets/about-us.jpg';
 import contactUsImage from '@/assets/contact-us.jpg';
+import { Seo } from '@/components/seo/Seo';
+import { PAGE_SEO } from '@/config/pageSeo';
 
 const Contact = () => {
   const { data: settings } = useSettings();
@@ -94,6 +96,7 @@ const Contact = () => {
 
   return (
     <main className="min-h-screen">
+      <Seo {...PAGE_SEO.contact} />
       {/* Hero Section - same padding & structure as home HeroSection */}
       <section className="relative p-2 md:p-[6px]">
         <div className="relative h-[20vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">

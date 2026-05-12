@@ -4,6 +4,8 @@ import { useBlogPosts } from '@/hooks/useWebsiteData';
 import { Skeleton } from '@/components/ui/skeleton';
 import heroImage from '@/assets/blog.jpg';
 import { useState } from 'react';
+import { Seo } from '@/components/seo/Seo';
+import { PAGE_SEO } from '@/config/pageSeo';
 
 const Blog = () => {
   const { data: posts = [], isLoading } = useBlogPosts();
@@ -17,6 +19,7 @@ const Blog = () => {
 
   return (
     <main className="min-h-screen">
+      <Seo {...PAGE_SEO.blog} />
       {/* Hero Section - mirrors Contact hero styling */}
       <section className="relative p-2 md:p-[6px]">
         <div className="relative h-[20vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">

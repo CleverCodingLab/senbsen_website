@@ -7,6 +7,14 @@ import { useProductBySlug } from '@/hooks/useWebsiteData';
 import { useQuoteModal } from '@/hooks/useQuoteModal';
 import factoryImage from '@/assets/factory-floor.jpg';
 import themeImage from '@/assets/pdp-banner.jpg';
+import { Seo } from '@/components/seo/Seo';
+import { buildProductDetailSeo, NOINDEX_SEO } from '@/config/pageSeo';
+import {
+  getDefaultOgImageUrl,
+  getSiteUrl,
+  resolveAbsoluteMediaUrl,
+  SITE_BRAND,
+} from '@/config/seo';
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -22,6 +30,7 @@ const ProductDetail = () => {
   if (isLoading) {
     return (
       <main className="min-h-screen pt-20 md:pt-24 flex items-center justify-center">
+        <Seo {...NOINDEX_SEO.productLoading} />
         <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </main>
     );
@@ -30,6 +39,7 @@ const ProductDetail = () => {
   if (!product) {
     return (
       <main className="min-h-screen pt-20 md:pt-24 flex items-center justify-center">
+        <Seo {...NOINDEX_SEO.productNotFound} />
         <div className="text-center">
           <h1 className="font-display text-2xl font-bold text-foreground mb-4">
             Product Not Found
@@ -146,8 +156,43 @@ const ProductDetail = () => {
     pointerStartX.current = null;
   };
 
+  const siteUrl = getSiteUrl();
+  const productPageUrl = siteUrl ? `${siteUrl}/products/${product.slug}` : `/products/${product.slug}`;
+  const primaryImage =
+    resolveAbsoluteMediaUrl(product.image || product.images?.[0]) ?? getDefaultOgImageUrl();
+  const productImages = (product.images?.length ? product.images : [product.image])
+    .map((src) => resolveAbsoluteMediaUrl(src))
+    .filter((src): src is string => !!src);
+  const productLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.shortDescription || product.fullDescription,
+    image: productImages.length ? productImages : [primaryImage],
+    sku: product.slug,
+    brand: {
+      '@type': 'Brand',
+      name: SITE_BRAND,
+    },
+    offers: {
+      '@type': 'Offer',
+      url: productPageUrl,
+      availability: 'https://schema.org/InStock',
+      seller: {
+        '@type': 'Organization',
+        name: SITE_BRAND,
+      },
+    },
+  };
+
   return (
     <main className="min-h-screen">
+      <Seo
+        {...buildProductDetailSeo(product)}
+        ogType="website"
+        image={product.image || product.images?.[0]}
+        structuredData={[productLd]}
+      />
       {/* Hero Section - same as Products / Contact */}
       <section className="relative p-2 md:p-[6px]">
         <div className="relative h-[18vh] min-h-[130px] md:h-[35vh] md:min-h-[280px] w-full overflow-hidden rounded-[2rem] md:rounded-[3rem] border-2 border-border/30">
