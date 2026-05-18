@@ -3,11 +3,11 @@ export const SITE_CANONICAL_ORIGIN = "https://senbsen.in";
 
 /** Default document title — edit here only; use with `verbatimTitle` on `<Seo />`. */
 export const SITE_DEFAULT_DOCUMENT_TITLE =
-  "Woodworking Machinery Manufacturer in India | Panel Saw & Edge Banding Machine – SENBSEN";
+  "Wood Cutting Machine Manufacturer India | panel saw machine";
 
 /** Default meta description — edit here only. */
 export const SITE_DEFAULT_META_DESCRIPTION =
-  "SENBSEN is a leading woodworking machinery manufacturer in India offering panel saw machines, edge banding machines, CNC routers, beam saws, and modular furniture machinery with reliable service and support.";
+  "Buy high-performance wood cutting machines in India. Senbsen offers CNC machines, panel saws &amp; woodworking solutions for furniture industries.";
 
 /** Homepage self-referencing canonical. */
 export const SITE_HOME_CANONICAL_URL = `${SITE_CANONICAL_ORIGIN}/`;
