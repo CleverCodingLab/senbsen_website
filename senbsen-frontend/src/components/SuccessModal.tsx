@@ -42,17 +42,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ isOpen, onClose, name }) =>
                   delay: i * 0.03,
                   ease: "easeOut",
                 }}
-                className="absolute w-3 h-3 rounded-sm"
-                style={{
-                  backgroundColor: [
-                    "#FF6B35",
-                    "#FFD700",
-                    "#00C853",
-                    "#2196F3",
-                    "#E91E63",
-                    "#9C27B0",
-                  ][i % 6],
-                }}
+                className={`absolute h-3 w-3 rounded-sm confetti-piece--${i % 6}`}
               />
             ))}
           </div>

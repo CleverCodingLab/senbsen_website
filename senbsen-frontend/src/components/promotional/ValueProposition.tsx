@@ -71,9 +71,9 @@ const ValueProposition: React.FC = () => {
             className="text-center md:text-left"
           >
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight">
-              <span style={{ color: "#ff5e1f" }}>One</span>
+              <span className="text-promo-accent">One</span>
               <span className="hidden md:inline"><br /></span>
-              <span style={{ color: "#ff5e1f" }}> Investment.</span>
+              <span className="text-promo-accent"> Investment.</span>
               <br />
               <span className="text-white">Multiple Advantages.</span>
             </h2>
@@ -93,8 +93,7 @@ const ValueProposition: React.FC = () => {
                 muted={isMuted}
                 loop
                 playsInline
-                className="max-h-[400px] object-contain rounded-2xl shadow-lg"
-                style={{ borderRadius: '20px' }}
+                className="max-h-[400px] object-contain rounded-promo-card shadow-lg"
                 controlsList="nodownload nofullscreen noremoteplayback"
               >
                 <source src={promoVideo} type="video/webm" />
@@ -108,10 +107,6 @@ const ValueProposition: React.FC = () => {
                 transition={{ delay: 1, duration: 0.3 }}
                 onClick={toggleMute}
                 className="absolute bottom-3 right-3 w-8 h-8 md:w-10 md:h-10 bg-black/60 hover:bg-black/80 text-white rounded-full transition-all duration-200 backdrop-blur-sm border border-white/20 flex items-center justify-center"
-                style={{
-                  bottom: '12px',
-                  right: '12px'
-                }}
                 aria-label={isMuted ? "Unmute video" : "Mute video"}
               >
                 {isMuted ? (
@@ -136,7 +131,7 @@ const ValueProposition: React.FC = () => {
                 key={idx}
                 className="flex items-center gap-3 text-white"
               >
-                <div className="flex gap-0.5" style={{ color: "#ff5e1f" }}>
+                <div className="flex gap-0.5 text-promo-accent">
                   <ChevronRight className="w-5 h-5" />
                   <ChevronRight className="w-5 h-5 -ml-3" />
                   <ChevronRight className="w-5 h-5 -ml-3" />

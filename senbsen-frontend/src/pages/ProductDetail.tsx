@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { type PointerEvent, useRef, useState } from 'react';
+import { useProductDescriptionSplit } from '@/hooks/useProductDescriptionSplit';
 import { ChevronLeft, Download, Loader2, Play, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProductBySlug } from '@/hooks/useWebsiteData';
@@ -15,6 +16,8 @@ import {
   resolveAbsoluteMediaUrl,
   SITE_BRAND,
 } from '@/config/seo';
+import { RichTextContent } from '@/components/RichTextContent';
+import { stripHtml } from '@/lib/richText';
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -26,6 +29,17 @@ const ProductDetail = () => {
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const pointerStartX = useRef<number | null>(null);
   const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const rightColumnRef = useRef<HTMLDivElement>(null);
+
+  const { measureHostRef, rightHtml, belowHtml } = useProductDescriptionSplit(
+    product?.fullDescription?.trim() ? product.fullDescription : '',
+    galleryRef,
+    headerRef,
+    rightColumnRef
+  );
+  const hasDescriptionBelow = Boolean(belowHtml);
 
   if (isLoading) {
     return (
@@ -167,7 +181,9 @@ const ProductDetail = () => {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    description: product.shortDescription || product.fullDescription,
+    description:
+      product.shortDescription ||
+      (product.fullDescription ? stripHtml(product.fullDescription) : undefined),
     image: productImages.length ? productImages : [primaryImage],
     sku: product.slug,
     brand: {
@@ -243,20 +259,25 @@ const ProductDetail = () => {
       </div>
 
       <div className="container mx-auto px-4 py-6 md:py-8">
-        <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6 lg:gap-8">
-          {/* Image Gallery */}
+        <div
+          ref={measureHostRef}
+          className="pointer-events-none absolute left-0 top-0 -z-10 h-0 overflow-hidden opacity-0"
+          aria-hidden
+        />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-x-8 lg:items-start">
+          {/* Gallery */}
           <motion.div
+            ref={galleryRef}
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
+            className="lg:col-start-1 lg:row-start-1"
           >
             <div className="space-y-3">
-              {/* Main Image */}
               <div
-                className="aspect-[4/3] rounded-2xl overflow-hidden bg-muted"
+                className="aspect-[4/3] touch-pan-y overflow-hidden rounded-2xl bg-muted"
                 onPointerDown={handlePointerDown}
                 onPointerUp={handlePointerUp}
-                style={{ touchAction: 'pan-y' }}
               >
                 <img
                   src={product.images[activeImageIndex]}
@@ -266,8 +287,7 @@ const ProductDetail = () => {
                 />
               </div>
 
-              {/* Thumbnails */}
-              <div className="flex gap-3">
+              <div className="flex gap-3 flex-wrap">
                 {product.images.map((image, index) => (
                   <button
                     key={index}
@@ -288,85 +308,85 @@ const ProductDetail = () => {
             </div>
           </motion.div>
 
-          {/* Product Info */}
+          {/* Title + description beside image (right column) */}
           <motion.div
+            ref={rightColumnRef}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:max-w-[560px]"
+            className="min-w-0 lg:col-start-2 lg:row-start-1"
           >
-            <div className="flex items-center gap-4 mb-6">
-              <Link
-                to="/products"
-                className="inline-flex items-center gap-1 text-accent hover:underline text-sm font-medium"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Back to Products
-              </Link>
+            <div ref={headerRef}>
+              <div className="flex items-center gap-4 mb-6">
+                <Link
+                  to="/products"
+                  className="inline-flex items-center gap-1 text-accent hover:underline text-sm font-medium"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Back to Products
+                </Link>
 
-              <span className="inline-block px-3 py-1 bg-accent/10 text-accent rounded-full text-sm font-medium">
-                {product.category}
-              </span>
+                <span className="inline-block px-3 py-1 bg-accent/10 text-accent rounded-full text-sm font-medium">
+                  {product.category}
+                </span>
+              </div>
+
+              <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">
+                {product.name}
+              </h1>
             </div>
 
-            <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
-              {product.name}
-            </h1>
+            {rightHtml && (
+              <div className={hasDescriptionBelow ? 'text-lg' : 'mb-6 text-lg'}>
+                <RichTextContent variant="product" content={rightHtml} />
+              </div>
+            )}
 
-            <p className="text-lg text-muted-foreground mb-4 leading-relaxed">
-              {product.fullDescription}
-            </p>
-
-            {/* Action Buttons */}
-            <div className="flex flex-wrap gap-3 mb-6">
-              <Button
-                onClick={openModal}
-                className="bg-foreground hover:bg-accent text-white font-semibold shadow-accent-glow"
-              >
-                Get A Quote
-              </Button>
-              {product.pdfUrl && (
-                <Button
-                  variant="outline"
-                  onClick={handlePdfDownload}
-                  disabled={isPdfDownloading}
-                  className="hover:text-white disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {isPdfDownloading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <Download className="w-4 h-4 mr-2" />
+            {!hasDescriptionBelow && (
+              <>
+                {/* Action Buttons */}
+                <div className="flex flex-wrap gap-3 mb-6 mt-6">
+                  <Button
+                    onClick={openModal}
+                    className="bg-foreground hover:bg-accent text-white font-semibold shadow-accent-glow"
+                  >
+                    Get A Quote
+                  </Button>
+                  {product.pdfUrl && (
+                    <Button
+                      variant="outline"
+                      onClick={handlePdfDownload}
+                      disabled={isPdfDownloading}
+                      className="hover:text-white disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                      {isPdfDownloading ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <Download className="w-4 h-4 mr-2" />
+                      )}
+                      {isPdfDownloading
+                        ? (downloadProgress !== null ? `Downloading... ${downloadProgress}%` : 'Downloading...')
+                        : 'Download PDF'}
+                    </Button>
                   )}
-                  {isPdfDownloading
-                    ? (downloadProgress !== null ? `Downloading... ${downloadProgress}%` : 'Downloading...')
-                    : 'Download PDF'}
-                </Button>
-              )}
-              {/* {product.videoUrl && (
-                <Button
-                  variant="outline"
-                  onClick={() => setIsVideoOpen(true)}
-                >
-                  <Play className="w-4 h-4 mr-2" />
-                  Watch Video
-                </Button>
-              )} */}
-            </div>
+                </div>
 
-            {/* Features */}
-            <div className="mb-6">
-              <h3 className="font-display font-semibold text-lg text-foreground mb-3">
-                Key Features
-              </h3>
-              <ul className="space-y-2">
-                {product.features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                {/* Features */}
+                <div className="mb-6">
+                  <h3 className="font-display font-semibold text-lg text-foreground mb-3">
+                    Key Features
+                  </h3>
+                  <ul className="space-y-2">
+                    {product.features.map((feature, index) => (
+                      <li key={index} className="flex items-start gap-3">
+                        <Check className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="text-muted-foreground">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </>
+            )}
 
             {/* Specifications */}
             {/* <div>
@@ -391,6 +411,69 @@ const ProductDetail = () => {
               </div>
             </div> */}
           </motion.div>
+
+          {/* Row 2: overflow description (left) parallel to buttons + features (right) */}
+          {hasDescriptionBelow && (
+            <>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.25 }}
+                className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start"
+              >
+                <div className="text-lg">
+                  <RichTextContent variant="product" content={belowHtml} />
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+                className="min-w-0 lg:col-start-2 lg:row-start-2 lg:self-start"
+              >
+                <div className="flex flex-wrap gap-3 mb-6">
+                  <Button
+                    onClick={openModal}
+                    className="bg-foreground hover:bg-accent text-white font-semibold shadow-accent-glow"
+                  >
+                    Get A Quote
+                  </Button>
+                  {product.pdfUrl && (
+                    <Button
+                      variant="outline"
+                      onClick={handlePdfDownload}
+                      disabled={isPdfDownloading}
+                      className="hover:text-white disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                      {isPdfDownloading ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <Download className="w-4 h-4 mr-2" />
+                      )}
+                      {isPdfDownloading
+                        ? (downloadProgress !== null ? `Downloading... ${downloadProgress}%` : 'Downloading...')
+                        : 'Download PDF'}
+                    </Button>
+                  )}
+                </div>
+
+                <div className="mb-6">
+                  <h3 className="font-display font-semibold text-lg text-foreground mb-3">
+                    Key Features
+                  </h3>
+                  <ul className="space-y-2">
+                    {product.features.map((feature, index) => (
+                      <li key={index} className="flex items-start gap-3">
+                        <Check className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="text-muted-foreground">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </motion.div>
+            </>
+          )}
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
+import { RichTextEditor } from '@/components/admin/RichTextEditor';
 
 import { ADMIN_API_URL } from '@/lib/config';
 
@@ -621,11 +622,16 @@ export default function AdminProducts() {
                 </div>
                 <div className="col-span-2">
                   <Label htmlFor="fullDescription">Full Description</Label>
-                  <Textarea
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Use the toolbar for bold, italic, bullet lists, and numbered lists.
+                  </p>
+                  <RichTextEditor
                     id="fullDescription"
                     value={editingProduct.fullDescription || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, fullDescription: e.target.value })}
-                    rows={4}
+                    onChange={(html) =>
+                      setEditingProduct({ ...editingProduct, fullDescription: html })
+                    }
+                    placeholder="Describe the product. Use lists and formatting as needed."
                   />
                 </div>
                 <div className="col-span-2 sm:col-span-1">

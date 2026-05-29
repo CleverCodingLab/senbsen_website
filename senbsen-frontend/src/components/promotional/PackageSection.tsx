@@ -113,18 +113,13 @@ const PackageSection: React.FC = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
-              className="inline-block px-4 py-1.5 rounded-full text-sm font-medium mb-4"
-              style={{
-                background: 'rgba(216, 91, 0, 0.15)',
-                color: '#d85b00',
-                border: '1px solid rgba(216, 91, 0, 0.3)'
-              }}
+              className="promo-badge-pill inline-block px-4 py-1.5 rounded-full text-sm font-medium mb-4"
             >
               Complete Factory Setup @25 Lakh
             </motion.span>
             <h2 className="text-3xl md:text-5xl font-bold text-foreground">
               What You Get in This{' '}
-              <span style={{ color: '#d85b00' }}>Package</span>
+              <span className="text-promo-accent-dark">Package</span>
             </h2>
           </motion.div>
 
@@ -146,11 +141,7 @@ const PackageSection: React.FC = () => {
                   transition: { type: "spring", stiffness: 300, damping: 20 }
                 }}
                 onClick={() => handleViewDetails(machine)}
-                className="group cursor-pointer rounded-[2rem] overflow-hidden"
-                style={{
-                  background: '#d85b00',
-                  boxShadow: '0 25px 50px -12px rgba(216, 91, 0, 0.3)',
-                }}
+                className="promo-machine-card group cursor-pointer rounded-[2rem] overflow-hidden"
               >
                 {/* Image Area */}
                 <div className="aspect-[4/3] relative overflow-hidden bg-white/10 rounded-t-[2rem]">
@@ -163,44 +154,22 @@ const PackageSection: React.FC = () => {
                   />
                   {/* Animated glow effect */}
                   <motion.div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-                    style={{
-                      background: 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.15) 0%, transparent 70%)',
-                    }}
+                    className="promo-machine-card-glow absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
                   />
                   {/* Shine sweep effect */}
                   <div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-700"
-                    style={{
-                      background: 'linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.15) 45%, rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0.15) 55%, transparent 60%)',
-                      transform: 'translateX(-100%)',
-                      animation: 'shine 1.5s ease-in-out',
-                    }}
+                    className="promo-machine-card-shine absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-700"
                   />
                   {/* Corner accent */}
                   <div
-                    className="absolute top-0 right-0 w-24 h-24 opacity-50 group-hover:opacity-80 transition-opacity duration-500"
-                    style={{
-                      background: 'radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.3) 0%, transparent 70%)',
-                    }}
+                    className="promo-machine-card-corner absolute top-0 right-0 w-24 h-24 opacity-50 group-hover:opacity-80 transition-opacity duration-500"
                   />
                 </div>
 
                 {/* Text Area */}
-                <div
-                  className="relative px-8 py-6"
-                  style={{
-                    background: 'rgba(0, 0, 0, 0.15)',
-                  }}
-                >
+                <div className="promo-machine-card-footer relative px-8 py-6">
                   {/* Top border accent */}
-                  <div
-                    className="absolute top-0 left-8 right-8 h-[2px] rounded-full group-hover:left-4 group-hover:right-4 transition-all duration-500"
-                    style={{
-                      background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)',
-                      opacity: 0.6,
-                    }}
-                  />
+                  <div className="promo-machine-card-divider absolute top-0 left-8 right-8 h-[2px] rounded-full group-hover:left-4 group-hover:right-4 transition-all duration-500" />
 
                   <motion.h3
                     className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide mb-2"

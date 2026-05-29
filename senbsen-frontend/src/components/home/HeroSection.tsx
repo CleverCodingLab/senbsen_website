@@ -62,7 +62,6 @@ const HeroSection = () => {
   const currentVideoType = currentVideoSrcForPlayback?.toLowerCase().includes('.mp4')
     ? 'video/mp4'
     : 'video/webm';
-  const videoOverscanScale = isIOS ? 1.08 : 1.02;
   const currentImageSrc =
     currentHeroSlide.type === 'image'
       ? (isMobileViewport && currentHeroSlide.mobileImgUrl
@@ -211,13 +210,7 @@ const HeroSection = () => {
                     loop
                     playsInline
                     disablePictureInPicture
-                    className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 object-cover will-change-transform"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      transform: `translate(-50%, -50%) scale(${videoOverscanScale})`,
-                    }}
+                    className={`hero-video-cover${isIOS ? ' hero-video-cover--ios' : ''}`}
                     onLoadedData={() => {
                       setIsVideoReady(true);
                       tryPlayVideo();

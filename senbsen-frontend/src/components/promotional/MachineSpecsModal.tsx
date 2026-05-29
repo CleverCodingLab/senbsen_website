@@ -135,10 +135,7 @@ const MachineSpecsModal: React.FC<MachineSpecsModalProps> = ({ isOpen, onClose, 
           >
             <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col pointer-events-auto">
               {/* Header */}
-              <div
-                className="relative px-4 py-3 flex items-center justify-between"
-                style={{ background: 'linear-gradient(135deg, #d85b00, #ff7a1f)' }}
-              >
+              <div className="bg-promo-cta relative flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
                     <img

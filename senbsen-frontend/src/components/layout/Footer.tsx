@@ -1,13 +1,20 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Youtube, Facebook, Instagram, Linkedin } from 'lucide-react';
 import { useSettings } from '@/hooks/useWebsiteData';
+import { SITE_YOUTUBE_CHANNEL_URL } from '@/config/seo';
 import logoImage from '@/assets/Logo Senbsen.png';
 
 const Footer = () => {
   const location = useLocation();
   const { data: settings } = useSettings();
   const contactInfo = settings?.contactInfo ?? { phones: [], emails: [], address: '', workingHours: '', mapEmbedUrl: '' };
-  const socialLinks = settings?.socialLinks ?? { youtube: '#', facebook: '#', instagram: '#', x: '#', linkedin: '#' };
+  const socialLinks = settings?.socialLinks ?? {
+    youtube: SITE_YOUTUBE_CHANNEL_URL,
+    facebook: '#',
+    instagram: '#',
+    x: '#',
+    linkedin: '#',
+  };
   const isHidden = location.pathname === '/bundle-package';
 
   // Don't render footer on promotional page
@@ -21,15 +28,20 @@ const Footer = () => {
     { name: 'Contact Us', path: '/contact' },
   ];
 
+  const youtubeUrl =
+    socialLinks.youtube?.trim() && socialLinks.youtube !== '#'
+      ? socialLinks.youtube
+      : SITE_YOUTUBE_CHANNEL_URL;
+
   const socialIcons = [
-    { name: 'YouTube', icon: Youtube, url: socialLinks.youtube },
+    { name: 'YouTube', icon: Youtube, url: youtubeUrl },
     { name: 'Facebook', icon: Facebook, url: socialLinks.facebook },
     { name: 'Instagram', icon: Instagram, url: socialLinks.instagram },
     { name: 'LinkedIn', icon: Linkedin, url: socialLinks.linkedin },
   ];
 
   return (
-    <footer className="text-primary-foreground" style={{ backgroundColor: '#1d2228' }}>
+    <footer className="bg-footer-charcoal text-primary-foreground">
       <div className="container mx-auto px-4 py-6 md:py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand Section */}

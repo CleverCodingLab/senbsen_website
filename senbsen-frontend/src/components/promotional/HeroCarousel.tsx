@@ -283,12 +283,11 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onCtaClick }) => {
                             initial="enter"
                             animate="center"
                             exit="exit"
-                            className="inline-block bg-transparent border-2 border-[#ff5e1f] text-white px-6 py-2 rounded-full text-sm sm:text-lg font-semibold mb-6"
-                            style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}
+                            className="text-shadow-hero inline-block border-2 border-[#ff5e1f] bg-transparent px-6 py-2 mb-6 rounded-full text-sm font-semibold text-white sm:text-lg"
                         >
                             {slides[currentSlide].badge.replace('@25 Lakh', '')}
                             {slides[currentSlide].badge.includes('@25 Lakh') && (
-                                <span style={{ color: '#ff5e1f', WebkitTextStroke: '0px' }}>
+                                <span className="text-promo-accent">
                                     @25 Lakh
                                 </span>
                             )}
@@ -296,10 +295,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onCtaClick }) => {
 
                         {/* Title */}
                         <motion.h1
-                            className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-4 leading-tight px-2"
-                            style={{
-                                textShadow: '0 4px 20px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
-                            }}
+                            className="promo-hero-title-shadow mb-4 px-2 text-3xl font-bold leading-tight text-white sm:text-4xl md:text-6xl lg:text-7xl"
                         >
                             {slides[currentSlide].title === 'Upgrade Your Woodworking Factory' ? (
                                 <>
@@ -320,8 +316,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onCtaClick }) => {
 
                         {/* Subtitle */}
                         <motion.p
-                            className="text-lg md:text-xl text-white/90 mb-60 max-w-2xl mx-auto"
-                            style={{ textShadow: '0 2px 8px rgba(0,0,0,0.4)' }}
+                            className="text-shadow-hero-lg mx-auto mb-60 max-w-2xl text-lg text-white/90 md:text-xl"
                         >
                             {slides[currentSlide].subtitle === 'All essential industrial machines in one powerful package' ? (
                                 <>
@@ -360,21 +355,13 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onCtaClick }) => {
                             e.stopPropagation();
                             goToSlide(idx);
                         }}
-                        className="relative h-2 rounded-full overflow-hidden transition-all duration-300"
-                        style={{
-                            width: idx === currentSlide ? '2.5rem' : '0.5rem',
-                            backgroundColor: 'rgba(255, 94, 31, 0.3)',
-                        }}
+                        className={`promo-slide-dot relative h-2 overflow-hidden rounded-full transition-all duration-300${idx === currentSlide ? ' promo-slide-dot--active' : ''}`}
                         aria-label={`Go to slide ${idx + 1}`}
                     >
                         {/* Progress fill for active slide */}
                         {idx === currentSlide && (
                             <motion.div
-                                className="absolute inset-0 rounded-full"
-                                style={{
-                                    backgroundColor: '#ff5e1f',
-                                    width: `${progress}%`,
-                                }}
+                                className="promo-slide-dot-fill absolute inset-0 rounded-full"
                                 initial={{ width: '0%' }}
                                 animate={{ width: `${progress}%` }}
                                 transition={{ duration: 0.05, ease: 'linear' }}
@@ -382,10 +369,7 @@ const HeroCarousel: React.FC<HeroCarouselProps> = ({ onCtaClick }) => {
                         )}
                         {/* Static fill for inactive slides */}
                         {idx !== currentSlide && (
-                            <div
-                                className="absolute inset-0 rounded-full"
-                                style={{ backgroundColor: '#ff5e1f', opacity: 0.5 }}
-                            />
+                            <div className="promo-dot-active absolute inset-0 rounded-full" />
                         )}
                     </button>
                 ))}

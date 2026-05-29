@@ -70,102 +70,24 @@ const LoadingScreen = ({ complete = false }: LoadingScreenProps) => {
   const progressValue = Math.round(progress);
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        overflow: "hidden",
-        background:
-          "radial-gradient(circle at top, rgba(193, 154, 107, 0.15), transparent 35%), linear-gradient(180deg, #0f1419 0%, #151c24 100%)",
-        zIndex: 9999,
-        padding: "2rem",
-      }}
-    >
-      <div
-        style={{
-          width: "min(28rem, 100%)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "1.5rem",
-        }}
-      >
-        <img
-          src={senbsenLogo}
-          alt="Senbsen Logo"
-          style={{ width: "clamp(10rem, 28vw, 15rem)", height: "auto" }}
-        />
+    <div className="loading-screen" role="status" aria-live="polite" aria-label="Loading">
+      <div className="loading-screen__panel">
+        <img src={senbsenLogo} alt="Senbsen Logo" className="loading-screen__logo" />
 
-        <div style={{ width: "100%" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              justifyContent: "space-between",
-              color: "white",
-              marginBottom: "0.75rem",
-              gap: "1rem",
-            }}
-          >
-            <span
-              style={{
-                fontSize: "0.85rem",
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                color: "rgba(255,255,255,0.72)",
-              }}
-            >
-              Crafting...
-            </span>
-            <span
-              style={{
-                fontSize: "clamp(2rem, 6vw, 3.5rem)",
-                fontWeight: 700,
-                lineHeight: 1,
-                fontVariantNumeric: "tabular-nums",
-                color: "white",
-              }}
-            >
-              {progressValue}%
-            </span>
+        <div className="loading-screen__content">
+          <div className="loading-screen__header">
+            <span className="loading-screen__label">Crafting...</span>
+            <span className="loading-screen__percent">{progressValue}%</span>
           </div>
 
-          <div
-            style={{
-              width: "100%",
-              height: "0.5rem",
-              borderRadius: "999px",
-              overflow: "hidden",
-              background: "rgba(255,255,255,0.12)",
-              boxShadow: "inset 0 1px 2px rgba(0,0,0,0.35)",
-            }}
-          >
-            <div
-              style={{
-                width: `${progressValue}%`,
-                height: "100%",
-                borderRadius: "inherit",
-                background: "linear-gradient(90deg, #c19a6b 0%, #f3d6ae 100%)",
-                boxShadow: "0 0 18px rgba(243, 214, 174, 0.35)",
-                transition: "width 120ms linear",
-              }}
-            />
-          </div>
+          <progress
+            className="loading-screen__progress"
+            value={progressValue}
+            max={100}
+            aria-hidden="true"
+          />
 
-          <p
-            style={{
-              margin: "0.9rem 0 0",
-              color: "rgba(255,255,255,0.64)",
-              fontSize: "0.95rem",
-              textAlign: "center",
-            }}
-          >
-            {BRAND_SLOGAN}
-          </p>
+          <p className="loading-screen__slogan">{BRAND_SLOGAN}</p>
         </div>
       </div>
     </div>

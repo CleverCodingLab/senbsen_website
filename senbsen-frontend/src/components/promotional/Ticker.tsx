@@ -24,10 +24,7 @@ const Ticker: React.FC = () => {
             <span className="text-white text-lg font-medium">
               {item}
             </span>
-            <span
-              className="w-2 h-2 rounded-full flex-shrink-0 mx-6"
-              style={{ backgroundColor: '#ff5e1f' }}
-            />
+            <span className="w-2 h-2 rounded-full flex-shrink-0 mx-6 bg-promo-accent" />
           </React.Fragment>
         ))}
         {/* Duplicate for seamless loop */}
@@ -36,10 +33,7 @@ const Ticker: React.FC = () => {
             <span className="text-white text-lg font-medium">
               {item}
             </span>
-            <span
-              className="w-2 h-2 rounded-full flex-shrink-0 mx-6"
-              style={{ backgroundColor: '#ff5e1f' }}
-            />
+            <span className="w-2 h-2 rounded-full flex-shrink-0 mx-6 bg-promo-accent" />
           </React.Fragment>
         ))}
       </div>

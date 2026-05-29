@@ -48,7 +48,7 @@ const PromotionalPage: React.FC = () => {
       <PackageSection />
 
       {/* Value Proposition + Audience in Combined Gradient */}
-      <div style={{ background: 'linear-gradient(to bottom, #3a1206, #992f0f)' }}>
+      <div className="bg-promo-gradient-hero">
         <ValueProposition />
         <AudienceSection />
       </div>

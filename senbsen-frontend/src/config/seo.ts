@@ -1,6 +1,9 @@
 /** Production origin for canonicals and OG URLs when env / window are unset (e.g. prerender). */
 export const SITE_CANONICAL_ORIGIN = "https://senbsen.in";
 
+/** Official YouTube channel — used in footer, JSON-LD sameAs, and admin defaults. */
+export const SITE_YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Senbsen";
+
 /** Default document title — edit here only; use with `verbatimTitle` on `<Seo />`. */
 export const SITE_DEFAULT_DOCUMENT_TITLE =
   "Wood Cutting Machine Manufacturer India | panel saw machine";

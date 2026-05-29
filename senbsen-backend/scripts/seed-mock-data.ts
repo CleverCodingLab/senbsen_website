@@ -44,7 +44,7 @@ const contactInfo = {
 };
 
 const socialLinks = {
-  youtube: 'https://youtube.com/@senbsenindia',
+  youtube: 'https://www.youtube.com/@Senbsen',
   facebook: 'https://www.facebook.com/share/1EHbJy6pJe/',
   instagram: 'https://www.instagram.com/senbsenindia/',
   x: 'https://x.com/senbsenindia',

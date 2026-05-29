@@ -11,6 +11,7 @@ import {
   SITE_DEFAULT_META_DESCRIPTION,
   SITE_HOME_CANONICAL_URL,
 } from "@/config/seo";
+import { stripHtml } from "@/lib/richText";
 
 export type PageSeoFields = {
   title: string;
@@ -18,6 +19,8 @@ export type PageSeoFields = {
   path?: string;
   /** Full URL; omit to derive from `path` + site origin */
   canonicalUrl?: string;
+  /** Homepage: canonical lives in index.html only — do not inject a second via Helmet */
+  skipCanonical?: boolean;
   verbatimTitle?: boolean;
   noindex?: boolean;
 };
@@ -29,6 +32,7 @@ export const PAGE_SEO = {
     description: SITE_DEFAULT_META_DESCRIPTION,
     path: "/",
     canonicalUrl: SITE_HOME_CANONICAL_URL,
+    skipCanonical: true,
     verbatimTitle: true,
   },
   products: {
@@ -125,10 +129,15 @@ export function buildBlogPostSeo(post: BlogPost): PageSeoFields {
 }
 
 export function buildProductDetailSeo(product: Product): PageSeoFields {
+  const fullDescPlain = product.fullDescription
+    ? stripHtml(product.fullDescription)
+    : '';
   return {
     title: product.name,
     description:
-      product.shortDescription || product.fullDescription || PRODUCT_DETAIL_FALLBACK_DESCRIPTION,
+      product.shortDescription ||
+      fullDescPlain ||
+      PRODUCT_DETAIL_FALLBACK_DESCRIPTION,
     path: `/products/${product.slug}`,
   };
 }

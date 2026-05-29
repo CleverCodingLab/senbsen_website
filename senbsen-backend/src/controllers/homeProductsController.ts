@@ -5,25 +5,62 @@ import { ApiResponse, AuthRequest } from '../types';
 const STORAGE_BASE_URL = (process.env.STORAGE_BASE_URL || 'https://senbsen.in').replace(/\/+$/, '');
 const STORAGE_PRODUCTS_BASE_URL = `${STORAGE_BASE_URL}/storage/uploads/products`;
 
+// const getFileNameFromUrl = (value?: string | null): string | null => {
+//   if (!value) return null;
+//   const trimmed = value.trim();
+//   if (!trimmed) return null;
+//   const withoutQuery = trimmed.split('?')[0];
+//   const fileName = withoutQuery.split('/').pop();
+//   return fileName ? fileName.trim() : null;
+// };
+
+// const normalizeImageUrl = (value?: string | null): string | null => {
+//   const fileName = getFileNameFromUrl(value);
+//   if (!fileName) return null;
+//   return `${STORAGE_PRODUCTS_BASE_URL}/${encodeURIComponent(fileName)}`;
+// };
+
+// const normalizeImageList = (values: unknown): string[] => {
+//   if (!Array.isArray(values)) return [];
+//   return values
+//     .map((value) => normalizeImageUrl(typeof value === 'string' ? value : null))
+//     .filter((value): value is string => Boolean(value));
+// };
+
 const getFileNameFromUrl = (value?: string | null): string | null => {
   if (!value) return null;
+
   const trimmed = value.trim();
   if (!trimmed) return null;
+
+  // Remove query params
   const withoutQuery = trimmed.split('?')[0];
-  const fileName = withoutQuery.split('/').pop();
+
+  // Decode existing encoding first
+  const decoded = decodeURIComponent(withoutQuery);
+
+  const fileName = decoded.split('/').pop();
+
   return fileName ? fileName.trim() : null;
 };
 
 const normalizeImageUrl = (value?: string | null): string | null => {
   const fileName = getFileNameFromUrl(value);
+
   if (!fileName) return null;
-  return `${STORAGE_PRODUCTS_BASE_URL}/${encodeURIComponent(fileName)}`;
+
+  // IMPORTANT:
+  // Do NOT encode again
+  return `${STORAGE_PRODUCTS_BASE_URL}/${fileName}`;
 };
 
 const normalizeImageList = (values: unknown): string[] => {
   if (!Array.isArray(values)) return [];
+
   return values
-    .map((value) => normalizeImageUrl(typeof value === 'string' ? value : null))
+    .map((value) =>
+      normalizeImageUrl(typeof value === 'string' ? value : null)
+    )
     .filter((value): value is string => Boolean(value));
 };
 

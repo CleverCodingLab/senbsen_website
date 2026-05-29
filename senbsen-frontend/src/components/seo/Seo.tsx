@@ -40,6 +40,11 @@ type SeoProps = {
   author?: string;
   /** Extra JSON-LD objects injected into <head> */
   structuredData?: Record<string, unknown>[];
+  /**
+   * When true, omit `<link rel="canonical">` (e.g. homepage uses index.html static tag).
+   * og:url still uses the resolved canonical URL when available.
+   */
+  skipCanonical?: boolean;
 };
 
 const resolveCanonical = (props: Pick<SeoProps, "canonicalUrl" | "path">) => {
@@ -62,6 +67,7 @@ export function Seo({
   ogType = "website",
   author = SITE_OG_BRAND_NAME,
   structuredData,
+  skipCanonical = false,
 }: SeoProps) {
   const fullTitle = title;
   const canonical = resolveCanonical({ canonicalUrl, path });
@@ -78,7 +84,7 @@ export function Seo({
       <meta name="author" content={author} />
 
       <meta name="robots" content={robots} />
-      {canonical ? <link rel="canonical" href={canonical} /> : null}
+      {canonical && !skipCanonical ? <link rel="canonical" href={canonical} /> : null}
 
       <meta property="og:site_name" content={SITE_OG_BRAND_NAME} />
       <meta property="og:title" content={fullTitle} />
