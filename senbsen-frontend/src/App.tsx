@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import LoadingScreen from "@/components/LoadingScreen";
+import PrerenderReadyMarker from "@/components/PrerenderReadyMarker";
 
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -89,58 +90,21 @@ const preloadImage = (src?: string) =>
     img.onerror = () => resolve();
   });
 
-const preloadVideo = (src?: string) =>
-  new Promise<void>((resolve) => {
-    if (!src) {
-      resolve();
-      return;
-    }
-    const video = document.createElement("video");
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      cleanup();
-      resolve();
-    };
-    const cleanup = () => {
-      video.onloadeddata = null;
-      video.oncanplay = null;
-      video.oncanplaythrough = null;
-      video.onerror = null;
-    };
-    video.preload = "auto";
-    video.muted = true;
-    video.playsInline = true;
-    video.src = src;
-    video.load();
-    video.onloadeddata = finish;
-    video.oncanplay = finish;
-    video.oncanplaythrough = finish;
-    video.onerror = finish;
-    window.setTimeout(finish, 20000);
-  });
-
-const preloadSlideAsset = (slide: PreloadableSlide | undefined, isMobile: boolean, isIOS: boolean) => {
-  if (!slide) return Promise.resolve();
-
-  if (slide.type === "video") {
-    const rawSrc = isMobile ? (slide.mobileVideoUrl || slide.videoUrl) : (slide.videoUrl || slide.mobileVideoUrl);
-    const src = getPlayableVideoSrc(rawSrc, isIOS);
-    return typeof src === "string" && src ? preloadVideo(src) : Promise.resolve();
-  }
-
+/** Boot-critical preload: images only. Videos use poster + metadata in HeroSection. */
+const preloadBootHeroImage = (slide: PreloadableSlide | undefined, isMobile: boolean) => {
+  if (!slide || slide.type === "video") return Promise.resolve();
   const src = isMobile ? (slide.mobileImgUrl || slide.imageUrl) : (slide.imageUrl || slide.mobileImgUrl);
   return typeof src === "string" && src ? preloadImage(src) : Promise.resolve();
 };
 
-const queueBackgroundHeroPreload = (slides: PreloadableSlide[], isMobile: boolean, isIOS: boolean) => {
-  const remainingSlides = slides.slice(1);
+const queueBackgroundHeroPreload = (slides: PreloadableSlide[], isMobile: boolean) => {
+  const imageSlides = slides.filter((slide) => slide.type !== "video");
+  const remainingSlides = imageSlides.slice(1);
   if (!remainingSlides.length) return;
   const idleWindow = window as IdleCapableWindow;
 
   const preloadRest = () => {
-    void Promise.all(remainingSlides.map((slide) => preloadSlideAsset(slide, isMobile, isIOS)));
+    void Promise.all(remainingSlides.map((slide) => preloadBootHeroImage(slide, isMobile)));
   };
 
   if (typeof idleWindow.requestIdleCallback === "function") {
@@ -307,37 +271,39 @@ const App = () => {
     }
 
     let cancelled = false;
-    let finishTimer: number | undefined;
 
     const preloadCriticalAssets = async () => {
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       let slides: PreloadableSlide[] = heroSlides as unknown as PreloadableSlide[];
       let cleanupPreloadLink = () => { };
-      try {
-        const s = await fetchSettings();
-        queryClient.setQueryData(['public-settings'], s);
-        if (hasHeroSlides(s)) {
-          slides = s.heroSlides;
+
+      void import("./pages/Index");
+
+      const applySlidesFromSettings = (settings: SettingsWithHeroSlides | null) => {
+        if (settings && hasHeroSlides(settings)) {
+          slides = settings.heroSlides;
         }
-      } catch {
-        // fallback to mock slides
-      }
+        cleanupPreloadLink = injectPreloadLink(getSlideAssetForViewport(slides[0], isMobile, isIOS));
+        void preloadBootHeroImage(slides[0], isMobile);
+        queueBackgroundHeroPreload(slides, isMobile);
+      };
 
-      cleanupPreloadLink = injectPreloadLink(getSlideAssetForViewport(slides[0], isMobile, isIOS));
+      void fetchSettings()
+        .then((s) => {
+          queryClient.setQueryData(["public-settings"], s);
+          if (!cancelled) applySlidesFromSettings(s);
+        })
+        .catch(() => {
+          if (!cancelled) applySlidesFromSettings(null);
+        });
 
-      await Promise.all([
-        preloadSlideAsset(slides[0], isMobile, isIOS),
-        import("./pages/Index"),
-        new Promise((resolve) => setTimeout(resolve, 600)),
-      ]);
+      // Show the app immediately; hero images preload in background (video uses poster only)
+      applySlidesFromSettings(null);
 
       if (!cancelled) {
         setIsBootLoadComplete(true);
-        queueBackgroundHeroPreload(slides, isMobile, isIOS);
-        finishTimer = window.setTimeout(() => {
-          setIsBootReady(true);
-        }, 320);
+        setIsBootReady(true);
       } else {
         cleanupPreloadLink();
       }
@@ -346,9 +312,6 @@ const App = () => {
     preloadCriticalAssets();
     return () => {
       cancelled = true;
-      if (finishTimer) {
-        window.clearTimeout(finishTimer);
-      }
     };
   }, [isAdminEntry, isPrerender]);
 
@@ -365,6 +328,7 @@ const App = () => {
                 v7_relativeSplatPath: true,
               }}
             >
+              <PrerenderReadyMarker />
               <ScrollToTop />
               <AppLayout />
             </BrowserRouter>

@@ -44,7 +44,7 @@ const TeamMemberCard = ({
           <img
             src={image}
             alt={name}
-            loading="eager"
+            loading="lazy"
             decoding="async"
             className={`w-full h-full object-cover object-top transition-all duration-500 ${isHovered ? "scale-105" : "scale-100"
               }`}

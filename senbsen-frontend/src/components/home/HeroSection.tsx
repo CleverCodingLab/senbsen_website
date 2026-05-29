@@ -204,7 +204,7 @@ const HeroSection = () => {
                   <video
                     ref={videoRef}
                     poster={hasVideoPlayedOnce ? undefined : videoPosterSrc}
-                    preload="auto"
+                    preload="metadata"
                     autoPlay
                     muted
                     loop

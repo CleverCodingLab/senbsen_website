@@ -127,10 +127,29 @@ Update them **before running the production build**.
 ## Build for Production
 
 ```sh
+# Set your production API before building (required for prerendered product/blog content)
+# Windows PowerShell:
+#   $env:VITE_API_URL="https://senbsen.in/api"
 npm run build
 ```
 
-This generates optimized static files in the `dist/` folder.
+This generates optimized static files in the `dist/` folder. The `postbuild` step:
+
+1. Writes per-route meta HTML for key listing pages
+2. **Prerenders** public routes with Playwright so crawlers/LLMs see real page content in raw HTML (not only an empty `#root`)
+
+First-time setup installs Chromium for prerender:
+
+```sh
+npx playwright install chromium
+```
+
+Skip prerender for a faster build (empty `#root` in HTML, like before):
+
+```sh
+$env:SKIP_PRERENDER="1"
+npm run build
+```
 
 ---
 
@@ -142,6 +161,29 @@ The production build can be deployed using:
 * Vercel
 * Netlify
 * Any VPS or static hosting provider
+
+### VPS + Nginx (senbsen.in)
+
+See **[`deploy/nginx/DEPLOY.md`](deploy/nginx/DEPLOY.md)** for the full VPS checklist (build, upload, verify, Cloudflare, image compression).
+
+1. On the server, build and copy `dist/` (or build on the VPS after `git pull`).
+2. Use the reference config: [`deploy/nginx/senbsen.in.conf`](deploy/nginx/senbsen.in.conf)
+   - Enables **HTTP/2** (`listen 443 ssl http2`)
+   - Long cache for hashed `/assets/`, 30d cache for `/storage/`
+   - Serves **prerendered** routes via `try_files $uri $uri/ $uri/index.html /index.html`
+   - Redirects `www` → `senbsen.in` and HTTP → HTTPS
+
+```sh
+sudo cp deploy/nginx/senbsen.in.conf /etc/nginx/sites-available/senbsen.in
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Verify HTTP/2:
+
+```sh
+curl -I --http2 https://senbsen.in | grep -i HTTP
+# Expect: HTTP/2 200
+```
 
 Ensure the backend API is reachable and correctly configured in the environment variables.
 
