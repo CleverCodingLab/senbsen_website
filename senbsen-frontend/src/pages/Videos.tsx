@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, X } from 'lucide-react';
 import { videos } from '@/data/mockData';
-import factoryImage from '@/assets/factory-floor.jpg';
+import factoryImage from '@/assets/factory-floor.webp';
 import { Seo } from '@/components/seo/Seo';
 import { PAGE_SEO } from '@/config/pageSeo';
 
