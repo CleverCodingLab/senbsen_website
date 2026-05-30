@@ -13,8 +13,9 @@ import Footer from "@/components/layout/Footer";
 import FloatingButtons from "@/components/layout/FloatingButtons";
 import QuoteModal from "@/components/QuoteModal";
 
-// Lazy load pages for better performance
-const Index = lazy(() => import("./pages/Index"));
+import Index from "./pages/Index";
+
+// Lazy load secondary pages (home is eager — avoids footer CLS when chunk loads)
 const Products = lazy(() => import("./pages/Products"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const Videos = lazy(() => import("./pages/Videos"));
@@ -277,8 +278,6 @@ const App = () => {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       let slides: PreloadableSlide[] = heroSlides as unknown as PreloadableSlide[];
       let cleanupPreloadLink = () => { };
-
-      void import("./pages/Index");
 
       const applySlidesFromSettings = (settings: SettingsWithHeroSlides | null) => {
         if (settings && hasHeroSlides(settings)) {

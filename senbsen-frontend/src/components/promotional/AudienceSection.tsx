@@ -2,10 +2,10 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 // Import audience images from assets
-import audienceKitchen from '@/assets/promotional/Modular.jpg';
-import audienceFactory from '@/assets/promotional/Furniture factories.jpg';
-import audienceWorkshop from '@/assets/promotional/Growing carpentary.jpg';
-import audienceOwners from '@/assets/promotional/New factory setup.jpg';
+import audienceKitchen from '@/assets/promotional/Modular.webp';
+import audienceFactory from '@/assets/promotional/Furniture factories.webp';
+import audienceWorkshop from '@/assets/promotional/Growing carpentary.webp';
+import audienceOwners from '@/assets/promotional/New factory setup.webp';
 
 const audiences = [
 

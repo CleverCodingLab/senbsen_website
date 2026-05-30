@@ -142,6 +142,10 @@ const ProductsSection = () => {
                       <img
                         src={displayProduct.image}
                         alt={displayProduct.name}
+                        width={800}
+                        height={520}
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        decoding="async"
                         className="w-full h-full object-cover"
                         loading="lazy"
                         onLoad={() => setIsProductLoading(false)}

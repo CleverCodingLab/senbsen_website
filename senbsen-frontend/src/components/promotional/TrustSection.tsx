@@ -2,11 +2,11 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 // Import trust images from assets
-import trust1 from '@/assets/promotional/1T.jpg';
-import trust2 from '@/assets/promotional/2T.jpg';
-import trust3 from '@/assets/promotional/3T.jpg';
-import trust4 from '@/assets/promotional/4T.jpg';
-import trust5 from '@/assets/promotional/5T.jpg';
+import trust1 from '@/assets/promotional/1T.webp';
+import trust2 from '@/assets/promotional/2T.webp';
+import trust3 from '@/assets/promotional/3T.webp';
+import trust4 from '@/assets/promotional/4T.webp';
+import trust5 from '@/assets/promotional/5T.webp';
 
 // Optimized trust images array
 const trustImages = [

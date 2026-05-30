@@ -26,6 +26,7 @@ const Footer = () => {
     { name: 'Products', path: '/products' },
     // { name: 'Video', path: '/videos' },
     { name: 'Contact Us', path: '/contact' },
+    { name: 'Blog', path: '/blog' },
   ];
 
   const youtubeUrl =
@@ -51,11 +52,14 @@ const Footer = () => {
                 <img
                   src={logoImage}
                   alt="Senbsen India Logo"
+                  width={413}
+                  height={66}
+                  decoding="async"
                   className="w-full h-full object-contain rounded-md"
                 />
               </div>
             </div>
-            <p className="text-primary-foreground/70 text-sm leading-relaxed">
+            <p className="text-primary-foreground/70 text-sm leading-relaxed min-h-[4.5rem]">
               Your trusted partner for advanced woodworking machines. We help businesses produce furniture easily and efficiently with modern technology.
             </p>
           </div>

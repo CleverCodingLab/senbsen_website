@@ -6,8 +6,8 @@ import { ChevronLeft, Download, Loader2, Play, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProductBySlug } from '@/hooks/useWebsiteData';
 import { useQuoteModal } from '@/hooks/useQuoteModal';
-import factoryImage from '@/assets/factory-floor.jpg';
-import themeImage from '@/assets/pdp-banner.jpg';
+import factoryImage from '@/assets/factory-floor.webp';
+import themeImage from '@/assets/pdp-banner.webp';
 import { Seo } from '@/components/seo/Seo';
 import { buildProductDetailSeo, NOINDEX_SEO } from '@/config/pageSeo';
 import {

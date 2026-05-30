@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useBlogPosts } from '@/hooks/useWebsiteData';
 import { Skeleton } from '@/components/ui/skeleton';
-import heroImage from '@/assets/blog.jpg';
+import heroImage from '@/assets/blog.webp';
 import { useState } from 'react';
 import { Seo } from '@/components/seo/Seo';
 import { PAGE_SEO } from '@/config/pageSeo';

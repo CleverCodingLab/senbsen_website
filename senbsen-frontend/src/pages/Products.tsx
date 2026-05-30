@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Filter, ArrowRight } from 'lucide-react';
+import { Search, Filter, ArrowRight, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useProducts, useCategories } from '@/hooks/useWebsiteData';
-import factoryImage from '@/assets/factory-floor.jpg';
+import factoryImage from '@/assets/factory-floor.webp';
 import { Seo } from '@/components/seo/Seo';
 import { PAGE_SEO } from '@/config/pageSeo';
 
@@ -25,13 +25,19 @@ const ProductCardSkeleton = () => (
 
 const INITIAL_PRODUCTS_COUNT = 24;
 const LOAD_MORE_COUNT = 24;
+const LOAD_MORE_DELAY_MS = 450;
 
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [visibleProductsCount, setVisibleProductsCount] = useState(INITIAL_PRODUCTS_COUNT);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const throttleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const loadMoreTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isLoadingMoreRef = useRef(false);
+  const visibleCountRef = useRef(visibleProductsCount);
+  const filteredLengthRef = useRef(0);
 
   const activeCategory = searchParams.get('category') || 'all';
 
@@ -63,32 +69,53 @@ const Products = () => {
   );
 
   const isLoading = productsLoading;
+  const hasMoreProducts = visibleProductsCount < filteredProducts.length;
+
+  visibleCountRef.current = visibleProductsCount;
+  filteredLengthRef.current = filteredProducts.length;
+
+  const cancelPendingLoadMore = () => {
+    if (loadMoreTimeoutRef.current) {
+      clearTimeout(loadMoreTimeoutRef.current);
+      loadMoreTimeoutRef.current = null;
+    }
+    isLoadingMoreRef.current = false;
+    setIsLoadingMore(false);
+  };
 
   // Reset visible count on filter/search change
   useEffect(() => {
     setVisibleProductsCount(INITIAL_PRODUCTS_COUNT);
+    cancelPendingLoadMore();
   }, [activeCategory, searchQuery]);
 
-  // Throttled infinite scroll loader
+  // Throttled infinite scroll — show loader, then append next batch
   useEffect(() => {
     const handleScroll = () => {
-      if (isLoading || visibleProductsCount >= filteredProducts.length) return;
-
+      if (productsLoading || isLoadingMoreRef.current) return;
+      if (visibleCountRef.current >= filteredLengthRef.current) return;
       if (throttleTimeoutRef.current) return;
+
       throttleTimeoutRef.current = setTimeout(() => {
+        throttleTimeoutRef.current = null;
+
         const nearBottom =
           window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 240;
 
-        if (nearBottom) {
-          setVisibleProductsCount((prev) =>
-            Math.min(prev + LOAD_MORE_COUNT, filteredProducts.length)
-          );
-        }
+        if (!nearBottom || isLoadingMoreRef.current) return;
+        if (visibleCountRef.current >= filteredLengthRef.current) return;
 
-        if (throttleTimeoutRef.current) {
-          clearTimeout(throttleTimeoutRef.current);
-          throttleTimeoutRef.current = null;
-        }
+        isLoadingMoreRef.current = true;
+        setIsLoadingMore(true);
+
+        loadMoreTimeoutRef.current = setTimeout(() => {
+          setVisibleProductsCount((prev) =>
+            Math.min(prev + LOAD_MORE_COUNT, filteredLengthRef.current)
+          );
+          isLoadingMoreRef.current = false;
+          setIsLoadingMore(false);
+          loadMoreTimeoutRef.current = null;
+        }, LOAD_MORE_DELAY_MS);
       }, 200);
     };
 
@@ -100,7 +127,15 @@ const Products = () => {
         throttleTimeoutRef.current = null;
       }
     };
-  }, [filteredProducts.length, isLoading, visibleProductsCount]);
+  }, [productsLoading]);
+
+  useEffect(() => {
+    return () => {
+      if (loadMoreTimeoutRef.current) {
+        clearTimeout(loadMoreTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Calculate real product counts for each category
   const categoryCounts = useMemo(() => {
@@ -162,7 +197,7 @@ const Products = () => {
             <Button
               variant="outline"
               onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)}
-              className="w-full"
+              className="w-full hover:text-white"
             >
               <Filter className="w-4 h-4 mr-2" />
               {isMobileFilterOpen ? 'Hide Filters' : 'Show Filters'}
@@ -257,47 +292,60 @@ const Products = () => {
                 ))}
               </div>
             ) : filteredProducts.length > 0 ? (
-              <div className="grid sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-                {visibleProducts.map((product, index) => (
-                  <motion.div
-                    key={product.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
-                    <Link
-                      to={`/products/${product.slug}`}
-                      className="group block"
+              <>
+                <div className="grid sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+                  {visibleProducts.map((product, index) => (
+                    <motion.div
+                      key={product.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: Math.min(index, 11) * 0.05 }}
                     >
-                      <div className="card-industrial rounded-xl overflow-hidden bg-card">
-                        <div className="aspect-[5/4] bg-muted overflow-hidden">
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            loading="lazy"
-                          />
+                      <Link
+                        to={`/products/${product.slug}`}
+                        className="group block"
+                      >
+                        <div className="card-industrial rounded-xl overflow-hidden bg-card">
+                          <div className="aspect-[5/4] bg-muted overflow-hidden">
+                            <img
+                              src={product.image}
+                              alt={product.name}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              loading="lazy"
+                            />
+                          </div>
+                          <div className="p-4">
+                            <span className="text-xs text-accent font-medium">
+                              {product.category}
+                            </span>
+                            <h3 className="font-display font-semibold text-foreground group-hover:text-accent transition-colors mt-1 mb-2">
+                              {product.name}
+                            </h3>
+                            <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                              {product.shortDescription}
+                            </p>
+                            <span className="inline-flex items-center text-sm font-medium text-accent group-hover:gap-2 transition-all duration-300 ease-out">
+                              View Details
+                              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 ease-out" />
+                            </span>
+                          </div>
                         </div>
-                        <div className="p-4">
-                          <span className="text-xs text-accent font-medium">
-                            {product.category}
-                          </span>
-                          <h3 className="font-display font-semibold text-foreground group-hover:text-accent transition-colors mt-1 mb-2">
-                            {product.name}
-                          </h3>
-                          <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-                            {product.shortDescription}
-                          </p>
-                          <span className="inline-flex items-center text-sm font-medium text-accent group-hover:gap-2 transition-all duration-300 ease-out">
-                            View Details
-                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 ease-out" />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
+                      </Link>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {hasMoreProducts && isLoadingMore && (
+                  <div
+                    className="flex flex-col items-center justify-center gap-2 py-10"
+                    aria-live="polite"
+                    aria-busy
+                  >
+                    <Loader2 className="w-8 h-8 animate-spin text-accent" aria-hidden />
+                    <p className="text-sm text-muted-foreground">Loading more products…</p>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="text-center py-16">
                 <p className="text-muted-foreground text-lg mb-4">

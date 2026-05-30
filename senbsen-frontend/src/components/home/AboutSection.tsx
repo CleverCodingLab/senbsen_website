@@ -1,7 +1,7 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
 import { Award, Clock, Wrench, Users } from 'lucide-react';
-import factoryImage from '@/assets/Artboard 2.jpg';
+import factoryImage from '@/assets/Artboard 2.webp';
 
 const useCountUp = (end: number, duration: number = 2000, start: boolean = false) => {
   const [count, setCount] = useState(0);
@@ -61,7 +61,10 @@ const AboutSection = () => {
               <img
                 src={factoryImage}
                 alt="Senbsen India manufacturing facility"
-                className="w-full h-auto object-cover"
+                width={900}
+                height={550}
+                decoding="async"
+                className="w-full h-auto object-cover aspect-[900/550]"
                 loading="lazy"
               />
               {/* <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent" /> */}

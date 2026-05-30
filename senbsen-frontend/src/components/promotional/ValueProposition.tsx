@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ChevronRight, Volume2, VolumeX } from 'lucide-react';
 
 // Import promotional video from assets
-import promoVideo from '@/assets/promotional/promo.webm';
+import promoVideo from '@/assets/promotional/promo.mp4';
 
 // Placeholder image - replace with actual professional image
 const valueProfessional = '/placeholder.svg';

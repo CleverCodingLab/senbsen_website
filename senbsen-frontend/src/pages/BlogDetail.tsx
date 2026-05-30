@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, User } from 'lucide-react';
 import { useBlogPostBySlug, useBlogPosts } from '@/hooks/useWebsiteData';
-import defaultDetailImage from '@/assets/blogdetailspage.jpg';
+import defaultDetailImage from '@/assets/blogdetailspage.webp';
 import { Seo } from '@/components/seo/Seo';
 import { buildBlogPostSeo, NOINDEX_SEO } from '@/config/pageSeo';
 import {

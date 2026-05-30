@@ -1,22 +1,22 @@
 // Mock data - In production, this will come from the database via APIs
-import panelSaw from '@/assets/products/F45DK Home page.jpg';
-import edgeBanding from '@/assets/products/668S home page.jpg';
-import intelligentMachine from '@/assets/products/GHX9ZT Home Page.jpg';
+import panelSaw from '@/assets/products/F45DK Home page.webp';
+import edgeBanding from '@/assets/products/668S home page.webp';
+import intelligentMachine from '@/assets/products/GHX9ZT Home Page.webp';
 
 // import bannerVideo from '@/assets/Senbsen Logo intro.webm';
 // import mobilebannerVideo from '@/assets/Mobile Senbsen Logo intro.webm';
-import heroImage1 from '@/assets/Banner 1.jpg';
-import heroImage2 from '@/assets/Banner 2.jpg';
-import heroImage3 from '@/assets/Banner 3.jpg';
-import mobheroImage1 from '@/assets/M Banner 1.jpg';
-import mobheroImage2 from '@/assets/M Banner 2.jpg';
-import mobheroImage3 from '@/assets/M Banner 3.jpg';
+import heroImage1 from '@/assets/Banner 1.webp';
+import heroImage2 from '@/assets/Banner 2.webp';
+import heroImage3 from '@/assets/Banner 3.webp';
+import mobheroImage1 from '@/assets/M Banner 1.webp';
+import mobheroImage2 from '@/assets/M Banner 2.webp';
+import mobheroImage3 from '@/assets/M Banner 3.webp';
 
 // Team member photos - add your 6 team photos here
-import member1 from '@/assets/team/member 1.png';
-import member2 from '@/assets/team/member 2.png';
-import member3 from '@/assets/team/member 3.png';
-import member4 from '@/assets/team/member 4.png';
+import member1 from '@/assets/team/member 1.webp';
+import member2 from '@/assets/team/member 2.webp';
+import member3 from '@/assets/team/member 3.webp';
+import member4 from '@/assets/team/member 4.webp';
 // import member5 from '@/assets/team/member 5.png';
 // import member6 from '@/assets/team/member 6.png';
 
@@ -100,11 +100,11 @@ export const homeProducts: Product[] = [
       "CNC cutting machining center for fast and accurate panel cutting and routing operations.",
     fullDescription:
       "The H9-12 is a CNC cutting machining center designed for high-efficiency furniture and modular production. It supports precise cutting, routing, and drilling workflows with stable performance, making it suitable for workshops and production environments requiring consistent output and clean finishing.",
-    image: "https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.jpg",
+    image: "https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.webp",
     images: [
-      "https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.jpg",
-      "https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.jpg",
-      "https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.jpg"
+      "https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.webp",
+      "https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.webp",
+      "https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.webp"
     ],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/H9-12.pdf", //here use production url
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
@@ -127,11 +127,11 @@ export const homeProducts: Product[] = [
       "Industrial edge banding machine for stable bonding and premium trimming, scraping and polishing output.",
     fullDescription:
       "The 668S is engineered for professional furniture production environments requiring stable edge banding performance. It supports a complete workflow including trimming, scraping, and polishing to deliver clean premium edges. The brochure indicates that the glue pot is included in this model configuration.",
-    image: "https://senbsen.in/storage/uploads/products/668S home page.jpg",
+    image: "https://senbsen.in/storage/uploads/products/668S home page.webp",
     images: [
-      "https://senbsen.in/storage/uploads/products/668S home page.jpg",
-      "https://senbsen.in/storage/uploads/products/668S home page.jpg",
-      "https://senbsen.in/storage/uploads/products/668S home page.jpg"
+      "https://senbsen.in/storage/uploads/products/668S home page.webp",
+      "https://senbsen.in/storage/uploads/products/668S home page.webp",
+      "https://senbsen.in/storage/uploads/products/668S home page.webp"
     ],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/668S.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
@@ -155,11 +155,11 @@ export const homeProducts: Product[] = [
       "Heavy-duty sliding panel saw with auto fence support for accurate and stable cutting.",
     fullDescription:
       "The F45DK is a heavy-duty sliding panel saw designed for accurate panel cutting and stable workshop performance. Built for reliable daily use, it supports smooth sliding operation and precise cutting results, making it suitable for furniture and modular panel processing applications.",
-    image: "https://senbsen.in/storage/uploads/products/F45DK Home page.jpg",
+    image: "https://senbsen.in/storage/uploads/products/F45DK Home page.webp",
     images: [
-      "https://senbsen.in/storage/uploads/products/F45DK Home page.jpg",
-      "https://senbsen.in/storage/uploads/products/F45DK Home page.jpg",
-      "https://senbsen.in/storage/uploads/products/F45DK Home page.jpg"
+      "https://senbsen.in/storage/uploads/products/F45DK Home page.webp",
+      "https://senbsen.in/storage/uploads/products/F45DK Home page.webp",
+      "https://senbsen.in/storage/uploads/products/F45DK Home page.webp"
     ],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/F45DK.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
@@ -182,11 +182,11 @@ export const homeProducts: Product[] = [
       "CNC cutting machining center designed for high-efficiency furniture and modular production workflows.",
     fullDescription:
       "The GHX9ZT is a CNC cutting machining center built for intelligent furniture manufacturing and high-efficiency sheet processing. It supports stable cutting, routing and drilling workflows, improving productivity and consistency for cabinet and modular production lines.",
-    image: "https://senbsen.in/storage/uploads/products/GHX9ZT Home Page.jpg",
+    image: "https://senbsen.in/storage/uploads/products/GHX9ZT Home Page.webp",
     images: [
-      "https://senbsen.in/storage/uploads/products/GHX9ZT Home Page.jpg",
-      "https://senbsen.in/storage/uploads/products/GHX9ZT Home Page.jpg",
-      "https://senbsen.in/storage/uploads/products/GHX9ZT Home Page.jpg"
+      "https://senbsen.in/storage/uploads/products/GHX9ZT Home Page.webp",
+      "https://senbsen.in/storage/uploads/products/GHX9ZT Home Page.webp",
+      "https://senbsen.in/storage/uploads/products/GHX9ZT Home Page.webp"
     ],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/GHX9ZT.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
@@ -212,8 +212,8 @@ export const products: Product[] = [
       "CNC cutting machining center for fast and accurate panel cutting and routing operations.",
     fullDescription:
       "The H9-12 is a CNC cutting machining center designed for high-efficiency furniture and modular production. It supports precise cutting, routing, and drilling workflows with stable performance, making it suitable for workshops and production environments requiring consistent output and clean finishing.",
-    image: "https://senbsen.in/storage/uploads/products/H9-12.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/H9-12.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/H9-12.webp",
+    images: ["https://senbsen.in/storage/uploads/products/H9-12.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/H9-12.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
     features: [
@@ -235,8 +235,8 @@ export const products: Product[] = [
       "CNC cutting machining center designed for precise panel cutting and multi-spindle processing.",
     fullDescription:
       "The SN4L is a CNC cutting machining center engineered for modern furniture and cabinet manufacturing. Built for stable performance and consistent accuracy, it supports efficient sheet processing and multi-operation workflows to improve production speed and cutting quality.",
-    image: "https://senbsen.in/storage/uploads/products/SN4L.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/SN4L.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/SN4L.webp",
+    images: ["https://senbsen.in/storage/uploads/products/SN4L.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/SN4L.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
     features: [
@@ -258,8 +258,8 @@ export const products: Product[] = [
       "Industrial edge banding machine for stable bonding and premium trimming, scraping and polishing output.",
     fullDescription:
       "The 668S is engineered for professional furniture production environments requiring stable edge banding performance. It supports a complete workflow including trimming, scraping, and polishing to deliver clean premium edges. The brochure indicates that the glue pot is included in this model configuration.",
-    image: "https://senbsen.in/storage/uploads/products/668S.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/668S.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/668S.webp",
+    images: ["https://senbsen.in/storage/uploads/products/668S.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/668S.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
     features: [
@@ -282,8 +282,8 @@ export const products: Product[] = [
       "Compact edge banding machine designed for stable daily production and clean finishing output.",
     fullDescription:
       "The 620J is a compact edge banding machine designed for stable performance and consistent finishing quality. Built for workshop and production use, it supports essential edge processing functions including trimming, scraping, and polishing, delivering clean edges with reliable output and easy operation.",
-    image: "https://senbsen.in/storage/uploads/products/620J.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/620J.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/620J.webp",
+    images: ["https://senbsen.in/storage/uploads/products/620J.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/620J.pdf",
     videoUrl: "",
     features: [
@@ -306,8 +306,8 @@ export const products: Product[] = [
       "Automatic edge banding machine for stable bonding with trimming, scraping and polishing workflow.",
     fullDescription:
       "The 658 is designed for consistent edge banding performance in workshop and production environments. It supports reliable bonding and clean finishing through trimming, scraping, and polishing units, ensuring smooth edge quality and stable daily output.",
-    image: "https://senbsen.in/storage/uploads/products/658.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/658.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/658.webp",
+    images: ["https://senbsen.in/storage/uploads/products/658.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/658.pdf",
     videoUrl: "",
     features: [
@@ -330,8 +330,8 @@ export const products: Product[] = [
       "Production edge banding machine designed for stable processing and premium finishing output.",
     fullDescription:
       "The 658DBS is engineered for stable edge banding performance with a complete finishing workflow. Designed for furniture manufacturing and production environments, it delivers consistent bonding, trimming, scraping, and polishing performance for clean and premium edge quality.",
-    image: "https://senbsen.in/storage/uploads/products/658DBS.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/658DBS.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/658DBS.webp",
+    images: ["https://senbsen.in/storage/uploads/products/658DBS.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/658DBS.pdf",
     videoUrl: "",
     features: [
@@ -354,8 +354,8 @@ export const products: Product[] = [
       "High-efficiency edge banding machine with full trimming, scraping and polishing workflow for production use.",
     fullDescription:
       "The 658DBSQ is designed for high-efficiency edge banding with a complete finishing workflow. Built for stable production output, it supports reliable bonding, trimming, scraping, and polishing to deliver clean premium edges. The brochure highlights that the quick glue pot is not included in this model configuration.",
-    image: "https://senbsen.in/storage/uploads/products/658DBSQ.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/658DBSQ.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/658DBSQ.webp",
+    images: ["https://senbsen.in/storage/uploads/products/658DBSQ.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/658DBSQ.pdf",
     videoUrl: "",
     features: [
@@ -378,8 +378,8 @@ export const products: Product[] = [
       "Production edge banding machine for stable output with premium trimming and polishing quality.",
     fullDescription:
       "The 668DBS is designed for stable edge banding in furniture manufacturing lines. Built for continuous production, it supports reliable bonding and a complete finishing workflow including trimming, scraping, and polishing. The brochure confirms the glue pot is included in this configuration.",
-    image: "https://senbsen.in/storage/uploads/products/668DBS.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/668DBS.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/668DBS.webp",
+    images: ["https://senbsen.in/storage/uploads/products/668DBS.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/668DBS.pdf",
     videoUrl: "",
     features: [
@@ -402,8 +402,8 @@ export const products: Product[] = [
       "High-efficiency edge banding machine with quick glue pot support and premium finishing workflow.",
     fullDescription:
       "The 668DBSQ is engineered for high-efficiency edge banding with strong bonding and premium finishing quality. It supports a complete workflow including trimming, scraping, and polishing. The brochure highlights the quick glue pot feature, making it suitable for production environments requiring fast glue handling and stable output.",
-    image: "https://senbsen.in/storage/uploads/products/668DBSQ.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/668DBSQ.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/668DBSQ.webp",
+    images: ["https://senbsen.in/storage/uploads/products/668DBSQ.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/668DBSQ.pdf",
     videoUrl: "",
     features: [
@@ -426,8 +426,8 @@ export const products: Product[] = [
       "High-output edge banding machine for strong bonding and premium furniture finishing quality.",
     fullDescription:
       "The 868ST is designed for high-efficiency furniture manufacturing, delivering stable bonding and premium edge finishing quality. It supports a complete edge processing workflow including trimming, scraping, and polishing, ensuring consistent output for production environments requiring reliable daily performance.",
-    image: "https://senbsen.in/storage/uploads/products/868ST.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/868ST.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/868ST.webp",
+    images: ["https://senbsen.in/storage/uploads/products/868ST.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/868ST.pdf",
     videoUrl: "",
     features: [
@@ -450,8 +450,8 @@ export const products: Product[] = [
       "Industrial edge banding machine for stable production output and clean finishing quality.",
     fullDescription:
       "The brochure shows the 868STC model for this segment. Your JSON has 868TC, but the finishing workflow and positioning align with the same industrial edge banding category. It is designed for stable edge processing with trimming, scraping, and polishing to deliver consistent premium edges for production environments.",
-    image: "https://senbsen.in/storage/uploads/products/868TC.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/868TC.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/868TC.webp",
+    images: ["https://senbsen.in/storage/uploads/products/868TC.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/868TC.pdf",
     videoUrl: "",
     features: [
@@ -474,8 +474,8 @@ export const products: Product[] = [
       "Automatic edge banding machine designed for high-efficiency production and clean finishing quality.",
     fullDescription:
       "The brochure model is shown as DLM10000. It is a fully integrated edge banding machine engineered for modern furniture manufacturing. Built for stable production workflows, it delivers reliable bonding, trimming, scraping, and polishing performance for consistent daily output and premium edge quality.",
-    image: "https://senbsen.in/storage/uploads/products/DLM1OOOO.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/DLM1OOOO.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/DLM1OOOO.webp",
+    images: ["https://senbsen.in/storage/uploads/products/DLM1OOOO.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/DLM1OOOO.pdf",
     videoUrl: "",
     features: [
@@ -498,8 +498,8 @@ export const products: Product[] = [
       "Industrial edge banding machine built for stable high-output production and premium finishing.",
     fullDescription:
       "The G868ST is designed for professional furniture manufacturing environments where consistent bonding and premium edge finishing are required. It supports a complete finishing workflow including trimming, scraping, and polishing, ensuring reliable daily output with clean, high-quality results.",
-    image: "https://senbsen.in/storage/uploads/products/G868ST.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/G868ST.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/G868ST.webp",
+    images: ["https://senbsen.in/storage/uploads/products/G868ST.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/G868ST.pdf",
     videoUrl: "",
     features: [
@@ -522,8 +522,8 @@ export const products: Product[] = [
       "Premium edge banding machine designed for high-efficiency production and superior finishing.",
     fullDescription:
       "The G868STL is a high-end edge banding solution engineered for stable operation and premium finishing quality. Designed for furniture manufacturing lines, it supports a complete workflow including trimming, scraping, and polishing, delivering clean edges with consistent performance in continuous production environments.",
-    image: "https://senbsen.in/storage/uploads/products/G868STL.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/G868STL.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/G868STL.webp",
+    images: ["https://senbsen.in/storage/uploads/products/G868STL.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/G868STL.pdf",
     videoUrl: "",
     features: [
@@ -546,8 +546,8 @@ export const products: Product[] = [
       "Heavy-duty edge banding machine for stable bonding and premium finishing output.",
     fullDescription:
       "The GS500 is a high-performance edge banding machine designed for consistent production output with stable feeding, strong edge bonding, and clean finishing. It supports a complete finishing workflow including trimming, scraping, and polishing, making it ideal for furniture manufacturing units that require reliable daily performance and premium edge quality.",
-    image: "https://senbsen.in/storage/uploads/products/GS500.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/GS500.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/GS500.webp",
+    images: ["https://senbsen.in/storage/uploads/products/GS500.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/GS500.pdf",
     videoUrl: "",
     features: [
@@ -570,8 +570,8 @@ export const products: Product[] = [
       "Industrial edge banding machine built for continuous production and premium edge finishing.",
     fullDescription:
       "The GS750 is a production-grade edge banding solution designed for high-efficiency furniture manufacturing. Built for stable operation and long-run performance, it supports a complete workflow including trimming, scraping, and polishing to deliver consistent output with clean, premium-quality edges.",
-    image: "https://senbsen.in/storage/uploads/products/GS750.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/GS750.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/GS750.webp",
+    images: ["https://senbsen.in/storage/uploads/products/GS750.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/GS750.pdf",
     videoUrl: "",
     features: [
@@ -594,8 +594,8 @@ export const products: Product[] = [
       "Compact production edge banding machine for stable finishing, trimming and polishing output.",
     fullDescription:
       "The S700 is designed for stable edge banding performance with a complete finishing workflow. It supports reliable edge bonding, trimming, scraping, and polishing, making it suitable for workshops and production units that require consistent daily output with clean finishing quality.",
-    image: "https://senbsen.in/storage/uploads/products/S700.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/S700.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/S700.webp",
+    images: ["https://senbsen.in/storage/uploads/products/S700.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/S700.pdf",
     videoUrl: "",
     features: [
@@ -618,8 +618,8 @@ export const products: Product[] = [
       "Heavy-duty sliding panel saw with auto fence support for accurate and stable cutting.",
     fullDescription:
       "The F45DK is a heavy-duty sliding panel saw designed for accurate panel cutting and stable workshop performance. Built for reliable daily use, it supports smooth sliding operation and precise cutting results, making it suitable for furniture and modular panel processing applications.",
-    image: "https://senbsen.in/storage/uploads/products/F45DK.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/F45DK.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/F45DK.webp",
+    images: ["https://senbsen.in/storage/uploads/products/F45DK.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/F45DK.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
     features: [
@@ -641,8 +641,8 @@ export const products: Product[] = [
       "Sliding panel saw designed for accurate cutting and reliable daily workshop operation.",
     fullDescription:
       "The F45M is a sliding panel saw built for accurate and stable panel cutting operations. Designed for workshops and furniture manufacturing units, it delivers reliable cutting performance with smooth sliding movement and consistent results.",
-    image: "https://senbsen.in/storage/uploads/products/F45M.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/F45M.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/F45M.webp",
+    images: ["https://senbsen.in/storage/uploads/products/F45M.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/F45M.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
     features: [
@@ -664,8 +664,8 @@ export const products: Product[] = [
       "Sliding table saw designed for accurate panel cutting and stable workshop performance.",
     fullDescription:
       "The SBS-32CF is a sliding table saw engineered for precise panel cutting operations. Built for stable performance and clean cutting results, it is suitable for furniture workshops and production units requiring reliable daily cutting output.",
-    image: "https://senbsen.in/storage/uploads/products/SBS-32CF.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/SBS-32CF.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/SBS-32CF.webp",
+    images: ["https://senbsen.in/storage/uploads/products/SBS-32CF.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/SBS-32CF.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
     features: [
@@ -687,8 +687,8 @@ export const products: Product[] = [
       "CNC cutting machining center designed for high-efficiency furniture and modular production workflows.",
     fullDescription:
       "The GHX9ZT is a CNC cutting machining center built for intelligent furniture manufacturing and high-efficiency sheet processing. It supports stable cutting, routing and drilling workflows, improving productivity and consistency for cabinet and modular production lines.",
-    image: "https://senbsen.in/storage/uploads/products/GHX9ZT.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/GHX9ZT.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/GHX9ZT.webp",
+    images: ["https://senbsen.in/storage/uploads/products/GHX9ZT.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/GHX9ZT.pdf",
     videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
     features: [
@@ -710,8 +710,8 @@ export const products: Product[] = [
       "Intelligent CNC cutting solution for fast and accurate furniture production workflows.",
     fullDescription:
       "The G10 (shown as G10 in the brochure) is designed for intelligent furniture and cabinet manufacturing workflows. Built for stable performance and consistent precision, it supports high-speed processing and efficient production output, making it suitable for modern modular furniture environments.",
-    image: "https://senbsen.in/storage/uploads/products/G1O.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/G1O.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/G1O.webp",
+    images: ["https://senbsen.in/storage/uploads/products/G1O.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/G1O.pdf",
     videoUrl: "",
     features: [
@@ -733,8 +733,8 @@ export const products: Product[] = [
       "CNC cutting machining center for stable and accurate sheet processing in production environments.",
     fullDescription:
       "The GH9ZT is a CNC cutting machining center designed for high-efficiency furniture and cabinet production. It supports stable processing and consistent cutting accuracy, enabling fast production workflows and reliable output for modern manufacturing environments.",
-    image: "https://senbsen.in/storage/uploads/products/GH9ZT.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/GH9ZT.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/GH9ZT.webp",
+    images: ["https://senbsen.in/storage/uploads/products/GH9ZT.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/GH9ZT.pdf",
     videoUrl: "",
     features: [
@@ -756,8 +756,8 @@ export const products: Product[] = [
       "CNC cutting machining center designed for accurate sheet processing and stable production output.",
     fullDescription:
       "The H9-12E is designed for consistent CNC cutting operations in modern furniture manufacturing. Built for stable performance and reliable output, it supports efficient sheet processing workflows with clean and accurate results suitable for cabinet and modular furniture production.",
-    image: "https://senbsen.in/storage/uploads/products/H9-12E.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/H9-12E.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/H9-12E.webp",
+    images: ["https://senbsen.in/storage/uploads/products/H9-12E.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/H9-12E.pdf",
     videoUrl: "",
     features: [
@@ -779,8 +779,8 @@ export const products: Product[] = [
       "CNC cutting machining center engineered for high-efficiency sheet processing and production workflows.",
     fullDescription:
       "The TH9-12 is a CNC cutting machining center built for fast production output with stable accuracy. Designed for modern cabinet and furniture factories, it supports efficient sheet processing and reliable performance for continuous manufacturing environments.",
-    image: "https://senbsen.in/storage/uploads/products/TH9-12.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/TH9-12.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/TH9-12.webp",
+    images: ["https://senbsen.in/storage/uploads/products/TH9-12.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/TH9-12.pdf",
     videoUrl: "",
     features: [
@@ -802,8 +802,8 @@ export const products: Product[] = [
       "CNC drilling and processing center designed for accurate panel drilling and production workflows.",
     fullDescription:
       "The CNC6025 is a CNC drilling and processing machine built for furniture and cabinet manufacturing. Designed for stable operation and consistent accuracy, it supports efficient drilling workflows and reliable panel processing for modern production environments.",
-    image: "https://senbsen.in/storage/uploads/products/CNC6025.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/CNC6025.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/CNC6025.webp",
+    images: ["https://senbsen.in/storage/uploads/products/CNC6025.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/CNC6025.pdf",
     videoUrl: "",
     features: [
@@ -825,8 +825,8 @@ export const products: Product[] = [
       "CNC drilling and processing center with ATC support for efficient multi-operation production.",
     fullDescription:
       "The CNC6025 ATC is designed for furniture manufacturing environments requiring efficient multi-operation workflows. With automatic tool changing support, it improves production speed by reducing manual tool changes while maintaining stable drilling and processing accuracy.",
-    image: "https://senbsen.in/storage/uploads/products/CNC6025-ATC.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/CNC6025-ATC.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/CNC6025-ATC.webp",
+    images: ["https://senbsen.in/storage/uploads/products/CNC6025-ATC.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/CNC6025-ATC.pdf",
     videoUrl: "",
     features: [
@@ -848,8 +848,8 @@ export const products: Product[] = [
       "CNC drilling and processing center designed for stable panel drilling and industrial furniture production.",
     fullDescription:
       "The CNC6228 is a CNC drilling and processing machine engineered for furniture and cabinet manufacturing. Built for stable operation and consistent drilling accuracy, it supports reliable production workflows and efficient panel processing for modern industrial environments.",
-    image: "https://senbsen.in/storage/uploads/products/CNC6228.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/CNC6228.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/CNC6228.webp",
+    images: ["https://senbsen.in/storage/uploads/products/CNC6228.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/CNC6228.pdf",
     videoUrl: "",
     features: [
@@ -871,8 +871,8 @@ export const products: Product[] = [
       "Multi-boring and drilling processing machine designed for stable and efficient furniture production.",
     fullDescription:
       "The GBJ2800 is designed for accurate drilling and processing in furniture and cabinet manufacturing. Built for stable performance and consistent results, it supports efficient production workflows and reliable output for modern woodworking environments.",
-    image: "https://senbsen.in/storage/uploads/products/GBJ2800.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/GBJ2800.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/GBJ2800.webp",
+    images: ["https://senbsen.in/storage/uploads/products/GBJ2800.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/GBJ2800.pdf",
     videoUrl: "",
     features: [
@@ -894,8 +894,8 @@ export const products: Product[] = [
       "Hinge boring machine designed for accurate and repeatable hinge hole drilling operations.",
     fullDescription:
       "The MZ73031A is a hinge boring machine built for precise and repeatable hinge hole drilling in cabinet and furniture production. Designed for stable operation and clean results, it is ideal for workshops and manufacturing units requiring consistent boring accuracy.",
-    image: "https://senbsen.in/storage/uploads/products/MZ73031A.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/MZ73031A.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/MZ73031A.webp",
+    images: ["https://senbsen.in/storage/uploads/products/MZ73031A.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/MZ73031A.pdf",
     videoUrl: "",
     features: [
@@ -917,8 +917,8 @@ export const products: Product[] = [
       "Multi-boring machine designed for accurate and efficient drilling in cabinet and furniture manufacturing.",
     fullDescription:
       "The SBS-THB2L is a multi-boring machine built for reliable drilling operations in furniture and cabinet production. Designed for stable performance and efficient workflow, it supports accurate drilling with consistent results across panels for modern production environments.",
-    image: "https://senbsen.in/storage/uploads/products/SBS-THB2L.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/SBS-THB2L.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/SBS-THB2L.webp",
+    images: ["https://senbsen.in/storage/uploads/products/SBS-THB2L.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/SBS-THB2L.pdf",
     videoUrl: "",
     features: [
@@ -940,8 +940,8 @@ export const products: Product[] = [
       "Industrial multi-boring machine designed for high-efficiency drilling and stable production output.",
     fullDescription:
       "The SBS-THB3L is an industrial multi-boring machine engineered for stable drilling operations in modern furniture manufacturing. Designed for production environments, it supports efficient drilling workflows with consistent accuracy and reliable output.",
-    image: "https://senbsen.in/storage/uploads/products/SBS-THB3L.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/SBS-THB3L.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/SBS-THB3L.webp",
+    images: ["https://senbsen.in/storage/uploads/products/SBS-THB3L.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/SBS-THB3L.pdf",
     videoUrl: "",
     features: [
@@ -964,9 +964,9 @@ export const products: Product[] = [
     fullDescription:
       "The LW-13500B is a glue spreader machine engineered for even glue distribution across panels. Designed for furniture and woodworking production, it improves bonding quality and production efficiency with stable performance and consistent glue spreading results.",
     image:
-      "https://senbsen.in/storage/uploads/products/LW-13500B Glue Spreader Machine.jpg",
+      "https://senbsen.in/storage/uploads/products/LW-13500B Glue Spreader Machine.webp",
     images: [
-      "https://senbsen.in/storage/uploads/products/LW-13500B Glue Spreader Machine.jpg"
+      "https://senbsen.in/storage/uploads/products/LW-13500B Glue Spreader Machine.webp"
     ],
     pdfUrl:
       "https://senbsen.in/storage/uploads/products/brochures/LW-13500B Glue Spreader Machine.pdf",
@@ -990,8 +990,8 @@ export const products: Product[] = [
       "Panel sizing line designed for accurate cutting and high-efficiency panel processing workflows.",
     fullDescription:
       "The SBS-320 is designed for precision panel sizing and cutting operations in furniture and modular manufacturing. Built for stable performance and consistent accuracy, it supports efficient production workflows with clean and reliable output for modern panel processing lines.",
-    image: "https://senbsen.in/storage/uploads/products/SBS-320.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/SBS-320.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/SBS-320.webp",
+    images: ["https://senbsen.in/storage/uploads/products/SBS-320.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/SBS-320.pdf",
     videoUrl: "",
     features: [
@@ -1013,8 +1013,8 @@ export const products: Product[] = [
       "Pin router machine designed for accurate template routing and shaping in woodworking production.",
     fullDescription:
       "The MX5068 is a pin router machine designed for precise shaping and routing operations using templates. Ideal for woodworking workshops and furniture manufacturing, it supports consistent cutting accuracy, smooth operation, and reliable performance for daily production use.",
-    image: "https://senbsen.in/storage/uploads/products/MX5068.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/MX5068.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/MX5068.webp",
+    images: ["https://senbsen.in/storage/uploads/products/MX5068.webp"],
     pdfUrl: "https://senbsen.in/storage/uploads/products/brochures/MX5068.pdf",
     videoUrl: "",
     features: [
@@ -1036,8 +1036,8 @@ export const products: Product[] = [
       "60-ton cold press machine designed for uniform panel pressing and strong bonding performance.",
     fullDescription:
       "The Cold Press 60 Ton is designed for reliable cold pressing operations in furniture and woodworking industries. It delivers uniform pressure distribution for strong bonding, making it suitable for panel pressing, laminating, and assembly applications in workshops and production units.",
-    image: "https://senbsen.in/storage/uploads/products/COLD-PRESS-60TON.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/COLD-PRESS-60TON.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/COLD-PRESS-60TON.webp",
+    images: ["https://senbsen.in/storage/uploads/products/COLD-PRESS-60TON.webp"],
     pdfUrl:
       "https://senbsen.in/storage/uploads/products/brochures/COLD-PRESS-60TON.pdf",
     videoUrl: "",
@@ -1060,8 +1060,8 @@ export const products: Product[] = [
       "120-ton cold press machine designed for high-capacity industrial panel pressing and laminating workflows.",
     fullDescription:
       "The Cold Press 120 Ton is a high-capacity cold press designed for industrial panel pressing and laminating workflows. Built for stable performance, it provides strong and consistent pressure for reliable bonding and improved production efficiency.",
-    image: "https://senbsen.in/storage/uploads/products/COLD-PRESS-120-ton.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/COLD-PRESS-120-ton.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/COLD-PRESS-120-ton.webp",
+    images: ["https://senbsen.in/storage/uploads/products/COLD-PRESS-120-ton.webp"],
     pdfUrl:
       "https://senbsen.in/storage/uploads/products/brochures/COLD-PRESS-120-ton.pdf",
     videoUrl: "",
@@ -1084,8 +1084,8 @@ export const products: Product[] = [
       "Hot press machine designed for heat-based laminating and bonding in furniture panel production.",
     fullDescription:
       "The Hot Press Machine is designed for laminating and bonding operations requiring controlled heat and pressure. It supports consistent pressing quality, making it ideal for furniture panel production, surface laminating, and industrial bonding applications.",
-    image: "https://senbsen.in/storage/uploads/products/Hot-Press-Machine.jpg",
-    images: ["https://senbsen.in/storage/uploads/products/Hot-Press-Machine.jpg"],
+    image: "https://senbsen.in/storage/uploads/products/Hot-Press-Machine.webp",
+    images: ["https://senbsen.in/storage/uploads/products/Hot-Press-Machine.webp"],
     pdfUrl:
       "https://senbsen.in/storage/uploads/products/brochures/Hot-Press-Machine.pdf",
     videoUrl: "",
@@ -1109,9 +1109,9 @@ export const products: Product[] = [
     fullDescription:
       "The Pneumatic Pressure Bram is designed for fast and reliable pneumatic pressing operations. It supports quick clamping and stable pressing output, making it suitable for furniture assembly, bonding tasks, and workshop pressing applications.",
     image:
-      "https://senbsen.in/storage/uploads/products/PNEUMATIC-PRESSURE-BRAM.jpg",
+      "https://senbsen.in/storage/uploads/products/PNEUMATIC-PRESSURE-BRAM.webp",
     images: [
-      "https://senbsen.in/storage/uploads/products/PNEUMATIC-PRESSURE-BRAM.jpg"
+      "https://senbsen.in/storage/uploads/products/PNEUMATIC-PRESSURE-BRAM.webp"
     ],
     pdfUrl:
       "https://senbsen.in/storage/uploads/products/brochures/PNEUMATIC-PRESSURE-BRAM.pdf",
@@ -1135,8 +1135,8 @@ export const products: Product[] = [
       "Lamination vacuum press machine designed for stable pressing and consistent bonding quality.",
     fullDescription:
       "The PV-2800F (2.5m) is a lamination vacuum press machine designed for pressing and laminating applications requiring consistent pressure and stable performance. It supports clean finishing and reliable bonding, making it ideal for modern furniture manufacturing workflows.",
-    image: "https://senbsen.in/storage/uploads/products/PV-2800F-(2.5-m).jpg",
-    images: ["https://senbsen.in/storage/uploads/products/PV-2800F-(2.5-m).jpg"],
+    image: "https://senbsen.in/storage/uploads/products/PV-2800F-(2.5-m).webp",
+    images: ["https://senbsen.in/storage/uploads/products/PV-2800F-(2.5-m).webp"],
     pdfUrl:
       "https://senbsen.in/storage/uploads/products/brochures/PV-2800F-(2.5-m).pdf",
     videoUrl: "",
@@ -1189,7 +1189,7 @@ export const videos: Video[] = [
     id: '1',
     title: 'KDT Panel Saw Pro 3200 - Product Overview',
     type: 'product',
-    thumbnail: 'https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.jpg',
+    thumbnail: 'https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.webp',
     videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
     duration: '4:32',
   },
@@ -1197,7 +1197,7 @@ export const videos: Video[] = [
     id: '2',
     title: 'CNC Nesting Machine in Action',
     type: 'product',
-    thumbnail: 'https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.jpg',
+    thumbnail: 'https://senbsen.in/storage/uploads/products/H9-12%20Home%20Page.webp',
     videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
     duration: '6:15',
   },
@@ -1261,7 +1261,7 @@ export const heroSlides = [
     ctaLink: '/products',
     // videoUrl: bannerVideo,
     // mobileVideoUrl: mobilebannerVideo,
-    videoUrl: 'https://senbsen.in/storage/uploads/Senbsen Logo intro.webm',
+    videoUrl: 'https://senbsen.in/storage/uploads/Senbsen Logo intro.mp4',
     mobileVideoUrl: 'https://senbsen.in/storage/uploads/Mobile Senbsen Logo intro.mp4',
   },
   {
@@ -1271,8 +1271,8 @@ export const heroSlides = [
     subtitle: 'Advanced technology for the modern furniture industry',
     cta: 'Explore Products',
     ctaLink: '/products',
-    imageUrl: 'https://senbsen.in/storage/uploads/Banner 1.jpg',
-    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 1.jpg'
+    imageUrl: 'https://senbsen.in/storage/uploads/Banner 1.webp',
+    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 1.webp'
   },
   {
     id: '3',
@@ -1281,8 +1281,8 @@ export const heroSlides = [
     subtitle: 'Computer-controlled precision for complex operations',
     cta: 'View CNC Series',
     ctaLink: '/products?category=cnc-cutting',
-    imageUrl: 'https://senbsen.in/storage/uploads/Banner 2.jpg',
-    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 2.jpg'
+    imageUrl: 'https://senbsen.in/storage/uploads/Banner 2.webp',
+    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 2.webp'
   },
   {
     id: '4',
@@ -1291,8 +1291,8 @@ export const heroSlides = [
     subtitle: 'Engineered for flawless finishing, high-speed \noutput, and zero-compromise precision.',
     cta: 'View Edge Banding Series',
     ctaLink: '/products?category=edge-banding',
-    imageUrl: 'https://senbsen.in/storage/uploads/Banner 3.jpg',
-    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 3.jpg'
+    imageUrl: 'https://senbsen.in/storage/uploads/Banner 3.webp',
+    mobileImgUrl: 'https://senbsen.in/storage/uploads/M Banner 3.webp'
   },
 ];
 

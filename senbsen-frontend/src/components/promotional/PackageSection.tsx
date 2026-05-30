@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import MachineSpecsModal from './MachineSpecsModal';
 
 // Import machine images from assets
-import coldPress from '@/assets/promotional/Cold Press.jpg';
-import panelSaw from '@/assets/promotional/Panelsaw.jpg';
-import edgeBanding from '@/assets/promotional/Edge Banding machine.jpg';
-import boringMachine from '@/assets/promotional/Boaring Machine.jpg';
+import coldPress from '@/assets/promotional/Cold Press.webp';
+import panelSaw from '@/assets/promotional/Panelsaw.webp';
+import edgeBanding from '@/assets/promotional/Edge Banding machine.webp';
+import boringMachine from '@/assets/promotional/Boaring Machine.webp';
 
 const machines = [
   {

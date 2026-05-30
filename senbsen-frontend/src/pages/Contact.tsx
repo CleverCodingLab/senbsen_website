@@ -11,8 +11,8 @@ import { useSettings } from '@/hooks/useWebsiteData';
 import { toast } from '@/hooks/use-toast';
 import { contactFormSchema, type ContactFormData } from '@/lib/validations';
 import { submitContact } from '@/lib/api';
-import heroImage from '@/assets/about-us.jpg';
-import contactUsImage from '@/assets/contact-us.jpg';
+import heroImage from '@/assets/about-us.webp';
+import contactUsImage from '@/assets/contact-us.webp';
 import { Seo } from '@/components/seo/Seo';
 import { PAGE_SEO } from '@/config/pageSeo';
 

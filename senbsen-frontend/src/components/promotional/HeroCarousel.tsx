@@ -3,12 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Logo from "@/assets/Logo Senbsen.png";
 
 // Import banner images from assets/promotional folder
-import banner1 from '@/assets/promotional/Package Banner 1.jpg';
-import banner2 from '@/assets/promotional/Package Banner 2.jpg';
-import banner3 from '@/assets/promotional/Package Banner 3.jpg';
-import banner1Mobile from '@/assets/promotional/Package Banner 1 M.jpg';
-import banner2Mobile from '@/assets/promotional/Package Banner 2 M.jpg';
-import banner3Mobile from '@/assets/promotional/Package Banner 3 M.jpg';
+import banner1 from '@/assets/promotional/Package Banner 1.webp';
+import banner2 from '@/assets/promotional/Package Banner 2.webp';
+import banner3 from '@/assets/promotional/Package Banner 3.webp';
+import banner1Mobile from '@/assets/promotional/Package Banner 1 M.webp';
+import banner2Mobile from '@/assets/promotional/Package Banner 2 M.webp';
+import banner3Mobile from '@/assets/promotional/Package Banner 3 M.webp';
 
 // Array of banner images from assets/promotional folder
 const bannerImages = [

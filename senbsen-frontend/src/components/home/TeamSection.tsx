@@ -2,16 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { teamMembers as mockTeamMembers } from "@/data/mockData";
+import { teamMembers as mockTeamMembers, type TeamMember } from "@/data/mockData";
 import TeamMemberCard from "./TeamMemberCard";
 import { useSettings } from "@/hooks/useWebsiteData";
 
 const TeamSection = () => {
   const { data: settings } = useSettings();
-  type TeamMemberLike = { isActive?: boolean; [key: string]: unknown };
-  const teamMembersRaw: TeamMemberLike[] =
-    (Array.isArray(settings?.teamMembers) ? settings?.teamMembers : null) ??
-    (mockTeamMembers as unknown as TeamMemberLike[]);
+  type ActiveTeamMember = TeamMember & { isActive?: boolean };
+  const teamMembersRaw: ActiveTeamMember[] = Array.isArray(settings?.teamMembers)
+    ? settings.teamMembers
+    : mockTeamMembers;
   const teamMembers = teamMembersRaw.filter((member) => member?.isActive !== false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const isSectionInView = useInView(sectionRef, { amount: 0.3 });

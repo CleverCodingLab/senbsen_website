@@ -151,6 +151,9 @@ const Navbar = () => {
             <img
               src={logoImage}
               alt="Senbsen"
+              width={413}
+              height={66}
+              decoding="async"
               className="h-5 w-auto object-contain"
             />
           </Link>

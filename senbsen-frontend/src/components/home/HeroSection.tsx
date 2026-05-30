@@ -1,13 +1,15 @@
-import { type TouchEvent, useState, useEffect, useRef, useCallback } from 'react';
+import { type TouchEvent, type ImgHTMLAttributes, useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { heroSlides as mockHeroSlides } from '@/data/mockData';
-import desktopPoster from '@/assets/desktop_poster.jpg';
-import mobilePoster from '@/assets/mobile_poster.jpg';
+import desktopPoster from '@/assets/desktop_poster.webp';
+import mobilePoster from '@/assets/mobile_poster.webp';
 import { useSettings } from '@/hooks/useWebsiteData';
 
+/** React 18 DOM uses lowercase fetchpriority; TS ImgHTMLAttributes uses fetchPriority. */
+const imgFetchPriorityProp = (priority: 'high' | 'low' | 'auto') => ({ fetchpriority: priority });
 
 interface HeroSlide {
   id: string;
@@ -103,22 +105,47 @@ const HeroSection = () => {
     }
   }, [currentHeroSlide.type, currentVideoSrcForPlayback, hasVideoPlayedOnce]);
 
+  /** Defer ~1.8MB hero video until after first paint; poster covers LCP meanwhile. */
   useEffect(() => {
     if (currentHeroSlide.type !== 'video' || !videoRef.current) return;
     const video = videoRef.current;
     const sourceChanged = lastVideoSrcRef.current !== currentVideoSrcForPlayback;
     lastVideoSrcRef.current = currentVideoSrcForPlayback;
 
+    const beginVideoLoad = () => {
+      if (video.preload === 'none') {
+        video.preload = 'auto';
+        video.load();
+      }
+      void tryPlayVideo();
+    };
+
     // Avoid reloading the first hero video on initial mount because it discards the buffer
     // and makes autoplay look stuck. Keep the iOS recovery path only for later source changes.
     if (sourceChanged && isIOS && hasVideoPlayedOnce) {
+      video.preload = 'auto';
       video.load();
     }
 
+    const idleWindow = window as Window & { requestIdleCallback?: typeof requestIdleCallback };
+    let idleId: number | undefined;
+    let cancelIdle: (() => void) | undefined;
+
+    if (!sourceChanged || !hasVideoPlayedOnce) {
+      if (typeof idleWindow.requestIdleCallback === 'function') {
+        idleId = idleWindow.requestIdleCallback(() => beginVideoLoad(), { timeout: 1800 });
+        cancelIdle = () => idleWindow.cancelIdleCallback?.(idleId!);
+      }
+    }
+
     const timer = setTimeout(() => {
-      tryPlayVideo();
-    }, sourceChanged && isIOS ? 120 : 50);
-    return () => clearTimeout(timer);
+      beginVideoLoad();
+    }, sourceChanged && isIOS ? 120 : idleId ? 2000 : 400);
+
+    return () => {
+      clearTimeout(timer);
+      cancelIdle?.();
+    };
   }, [currentHeroSlide.type, currentVideoSrcForPlayback, tryPlayVideo, isIOS, hasVideoPlayedOnce]);
 
   useEffect(() => {
@@ -191,6 +218,10 @@ const HeroSection = () => {
                   <img
                     src={videoPosterSrc}
                     alt="Hero poster"
+                    width={isMobileViewport ? 480 : 1280}
+                    height={isMobileViewport ? 854 : 720}
+                    decoding="async"
+                    {...(imgFetchPriorityProp('high') as ImgHTMLAttributes<HTMLImageElement>)}
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 )}
@@ -204,7 +235,7 @@ const HeroSection = () => {
                   <video
                     ref={videoRef}
                     poster={hasVideoPlayedOnce ? undefined : videoPosterSrc}
-                    preload="metadata"
+                    preload="none"
                     autoPlay
                     muted
                     loop
@@ -263,6 +294,11 @@ const HeroSection = () => {
                 src={currentImageSrc}
                 alt="Industrial woodworking machinery"
                 className="w-full h-full object-cover"
+                width={isMobileViewport ? 828 : 1920}
+                height={isMobileViewport ? 1200 : 1080}
+                decoding="async"
+                {...imgFetchPriorityProp(currentSlide === 0 ? 'high' : 'low')}
+                loading={currentSlide === 0 ? 'eager' : 'lazy'}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
