@@ -17,8 +17,9 @@ const SANITIZE_OPTIONS: DOMPurify.Config = {
     'h2',
     'h3',
     'blockquote',
+    'a',
   ],
-  ALLOWED_ATTR: [],
+  ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
 };
 
 type RichTextContentProps = {
@@ -45,6 +46,7 @@ export function RichTextContent({
         'text-muted-foreground leading-relaxed',
         'prose-headings:font-display prose-headings:text-foreground prose-headings:font-semibold',
         'prose-strong:text-foreground prose-strong:font-semibold',
+        'prose-a:text-accent prose-a:underline hover:prose-a:text-accent/80 hover:cursor-pointer transition-colors',
         variant === 'product' && 'product-description-flow',
         '[&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:list-item',
         variant === 'product' &&

@@ -42,7 +42,7 @@ const BlogDetail = () => {
   };
   const isRichText = (value?: string | null) => !!value && /<\/?[a-z][\s\S]*>/i.test(value);
   const richContentClass =
-    'text-base md:text-lg leading-relaxed text-foreground/90 text-left [&_p]:mb-6 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_u]:underline [&_em]:italic [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-6 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol]:space-y-1 [&_li]:list-item [&_li>p]:my-0';
+    'text-base md:text-lg leading-relaxed text-foreground/90 text-left [&_p]:mb-6 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_u]:underline [&_em]:italic [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-6 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol]:space-y-1 [&_li]:list-item [&_li>p]:my-0 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_a]:font-medium hover:[&_a]:text-accent/80 [&_a]:cursor-pointer [&_a]:transition-colors';
   const renderBlock = (block: string, key: string) => {
     if (isRichText(block)) {
       return (

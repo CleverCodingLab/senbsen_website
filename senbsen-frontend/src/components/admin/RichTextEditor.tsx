@@ -5,6 +5,7 @@ import { Underline } from '@tiptap/extension-underline';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { Color } from '@tiptap/extension-color';
+import Link from '@tiptap/extension-link';
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
@@ -12,6 +13,7 @@ import {
   Bold,
   Italic,
   Underline as UnderlineIcon,
+  Link as LinkIcon,
   List,
   ListOrdered,
   AlignLeft,
@@ -26,6 +28,8 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { isRichTextHtml } from '@/lib/richText';
 
 const FontSize = Extension.create({
@@ -148,13 +152,19 @@ export function RichTextEditor({
       Color,
       FontSize,
       SelectionHighlight,
+      Link.configure({
+        openOnClick: false,
+        HTMLAttributes: {
+          class: 'text-accent underline cursor-pointer hover:text-accent/80 transition-colors',
+        },
+      }),
     ],
     content: value || '',
     editorProps: {
       attributes: {
         id: id ?? undefined,
         class:
-          'rich-text-editor-body min-h-[160px] px-3 py-3 focus:outline-none max-w-none text-foreground text-base leading-relaxed [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_ol]:space-y-1 [&_li]:list-item [&_li>p]:my-0',
+          'rich-text-editor-body min-h-[160px] px-3 py-3 focus:outline-none max-w-none text-foreground text-base leading-relaxed [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_ol]:space-y-1 [&_li]:list-item [&_li>p]:my-0 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_a]:cursor-pointer hover:[&_a]:text-accent/80 [&_a]:transition-colors',
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -170,6 +180,86 @@ export function RichTextEditor({
     const newSize = Math.max(12, Math.min(48, currentSize + delta));
     editor.chain().focus().setMark('textStyle', { fontSize: `${newSize}px` }).run();
     setFontSizeInput(String(newSize));
+  };
+
+  const [isLinkPopoverOpen, setIsLinkPopoverOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkText, setLinkText] = useState('');
+
+  const handlePopoverOpenChange = (open: boolean) => {
+    setIsLinkPopoverOpen(open);
+    if (!editor) return;
+    if (open) {
+      const currentUrl = editor.getAttributes('link').href || '';
+      const { from, to } = editor.state.selection;
+      const currentSelectedText = editor.state.doc.textBetween(from, to, ' ');
+      setLinkUrl(currentUrl);
+      setLinkText(currentSelectedText);
+
+      highlightState.active = true;
+      editor.view.dispatch(editor.state.tr);
+    } else {
+      highlightState.active = false;
+      editor.view.dispatch(editor.state.tr);
+    }
+  };
+
+  const applyLink = () => {
+    if (!editor) return;
+
+    if (!linkUrl.trim()) {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run();
+      setIsLinkPopoverOpen(false);
+      return;
+    }
+
+    let formattedUrl = linkUrl.trim();
+    if (
+      !formattedUrl.startsWith('http://') &&
+      !formattedUrl.startsWith('https://') &&
+      !formattedUrl.startsWith('/') &&
+      !formattedUrl.startsWith('#') &&
+      !formattedUrl.startsWith('mailto:') &&
+      !formattedUrl.startsWith('tel:')
+    ) {
+      formattedUrl = `https://${formattedUrl}`;
+    }
+
+    const { from, to } = editor.state.selection;
+    const currentSelectedText = editor.state.doc.textBetween(from, to, ' ');
+
+    if (from === to) {
+      const textToInsert = linkText.trim() || formattedUrl;
+      editor
+        .chain()
+        .focus()
+        .insertContent(`<a href="${formattedUrl}">${textToInsert}</a>`)
+        .run();
+    } else {
+      if (!linkText.trim() || linkText.trim() === currentSelectedText) {
+        editor
+          .chain()
+          .focus()
+          .extendMarkRange('link')
+          .setLink({ href: formattedUrl })
+          .run();
+      } else {
+        editor
+          .chain()
+          .focus()
+          .extendMarkRange('link')
+          .insertContent(`<a href="${formattedUrl}">${linkText.trim()}</a>`)
+          .run();
+      }
+    }
+
+    setIsLinkPopoverOpen(false);
+  };
+
+  const removeLink = () => {
+    if (!editor) return;
+    editor.chain().focus().extendMarkRange('link').unsetLink().run();
+    setIsLinkPopoverOpen(false);
   };
 
   useEffect(() => {
@@ -291,6 +381,99 @@ export function RichTextEditor({
         >
           <UnderlineIcon className="h-4 w-4" />
         </ToolbarButton>
+
+        <Popover open={isLinkPopoverOpen} onOpenChange={handlePopoverOpenChange}>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={cn(
+                'h-8 w-8 shrink-0 text-foreground transition-colors',
+                'hover:bg-accent hover:text-white',
+                editor.isActive('link') && 'bg-accent text-white hover:bg-accent hover:text-white'
+              )}
+              title="Insert link"
+            >
+              <LinkIcon className="h-4 w-4" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent 
+            className="w-80 p-4" 
+            align="start"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                applyLink();
+              }
+            }}
+          >
+            <div className="space-y-3">
+              <h4 className="font-semibold text-sm leading-none">Insert Link</h4>
+              <div className="space-y-2">
+                <div className="grid gap-1">
+                  <span className="text-[11px] font-medium text-muted-foreground">Link Text (Anchor)</span>
+                  <Input
+                    placeholder="Anchor text"
+                    value={linkText}
+                    onChange={(e) => setLinkText(e.target.value)}
+                    className="h-8 text-xs"
+                    onFocus={() => {
+                      highlightState.active = true;
+                      editor.view.dispatch(editor.state.tr);
+                    }}
+                  />
+                </div>
+                <div className="grid gap-1">
+                  <span className="text-[11px] font-medium text-muted-foreground">URL</span>
+                  <Input
+                    placeholder="https://example.com"
+                    value={linkUrl}
+                    onChange={(e) => setLinkUrl(e.target.value)}
+                    className="h-8 text-xs"
+                    onFocus={() => {
+                      highlightState.active = true;
+                      editor.view.dispatch(editor.state.tr);
+                    }}
+                    autoFocus
+                  />
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                {editor.isActive('link') ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={removeLink}
+                    className="h-7 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0"
+                  >
+                    Remove
+                  </Button>
+                ) : (
+                  <div />
+                )}
+                <div className="flex gap-1.5 justify-end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setIsLinkPopoverOpen(false)}
+                    className="h-7 px-2 text-xs"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={applyLink}
+                    className="h-7 px-2 text-xs bg-accent hover:bg-accent/90 text-white"
+                  >
+                    Apply
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
         <div className="mx-1 h-5 w-px bg-border" />
 
         {/* Alignments */}
