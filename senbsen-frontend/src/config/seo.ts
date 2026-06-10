@@ -26,7 +26,13 @@ export const TWITTER_SITE = "@senbsenindia";
 export function getSiteUrl(): string {
   const envUrl = import.meta.env.VITE_SITE_URL as string | undefined;
   if (typeof envUrl === "string" && envUrl.trim()) return envUrl.replace(/\/+$/, "");
-  if (typeof window !== "undefined" && window.location?.origin) return window.location.origin;
+  if (typeof window !== "undefined" && window.location?.origin) {
+    const origin = window.location.origin;
+    if (origin.includes("localhost") || origin.includes("127.0.0.1") || origin.includes("::1")) {
+      return SITE_CANONICAL_ORIGIN.replace(/\/+$/, "");
+    }
+    return origin.replace(/\/+$/, "");
+  }
   return SITE_CANONICAL_ORIGIN.replace(/\/+$/, "");
 }
 

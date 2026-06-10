@@ -1,4 +1,5 @@
 import { prisma } from '../utils/database';
+import { triggerRebuild, deleteStaticRoute } from '../utils/rebuild';
 
 const normalizeJsonArray = (value: unknown): string[] => {
   if (Array.isArray(value)) return value.map((v) => String(v));
@@ -63,6 +64,8 @@ export const addBlogPost = async (req: any, res: any) => {
       },
     });
 
+    triggerRebuild(['/', '/blog', `/blog/${post.slug}`]);
+
     res.json({ success: true, data: post });
   } catch (error) {
     console.error('Blog post create error:', error);
@@ -90,6 +93,11 @@ export const updateBlogPost = async (req: any, res: any) => {
       displayOrder,
     } = req.body;
 
+    const oldPost = await prisma.blogPost.findUnique({
+      where: { id },
+      select: { slug: true }
+    });
+
     const post = await prisma.blogPost.update({
       where: { id },
       data: {
@@ -110,6 +118,11 @@ export const updateBlogPost = async (req: any, res: any) => {
       },
     });
 
+    if (oldPost && oldPost.slug !== post.slug) {
+      deleteStaticRoute(`/blog/${oldPost.slug}`);
+    }
+    triggerRebuild(['/', '/blog', `/blog/${post.slug}`]);
+
     res.json({ success: true, data: post });
   } catch (error) {
     console.error('Blog post update error:', error);
@@ -117,10 +130,25 @@ export const updateBlogPost = async (req: any, res: any) => {
   }
 };
 
+// Delete blog post
 export const deleteBlogPost = async (req: any, res: any) => {
   try {
     const { id } = req.params;
+
+    const post = await prisma.blogPost.findUnique({
+      where: { id },
+      select: { slug: true }
+    });
+
+    if (!post) {
+      return res.status(404).json({ error: 'Blog post not found' });
+    }
+
     await prisma.blogPost.delete({ where: { id } });
+
+    deleteStaticRoute(`/blog/${post.slug}`);
+    triggerRebuild(['/', '/blog']);
+
     res.json({ success: true });
   } catch (error) {
     console.error('Blog post delete error:', error);
@@ -139,6 +167,9 @@ export const reorderBlogPosts = async (req: any, res: any) => {
         prisma.blogPost.update({ where: { id: o.id }, data: { displayOrder: o.displayOrder } })
       )
     );
+
+    triggerRebuild(['/', '/blog']);
+
     res.json({ success: true });
   } catch (error) {
     console.error('Blog post reorder error:', error);

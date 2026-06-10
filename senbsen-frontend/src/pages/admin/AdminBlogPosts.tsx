@@ -16,6 +16,7 @@ import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import ConfirmDialog from '@/components/ui/confirm-dialog';
 import { ADMIN_API_URL } from '@/lib/config';
+import { RichTextEditor } from '@/components/admin/RichTextEditor';
 
 interface BlogPost {
   id: string;
@@ -60,14 +61,6 @@ export default function AdminBlogPosts() {
   const [editingPost, setEditingPost] = useState<Partial<BlogPost> | null>(null);
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
   const [contentText, setContentText] = useState('');
-  const [selectedFontSize, setSelectedFontSize] = useState(18);
-  const lastFontSizeRef = useRef(16);
-  const [activeFormats, setActiveFormats] = useState({
-    bold: false,
-    italic: false,
-    underline: false,
-  });
-  const contentEditorRef = useRef<HTMLDivElement | null>(null);
   const [mainImageFile, setMainImageFile] = useState<File | null>(null);
   const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
@@ -99,266 +92,7 @@ export default function AdminBlogPosts() {
     if (Number.isNaN(parsed.getTime())) return '';
     return formatDateInput(parsed);
   };
-  const applyCommand = (command: string, value?: string) => {
-    const selection = window.getSelection();
-    const editor = contentEditorRef.current;
-    if (!editor || !selection || selection.rangeCount === 0) {
-      return;
-    }
-    const range = selection.getRangeAt(0);
-    const blocks = Array.from(editor.querySelectorAll('p, div, li, blockquote')).filter((el) =>
-      range.intersectsNode(el)
-    );
-    if (blocks.length > 1 && ['bold', 'italic', 'underline'].includes(command)) {
-      const tag = command === 'bold' ? 'strong' : command === 'italic' ? 'em' : 'u';
-      blocks.forEach((block) => {
-        const wrapper = document.createElement(tag);
-        while (block.firstChild) {
-          wrapper.appendChild(block.firstChild);
-        }
-        block.appendChild(wrapper);
-      });
-      const newRange = document.createRange();
-      newRange.setStartBefore(blocks[0]);
-      newRange.setEndAfter(blocks[blocks.length - 1]);
-      selection.removeAllRanges();
-      selection.addRange(newRange);
-      setContentText(contentEditorRef.current?.innerHTML ?? '');
-    } else {
-      editor.focus();
-      document.execCommand(command, false, value);
-      setContentText(contentEditorRef.current?.innerHTML ?? '');
-    }
-    setActiveFormats({
-      bold: document.queryCommandState('bold'),
-      italic: document.queryCommandState('italic'),
-      underline: document.queryCommandState('underline'),
-    });
-  };
-  const clearFormatting = () => {
-    const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) {
-      applyCommand('removeFormat');
-      setSelectedFontSize(16);
-      lastFontSizeRef.current = 16;
-      return;
-    }
-    const range = selection.getRangeAt(0);
-    if (range.collapsed) {
-      const anchor =
-        (selection.anchorNode?.nodeType === Node.ELEMENT_NODE
-          ? (selection.anchorNode as HTMLElement)
-          : selection.anchorNode?.parentElement) || null;
-      if (anchor) {
-        const styled = anchor.closest('span[style*="font-size"], strong, b, em, i, u, font');
-        if (styled) {
-          const parent = styled.parentNode;
-          if (parent) {
-            while (styled.firstChild) {
-              parent.insertBefore(styled.firstChild, styled);
-            }
-            parent.removeChild(styled);
-            setContentText(contentEditorRef.current?.innerHTML ?? '');
-            setActiveFormats({ bold: false, italic: false, underline: false });
-            setSelectedFontSize(16);
-            lastFontSizeRef.current = 16;
-            return;
-          }
-        }
-      }
-      applyCommand('removeFormat');
-      setSelectedFontSize(16);
-      lastFontSizeRef.current = 16;
-      return;
-    }
-    const container = document.createElement('div');
-    container.appendChild(range.cloneContents());
-    container.querySelectorAll('span, strong, b, em, i, u, font').forEach((el) => {
-      const parent = el.parentNode;
-      if (!parent) return;
-      while (el.firstChild) {
-        parent.insertBefore(el.firstChild, el);
-      }
-      parent.removeChild(el);
-    });
-    container.querySelectorAll<HTMLElement>('*').forEach((el) => {
-      if (el.style?.fontSize) el.style.fontSize = '';
-      if (el.getAttribute('style') === '') el.removeAttribute('style');
-    });
-    container.querySelectorAll('p').forEach((p, index) => {
-      const parent = p.parentNode;
-      if (!parent) return;
-      const frag = document.createDocumentFragment();
-      while (p.firstChild) {
-        frag.appendChild(p.firstChild);
-      }
-      if (index > 0) {
-        frag.insertBefore(document.createElement('br'), frag.firstChild);
-        frag.insertBefore(document.createElement('br'), frag.firstChild);
-      }
-      parent.insertBefore(frag, p);
-      parent.removeChild(p);
-    });
-    const fragment = document.createDocumentFragment();
-    Array.from(container.childNodes).forEach((node) => fragment.appendChild(node));
-    range.deleteContents();
-    range.insertNode(fragment);
-    selection.removeAllRanges();
-    const newRange = document.createRange();
-    newRange.setStart(range.startContainer, range.startOffset);
-    newRange.collapse(true);
-    selection.addRange(newRange);
-    setContentText(contentEditorRef.current?.innerHTML ?? '');
-    setActiveFormats({ bold: false, italic: false, underline: false });
-    setSelectedFontSize(16);
-    lastFontSizeRef.current = 16;
-  };
-  const wrapSelectionWithSpan = (style: string) => {
-    const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0 || selection.toString().length === 0) return;
-    const range = selection.getRangeAt(0);
-    const span = document.createElement('span');
-    span.setAttribute('style', style);
-    span.appendChild(range.extractContents());
-    range.insertNode(span);
-    const newRange = document.createRange();
-    newRange.selectNodeContents(span);
-    selection.removeAllRanges();
-    selection.addRange(newRange);
-    setContentText(contentEditorRef.current?.innerHTML ?? '');
-  };
-  const getSelectionFontSize = () => {
-    const selection = window.getSelection();
-    const editor = contentEditorRef.current;
-    if (!selection || selection.rangeCount === 0) return lastFontSizeRef.current;
-    if (editor && selection.anchorNode && !editor.contains(selection.anchorNode)) {
-      return lastFontSizeRef.current;
-    }
-    if (editor && selection.anchorNode === editor) {
-      return lastFontSizeRef.current;
-    }
-    const node = selection.focusNode;
-    if (!node) return lastFontSizeRef.current;
-    const element =
-      node.nodeType === Node.ELEMENT_NODE ? (node as HTMLElement) : node.parentElement;
-    if (!element) return lastFontSizeRef.current;
-    if (element.tagName?.toLowerCase() === 'span' && element.style?.fontSize) {
-      const parsed = parseFloat(element.style.fontSize);
-      if (Number.isFinite(parsed)) return parsed;
-    }
-    const parentSpan = element.closest('span[style*="font-size"]') as HTMLElement | null;
-    if (parentSpan?.style?.fontSize) {
-      const parsed = parseFloat(parentSpan.style.fontSize);
-      if (Number.isFinite(parsed)) return parsed;
-    }
-    if (editor && selection.rangeCount > 0) {
-      const range = selection.getRangeAt(0);
-      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_ELEMENT, {
-        acceptNode: (n) => {
-          if (!(n instanceof HTMLElement)) return NodeFilter.FILTER_REJECT;
-          if (n.tagName.toLowerCase() !== 'span') return NodeFilter.FILTER_REJECT;
-          if (!n.style?.fontSize) return NodeFilter.FILTER_REJECT;
-          return range.intersectsNode(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-        },
-      });
-      const span = walker.nextNode() as HTMLElement | null;
-      if (span?.style?.fontSize) {
-        const parsed = parseFloat(span.style.fontSize);
-        if (Number.isFinite(parsed)) return parsed;
-      }
-    }
-    const block = element.closest('p, div, li, blockquote') as HTMLElement | null;
-    if (block) {
-      const span = block.querySelector<HTMLElement>('span[style*="font-size"]');
-      if (span?.style?.fontSize) {
-        const parsed = parseFloat(span.style.fontSize);
-        if (Number.isFinite(parsed)) return parsed;
-      }
-    }
-    let cursor: HTMLElement | null = element;
-    while (cursor) {
-      const inlineSize = cursor.style?.fontSize;
-      if (inlineSize) {
-        const parsed = parseFloat(inlineSize);
-        if (Number.isFinite(parsed)) return parsed;
-      }
-      cursor = cursor.parentElement;
-    }
-    const size = parseFloat(window.getComputedStyle(element).fontSize || '16');
-    return Number.isFinite(size) ? size : lastFontSizeRef.current;
-  };
-  const setFontSize = (size: number) => {
-    const clamped = Math.max(16, Math.min(24, size));
-    setSelectedFontSize(clamped);
-    lastFontSizeRef.current = clamped;
-    wrapSelectionWithSpan(`font-size: ${clamped}px;`);
-  };
-  const adjustFontSize = (delta: number) => {
-    const base = getSelectionFontSize();
-    const selection = window.getSelection();
-    const editor = contentEditorRef.current;
-    if (!selection || !editor || selection.rangeCount === 0) {
-      return;
-    }
-    const range = selection.getRangeAt(0);
-    if (range.collapsed) {
-      return;
-    }
-    const clamped = Math.max(16, Math.min(24, base + delta));
-    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, {
-      acceptNode: (node) => {
-        if (!node.textContent || !node.textContent.trim()) return NodeFilter.FILTER_REJECT;
-        return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-      },
-    });
-    const textNodes: Text[] = [];
-    while (walker.nextNode()) {
-      textNodes.push(walker.currentNode as Text);
-    }
-    if (!textNodes.length) return;
-    const updatedSpans: HTMLElement[] = [];
-    textNodes.forEach((textNode) => {
-      const nodeRange = document.createRange();
-      nodeRange.selectNodeContents(textNode);
-      if (nodeRange.compareBoundaryPoints(Range.START_TO_START, range) < 0) {
-        nodeRange.setStart(range.startContainer, range.startOffset);
-      }
-      if (nodeRange.compareBoundaryPoints(Range.END_TO_END, range) > 0) {
-        nodeRange.setEnd(range.endContainer, range.endOffset);
-      }
-      const existing = (textNode.parentElement && textNode.parentElement.closest('span[style*="font-size"]')) as HTMLElement | null;
-      if (existing) {
-        existing.style.fontSize = `${clamped}px`;
-        updatedSpans.push(existing);
-        return;
-      }
-      const span = document.createElement('span');
-      span.setAttribute('style', `font-size: ${clamped}px;`);
-      try {
-        nodeRange.surroundContents(span);
-      } catch {
-        const extracted = nodeRange.extractContents();
-        span.appendChild(extracted);
-        nodeRange.insertNode(span);
-      }
-      updatedSpans.push(span);
-    });
-    const newRange = document.createRange();
-    const startSpan = updatedSpans[0];
-    const endSpan = updatedSpans[updatedSpans.length - 1];
-    if (startSpan && endSpan) {
-      newRange.setStartBefore(startSpan);
-      newRange.setEndAfter(endSpan);
-    } else {
-      newRange.setStart(range.startContainer, range.startOffset);
-      newRange.setEnd(range.endContainer, range.endOffset);
-    }
-    selection.removeAllRanges();
-    selection.addRange(newRange);
-    setSelectedFontSize(clamped);
-    lastFontSizeRef.current = clamped;
-    setContentText(contentEditorRef.current?.innerHTML ?? '');
-  };
+
   const toHtmlFromContentArray = (paragraphs: string[]) =>
     paragraphs
       .map((p) => {
@@ -407,7 +141,11 @@ export default function AdminBlogPosts() {
       if (node.nodeType === Node.ELEMENT_NODE) {
         const el = node as HTMLElement;
         const tag = el.tagName.toUpperCase();
-        if (blockTags.has(tag)) {
+        if (tag === 'UL' || tag === 'OL' || tag === 'BLOCKQUOTE') {
+          const clone = el.cloneNode(true) as HTMLElement;
+          cleanInlineStyles(clone);
+          blocks.push(clone.outerHTML.trim());
+        } else if (blockTags.has(tag)) {
           const clone = el.cloneNode(true) as HTMLElement;
           cleanInlineStyles(clone);
           const innerHtml = clone.innerHTML.trim();
@@ -482,47 +220,7 @@ export default function AdminBlogPosts() {
     });
     return wrapper.innerHTML;
   };
-  const syncEditorHtml = (html: string) => {
-    if (contentEditorRef.current) {
-      contentEditorRef.current.innerHTML = html;
-    }
-    setContentText(html);
-  };
 
-  useEffect(() => {
-    if (!isDialogOpen) return;
-    const sync = () => {
-      const editor = contentEditorRef.current;
-      if (!editor) return;
-      const nextHtml = contentText || '';
-      if (editor.innerHTML !== nextHtml) {
-        editor.innerHTML = nextHtml;
-      }
-    };
-    const raf = requestAnimationFrame(sync);
-    return () => cancelAnimationFrame(raf);
-  }, [isDialogOpen, contentText]);
-  useEffect(() => {
-    if (!isDialogOpen) return;
-    const updateFormats = () => {
-      setActiveFormats({
-        bold: document.queryCommandState('bold'),
-        italic: document.queryCommandState('italic'),
-        underline: document.queryCommandState('underline'),
-      });
-      setSelectedFontSize(getSelectionFontSize());
-      lastFontSizeRef.current = getSelectionFontSize();
-    };
-    document.addEventListener('selectionchange', updateFormats);
-    contentEditorRef.current?.addEventListener('keyup', updateFormats);
-    contentEditorRef.current?.addEventListener('mouseup', updateFormats);
-    updateFormats();
-    return () => {
-      document.removeEventListener('selectionchange', updateFormats);
-      contentEditorRef.current?.removeEventListener('keyup', updateFormats);
-      contentEditorRef.current?.removeEventListener('mouseup', updateFormats);
-    };
-  }, [isDialogOpen]);
 
   const slugify = (value: string) =>
     value
@@ -633,7 +331,7 @@ export default function AdminBlogPosts() {
   const openNewDialog = () => {
     setEditingPost({ ...emptyPost, dateLabel: formatDateLabel(new Date()) });
     setIsSlugManuallyEdited(false);
-    syncEditorHtml('');
+    setContentText('');
     setFormError('');
     setMainImageFile(null);
     setMainImagePreview(null);
@@ -650,7 +348,7 @@ export default function AdminBlogPosts() {
     });
     setIsSlugManuallyEdited(true);
     const contentHtml = toHtmlFromContentArray(post.content || []);
-    syncEditorHtml(contentHtml);
+    setContentText(contentHtml);
     setFormError('');
     setMainImageFile(null);
     setMainImagePreview(null);
@@ -697,7 +395,7 @@ export default function AdminBlogPosts() {
         imageUrl = await uploadImage(mainImageFile);
       }
 
-      const rawHtml = contentEditorRef.current?.innerHTML ?? contentText;
+      const rawHtml = contentText;
       const contentHtml = cleanupContentHtml(normalizeContentHtml(rawHtml));
       const content = parseContentToBlocks(contentHtml);
 
@@ -896,7 +594,7 @@ export default function AdminBlogPosts() {
                   />
                 </div>
                 <div className="col-span-2">
-                  <Label htmlFor="excerpt">Excerpt</Label>
+                  <Label htmlFor="excerpt">Excerpt (Description)</Label>
                   <Textarea
                     id="excerpt"
                     value={editingPost.excerpt || ''}
@@ -1056,54 +754,13 @@ export default function AdminBlogPosts() {
                   </div>
                 </div>
                 <div className="col-span-2">
-                  <Label htmlFor="content">
-                    Content (select text to bold/italic/underline or resize)
-                  </Label>
-
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" className={`${dropdownItemClass} ${activeFormats.bold ? 'bg-accent text-white' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => applyCommand('bold')}>
-                      Bold
-                    </Button>
-                    <Button type="button" variant="outline" className={`${dropdownItemClass} ${activeFormats.italic ? 'bg-accent text-white' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => applyCommand('italic')}>
-                      Italic
-                    </Button>
-                    <Button type="button" variant="outline" className={`${dropdownItemClass} ${activeFormats.underline ? 'bg-accent text-white' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => applyCommand('underline')}>
-                      Underline
-                    </Button>
-                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={clearFormatting}>
-                      Clear
-                    </Button>
-                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={() => adjustFontSize(-2)}>
-                      A-
-                    </Button>
-                    <Button type="button" variant="outline" className={dropdownItemClass} onMouseDown={(e) => e.preventDefault()} onClick={() => adjustFontSize(2)}>
-                      A+
-                    </Button>
-                    <span className="inline-flex items-center rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
-                      {Math.round(selectedFontSize)}px
-                    </span>
-                  </div>
-                  <div
-                    id="content"
-                    ref={contentEditorRef}
-                    contentEditable
-                    dir="ltr"
-                    className="mt-3 min-h-[220px] rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    onInput={(e) => setContentText((e.currentTarget as HTMLDivElement).innerHTML)}
-                    suppressContentEditableWarning
-                  />
-                  {!contentText.replace(/<[^>]*>/g, '').trim() && (
-                    <div className="mt-2 text-xs text-muted-foreground">
-                      Start typing your content. Use the toolbar to format selected text.
-                    </div>
-                  )}
-                  <div className="mt-4 rounded-xl border border-border bg-muted/30 p-4">
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
-                      Preview
-                    </div>
-                    <div
-                      className="text-sm text-foreground/90 [&_p]:mb-4 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_u]:underline [&_em]:italic"
-                      dangerouslySetInnerHTML={{ __html: contentText || '' }}
+                  <Label htmlFor="content">Content *</Label>
+                  <div className="mt-2">
+                    <RichTextEditor
+                      id="content"
+                      value={contentText}
+                      onChange={setContentText}
+                      placeholder="Start typing your blog post content here. Use lists, colors, alignments, and formatting as needed."
                     />
                   </div>
                 </div>

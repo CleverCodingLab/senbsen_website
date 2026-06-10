@@ -1,6 +1,7 @@
-import { defineConfig } from "vite";
+import { defineConfig, type PreviewServer } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import fs from "fs";
 import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
@@ -14,7 +15,30 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === "development" && componentTagger()
+    mode === "development" && componentTagger(),
+    {
+      name: "preview-trailing-slash-redirect",
+      configurePreviewServer(server: PreviewServer) {
+        server.middlewares.use((req, res, next) => {
+          if (!req.url) return next();
+          const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+          const pathname = url.pathname;
+
+          if (!pathname.includes(".") && !pathname.endsWith("/")) {
+            const targetDir = path.join(__dirname, "dist", pathname.replace(/^\/+/, ""));
+            const targetIndexHtml = path.join(targetDir, "index.html");
+            if (fs.existsSync(targetIndexHtml)) {
+              res.writeHead(301, {
+                Location: pathname + "/" + url.search,
+              });
+              res.end();
+              return;
+            }
+          }
+          next();
+        });
+      },
+    },
   ].filter(Boolean),
   resolve: {
     alias: {

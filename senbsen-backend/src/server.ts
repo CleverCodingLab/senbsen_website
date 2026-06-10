@@ -102,7 +102,7 @@ const corsOptions = {
     ? (process.env.ALLOWED_ORIGINS
       ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
       : ['https://senbsen.in', 'https://www.senbsen.in'])
-    : ['http://localhost:5173', 'http://localhost:8080'], // Vite dev server ports only
+    : ['http://localhost:4173', 'http://localhost:8080'], // Vite dev server ports only
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-secret'],

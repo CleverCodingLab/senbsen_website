@@ -82,20 +82,20 @@ function upsertHeadSeo(html, seo) {
   next = removeTag(next, /<meta\s+[^>]*name=["']twitter:image["'][^>]*>\s*/i);
 
   const tags = [
-    `<meta name="description" content="${description}" />`,
-    `<link rel="canonical" href="${canonical}" />`,
-    `<meta property="og:site_name" content="Senbsen" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
-    `<meta property="og:url" content="${canonical}" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:image" content="${ogImage}" />`,
-    `<meta property="og:locale" content="en_IN" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:site" content="@senbsenindia" />`,
-    `<meta name="twitter:title" content="${title}" />`,
-    `<meta name="twitter:description" content="${description}" />`,
-    `<meta name="twitter:image" content="${ogImage}" />`,
+    `<meta name="description" content="${description}" data-rh="true" />`,
+    `<link rel="canonical" href="${canonical}" data-rh="true" />`,
+    `<meta property="og:site_name" content="Senbsen" data-rh="true" />`,
+    `<meta property="og:title" content="${title}" data-rh="true" />`,
+    `<meta property="og:description" content="${description}" data-rh="true" />`,
+    `<meta property="og:url" content="${canonical}" data-rh="true" />`,
+    `<meta property="og:type" content="website" data-rh="true" />`,
+    `<meta property="og:image" content="${ogImage}" data-rh="true" />`,
+    `<meta property="og:locale" content="en_IN" data-rh="true" />`,
+    `<meta name="twitter:card" content="summary_large_image" data-rh="true" />`,
+    `<meta name="twitter:site" content="@senbsenindia" data-rh="true" />`,
+    `<meta name="twitter:title" content="${title}" data-rh="true" />`,
+    `<meta name="twitter:description" content="${description}" data-rh="true" />`,
+    `<meta name="twitter:image" content="${ogImage}" data-rh="true" />`,
   ].join("\n  ");
 
   return next.replace(/<\/title>/i, `</title>\n  ${tags}`);

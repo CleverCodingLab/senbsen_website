@@ -32,7 +32,7 @@ export const PAGE_SEO = {
     description: SITE_DEFAULT_META_DESCRIPTION,
     path: "/",
     canonicalUrl: SITE_HOME_CANONICAL_URL,
-    skipCanonical: true,
+    skipCanonical: false,
     verbatimTitle: true,
   },
   products: {
@@ -60,7 +60,13 @@ export const PAGE_SEO = {
       "Discover SENBSEN woodworking machinery bundle packages including panel saw, edge banding machine, CNC router, and drilling machines for modular furniture manufacturing.",
     path: "/bundle-package",
   },
-
+  /** Route: `/videos` (Videos) */
+  videos: {
+    title: "Woodworking Machinery Videos | CNC & Panel Saw Demos – SENBSEN",
+    description:
+      "Watch our woodworking machines in action. High-performance CNC routers, sliding table panel saws, and edge banding machine demonstration videos.",
+    path: "/videos",
+  },
 } as const satisfies Record<string, PageSeoFields>;
 
 /** Fallback when a product has no short/full description in meta */

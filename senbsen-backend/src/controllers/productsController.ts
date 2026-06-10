@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../utils/database';
 import { ApiResponse, AuthRequest } from '../types';
+import { triggerRebuild, deleteStaticRoute } from '../utils/rebuild';
 
 const STORAGE_BASE_URL = (process.env.STORAGE_BASE_URL || 'https://senbsen.in').replace(/\/+$/, '');
 const STORAGE_PRODUCTS_BASE_URL = `${STORAGE_BASE_URL}/storage/uploads/products`;
@@ -165,6 +166,8 @@ export const createProduct = async (req: AuthRequest, res: Response<ApiResponse>
       },
     });
 
+    triggerRebuild(['/', '/products', `/products/${product.slug}`]);
+
     res.status(201).json({ success: true, data: product });
   } catch (error) {
     console.error('Create product error:', error);
@@ -225,6 +228,11 @@ export const updateProduct = async (req: AuthRequest, res: Response<ApiResponse>
       updateData.imageUrl = updateData.images[0];
     }
 
+    const oldProduct = await prisma.product.findUnique({
+      where: { id },
+      select: { slug: true },
+    });
+
     const product = await prisma.product.update({
       where: { id },
       data: updateData,
@@ -234,6 +242,11 @@ export const updateProduct = async (req: AuthRequest, res: Response<ApiResponse>
         },
       },
     });
+
+    if (oldProduct && oldProduct.slug !== product.slug) {
+      deleteStaticRoute(`/products/${oldProduct.slug}`);
+    }
+    triggerRebuild(['/', '/products', `/products/${product.slug}`]);
 
     res.json({ success: true, data: product });
   } catch (error) {
@@ -247,9 +260,22 @@ export const deleteProduct = async (req: AuthRequest, res: Response<ApiResponse>
   try {
     const { id } = req.params;
 
+    const product = await prisma.product.findUnique({
+      where: { id },
+      select: { slug: true },
+    });
+
+    if (!product) {
+      res.status(404).json({ error: 'Product not found' });
+      return;
+    }
+
     await prisma.product.delete({
       where: { id },
     });
+
+    deleteStaticRoute(`/products/${product.slug}`);
+    triggerRebuild(['/', '/products']);
 
     res.json({ success: true, message: 'Product deleted successfully' });
   } catch (error) {

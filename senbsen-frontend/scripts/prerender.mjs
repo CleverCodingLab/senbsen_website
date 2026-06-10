@@ -220,6 +220,32 @@ function cleanPrerenderedHtml(html, origin) {
   next = next.replace(/\sdata-cursor-selectable="[^"]*"/g, "");
   next = next.replace(/<script[^>]*googleads[^>]*>[\s\S]*?<\/script>/gi, "");
   next = next.replace(/<script[^>]*googletagmanager[^>]*>[\s\S]*?<\/script>/gi, "");
+
+  // Move Helmet meta/link tags to appear immediately after the <title> tag (before GTM and other tags)
+  const helmetTagRegex = /<(?:meta|link)\b[^>]*data-rh="true"[^>]*>/gi;
+  const matches = [...next.matchAll(helmetTagRegex)].map(m => m[0]);
+  if (matches.length > 0) {
+    next = next.replace(helmetTagRegex, "");
+    const titleMatch = next.match(/<\/title>/i);
+    if (titleMatch) {
+      const insertIndex = titleMatch.index + titleMatch[0].length;
+      next = next.slice(0, insertIndex) + "\n  " + matches.join("\n  ") + next.slice(insertIndex);
+    } else {
+      const headMatch = next.match(/<head\b[^>]*>/i);
+      if (headMatch) {
+        const headTag = headMatch[0];
+        const insertIndex = next.indexOf(headTag) + headTag.length;
+        next = next.slice(0, insertIndex) + "\n  " + matches.join("\n  ") + next.slice(insertIndex);
+      }
+    }
+  }
+
+  // Clean up consecutive blank lines in the head block
+  next = next.replace(/<head\b[^>]*>([\s\S]*?)<\/head>/i, (match, headContent) => {
+    const cleaned = headContent.replace(/(\r?\n\s*){2,}/g, "\n  ");
+    return match.replace(headContent, cleaned);
+  });
+
   return next;
 }
 
