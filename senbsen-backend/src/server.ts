@@ -155,7 +155,10 @@ app.get('/api/health', (req, res) => {
 // Routes
 app.use('/api', formRoutes);
 app.use('/api/auth', authRoutes);
-app.use('/api/public', publicRoutes);
+app.use('/api/public', (req, res, next) => {
+  res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=10');
+  next();
+}, publicRoutes);
 // Admin sub-routes must be registered before /api/admin (more specific first)
 app.use('/api/admin/home-products', homeProductsRoutes);
 app.use('/api/admin/products', productsRoutes);

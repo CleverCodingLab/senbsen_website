@@ -32,6 +32,21 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { isRichTextHtml } from '@/lib/richText';
 
+function getScrollParent(node: HTMLElement | null): HTMLElement | null {
+  if (node == null) {
+    return null;
+  }
+
+  if (node.scrollHeight > node.clientHeight) {
+    const overflowY = window.getComputedStyle(node).overflowY;
+    if (overflowY === 'auto' || overflowY === 'scroll') {
+      return node;
+    }
+  }
+
+  return getScrollParent(node.parentElement);
+}
+
 const FontSize = Extension.create({
   name: 'fontSize',
   addGlobalAttributes() {
@@ -138,6 +153,49 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const colorInputRef = useRef<HTMLInputElement>(null);
   const [fontSizeInput, setFontSizeInput] = useState('16');
+  const [isSticky, setIsSticky] = useState(false);
+  const [stickyTop, setStickyTop] = useState(0);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const scrollParent = getScrollParent(sentinel) || document.documentElement;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const sticky = !entry.isIntersecting;
+        setIsSticky(sticky);
+        if (sticky) {
+          let offset = 0;
+          if (scrollParent && scrollParent !== document.documentElement) {
+            const style = window.getComputedStyle(scrollParent);
+            const paddingTop = parseFloat(style.paddingTop) || 0;
+            offset = -paddingTop;
+          } else {
+            // Check for sticky mobile header (height 57px) in the layout
+            const mobileHeader = document.querySelector('.lg\\:hidden.sticky.top-0');
+            if (mobileHeader && window.getComputedStyle(mobileHeader).display !== 'none') {
+              offset = mobileHeader.getBoundingClientRect().height || 57;
+            }
+          }
+          setStickyTop(offset);
+        } else {
+          setStickyTop(0);
+        }
+      },
+      {
+        root: scrollParent === document.documentElement ? null : scrollParent,
+        threshold: [0],
+        rootMargin: '0px 0px 0px 0px',
+      }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -303,11 +361,21 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        'rounded-md border border-input bg-background ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+        'rounded-md border bg-background ring-offset-background transition-all duration-300',
+        isSticky
+          ? 'border-primary/50 shadow-lg ring-2 ring-primary/10'
+          : 'border-input focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
         className
       )}
     >
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-border px-1 py-1">
+      <div ref={sentinelRef} className="h-0 w-0 pointer-events-none" />
+      <div
+        className={cn(
+          'sticky z-10 flex flex-wrap items-center gap-0.5 border-b border-border bg-background px-1 py-1 transition-all duration-300',
+          isSticky && 'shadow-sm border-b-primary/30'
+        )}
+        style={{ top: `${stickyTop}px` }}
+      >
         {/* Font size adjustments */}
         <ToolbarButton
           onClick={() => adjustFontSize(-2)}

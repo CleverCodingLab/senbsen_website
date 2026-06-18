@@ -106,12 +106,13 @@ async function fetchJson(url) {
 
 async function prefetchPublicApi() {
   const publicApi = getPublicApiUrl();
+  const t = Date.now();
   const [products, posts, homeProducts, categories, settings] = await Promise.all([
-    fetchJson(`${publicApi}/products`).catch(() => []),
-    fetchJson(`${publicApi}/blog-posts`).catch(() => []),
-    fetchJson(`${publicApi}/home-products`).catch(() => []),
-    fetchJson(`${publicApi}/categories`).catch(() => []),
-    fetchJson(`${publicApi}/settings`).catch(() => null),
+    fetchJson(`${publicApi}/products?t=${t}`).catch(() => []),
+    fetchJson(`${publicApi}/blog-posts?t=${t}`).catch(() => []),
+    fetchJson(`${publicApi}/home-products?t=${t}`).catch(() => []),
+    fetchJson(`${publicApi}/categories?t=${t}`).catch(() => []),
+    fetchJson(`${publicApi}/settings?t=${t}`).catch(() => null),
   ]);
 
   const productBySlug = new Map();

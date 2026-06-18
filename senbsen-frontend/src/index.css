@@ -563,6 +563,12 @@
     margin-bottom: 0;
   }
 
+  .rich-text-editor-body p:empty::before,
+  .rich-text-editor-body p:has(> br:only-child)::before {
+    content: '\00a0';
+    display: inline-block;
+  }
+
   /* Override Tailwind preflight (list-style: none) */
   .rich-text-editor-body ul {
     list-style: disc outside;
