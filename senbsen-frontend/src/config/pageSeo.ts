@@ -39,33 +39,33 @@ export const PAGE_SEO = {
     title: "Panel Saw Machine Manufacturer in India | Sliding Table Saw – SENBSEN",
     description:
       "Buy high-precision panel saw machines in India from SENBSEN. Our sliding table panel saw machines deliver accurate wood cutting for modular furniture and woodworking industries.",
-    path: "/products",
+    path: "/products/",
   },
   blog: {
     title: "Woodworking Machinery Blogs | CNC Router & Panel Saw Guides – SENBSEN",
     description:
       "Read the latest blogs on woodworking machinery, CNC routers, panel saw machines, edge banding machines, modular furniture production, and woodworking industry trends.",
-    path: "/blog",
+    path: "/blog/",
   },
   contact: {
     title: "Contact SENBSEN | Woodworking Machinery Manufacturer in India",
     description:
       "Contact SENBSEN for panel saw machines, edge banding machines, CNC routers, and woodworking machinery solutions. Get expert support, pricing, and machine consultation.",
-    path: "/contact",
+    path: "/contact/",
   },
   /** Route: `/bundle-package` (PromotionalPage) */
   bundlePackage: {
     title: "Modular Furniture Machinery Package | Complete Woodworking Setup – SENBSEN",
     description:
       "Discover SENBSEN woodworking machinery bundle packages including panel saw, edge banding machine, CNC router, and drilling machines for modular furniture manufacturing.",
-    path: "/bundle-package",
+    path: "/bundle-package/",
   },
   /** Route: `/videos` (Videos) */
   videos: {
     title: "Woodworking Machinery Videos | CNC & Panel Saw Demos – SENBSEN",
     description:
       "Watch our woodworking machines in action. High-performance CNC routers, sliding table panel saws, and edge banding machine demonstration videos.",
-    path: "/videos",
+    path: "/videos/",
   },
 } as const satisfies Record<string, PageSeoFields>;
 
@@ -77,7 +77,7 @@ export const NOINDEX_SEO = {
   thankYou: {
     title: "Thank You",
     description: "Thank you for reaching out to Senbsen.",
-    path: "/thank-you",
+    path: "/thank-you/",
     noindex: true,
   },
   notFound: {
@@ -94,7 +94,7 @@ export const NOINDEX_SEO = {
   blogLoading: {
     title: "Blog",
     description: "Loading article…",
-    path: "/blog",
+    path: "/blog/",
     noindex: true,
   },
   blogNotFound: {
@@ -105,13 +105,13 @@ export const NOINDEX_SEO = {
   productLoading: {
     title: "Product",
     description: "Loading product…",
-    path: "/products",
+    path: "/products/",
     noindex: true,
   },
   productNotFound: {
     title: "Product Not Found",
     description: "This product could not be found.",
-    path: "/products",
+    path: "/products/",
     noindex: true,
   },
 } as const satisfies Record<string, PageSeoFields>;
@@ -130,7 +130,7 @@ export function buildBlogPostSeo(post: BlogPost): PageSeoFields {
   return {
     title: post.title,
     description: post.excerpt || SITE_DEFAULT_META_DESCRIPTION,
-    path: `/blog/${post.slug}`,
+    path: `/blog/${post.slug}/`,
   };
 }
 
@@ -144,6 +144,6 @@ export function buildProductDetailSeo(product: Product): PageSeoFields {
       product.shortDescription ||
       fullDescPlain ||
       PRODUCT_DETAIL_FALLBACK_DESCRIPTION,
-    path: `/products/${product.slug}`,
+    path: `/products/${product.slug}/`,
   };
 }

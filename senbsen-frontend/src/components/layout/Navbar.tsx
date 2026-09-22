@@ -18,7 +18,7 @@ const Navbar = () => {
   const [isProductsHovered, setIsProductsHovered] = useState(false);
   const [activeCategory, setActiveCategory] = useState(categories[0]?.slug || '');
   const [loadedProductImages, setLoadedProductImages] = useState<Record<string, boolean>>({});
-  const [openTimeout, setOpenTimeout] = useState<NodeJS.Timeout | null>(null);
+  const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const location = useLocation();
   const megaMenuRef = useRef<HTMLDivElement>(null);
   const categoryTabsRef = useRef<HTMLDivElement>(null);
@@ -27,85 +27,109 @@ const Navbar = () => {
   const dragStartScrollLeftRef = useRef(0);
 
   // Hide navbar on promotional + thank-you pages
-  const isHidden = location.pathname === '/bundle-package' || location.pathname === '/thank-you';
+  const isHidden = location.pathname.startsWith('/bundle-package') || location.pathname.startsWith('/thank-you');
   const {
     openModal
   } = useQuoteModal();
+
+  const isPathActive = (linkPath: string) => {
+    const current = location.pathname.endsWith('/') ? location.pathname : `${location.pathname}/`;
+    const target = linkPath.endsWith('/') ? linkPath : `${linkPath}/`;
+    return current === target;
+  };
   useEffect(() => {
     if (categories.length && !activeCategory) {
       setActiveCategory(categories[0].slug);
     }
   }, [categories, activeCategory]);
 
+  const isDesktop = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
+
+  const clearCloseTimeout = () => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+  };
+
+  const startCloseTimeout = (delay = 300) => {
+    clearCloseTimeout();
+    closeTimeoutRef.current = setTimeout(() => {
+      setIsProductsHovered(false);
+    }, delay);
+  };
+
+  // Reset menu on route navigation
   useEffect(() => {
     setIsMobileMenuOpen(false);
-    // Only reset products hover if we're not on a products-related page
-    if (!location.pathname.startsWith('/products')) {
-      setIsProductsHovered(false);
-    }
-    if (openTimeout) clearTimeout(openTimeout);
-  }, [location.pathname, openTimeout]);
+    setIsProductsHovered(false);
+    clearCloseTimeout();
+  }, [location.pathname]);
 
-  // Cleanup timeout on unmount
+  // Handle window resize & cleanup
   useEffect(() => {
-    return () => {
-      if (openTimeout) {
-        clearTimeout(openTimeout);
+    const handleResize = () => {
+      if (!isDesktop()) {
+        setIsProductsHovered(false);
+        clearCloseTimeout();
       }
     };
-  }, [openTimeout]);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      clearCloseTimeout();
+    };
+  }, []);
 
-  // Mega menu shows when Products is hovered
+  // Mega menu shows when Products is hovered (desktop only)
   const shouldShowMegaMenu = isProductsHovered;
 
+  // Handlers for desktop hover
   const handleProductsMouseEnter = () => {
-    // Clear any existing timeout
-    if (openTimeout) clearTimeout(openTimeout);
-    setOpenTimeout(null);
-
-    // Open menu immediately for smooth dropdown feel
+    if (!isDesktop()) return;
+    clearCloseTimeout();
     setIsProductsHovered(true);
   };
-
   const handleProductsMouseLeave = () => {
-    // Clear the open timeout if mouse leaves before delay
-    if (openTimeout) {
-      clearTimeout(openTimeout);
-      setOpenTimeout(null);
+    if (!isDesktop()) {
+      setIsProductsHovered(false);
+      return;
     }
+    startCloseTimeout(300);
   };
-
-  const handleMenuMouseEnter = () => {
-    // Clear any pending timeout to prevent closing
-    if (openTimeout) {
-      clearTimeout(openTimeout);
-      setOpenTimeout(null);
-    }
-    // Don't open menu here - only keep it open if already opening/opening
-  };
-
-  const handleMenuMouseLeave = () => {
-    // Close menu immediately when mouse leaves
+  const handleOtherNavMouseEnter = () => {
+    clearCloseTimeout();
     setIsProductsHovered(false);
+  };
+  const handleMenuMouseEnter = () => {
+    if (!isDesktop() || !isProductsHovered) return;
+    clearCloseTimeout();
+  };
+  const handleMenuMouseLeave = () => {
+    if (!isDesktop()) {
+      setIsProductsHovered(false);
+      return;
+    }
+    startCloseTimeout(300);
   };
   const navLinks = [{
     name: 'Home',
     path: '/'
   }, {
     name: 'Products',
-    path: '/products',
+    path: '/products/',
     hasDropdown: true
   },
   // {
   //   name: 'Video',
-  //   path: '/videos'
+  //   path: '/videos/'
   // }, 
   {
     name: 'Blog',
-    path: '/blog'
+    path: '/blog/'
   }, {
     name: 'Contact',
-    path: '/contact'
+    path: '/contact/'
   }];
   const getProductsByCategory = (categorySlug: string) => {
     return products.filter(p => p.categorySlug === categorySlug).slice(0, 6);
@@ -164,12 +188,12 @@ const Navbar = () => {
               <div key={link.name} className="relative group">
                 <Link
                   to={link.path}
-                  onMouseEnter={link.hasDropdown ? handleProductsMouseEnter : undefined}
+                  onMouseEnter={link.hasDropdown ? handleProductsMouseEnter : handleOtherNavMouseEnter}
                   onMouseLeave={link.hasDropdown ? handleProductsMouseLeave : undefined}
-                  className={`relative px-4 py-2 font-medium text-sm transition-all duration-200 text-primary-foreground/80 hover:text-primary-foreground ${location.pathname === link.path ? 'text-primary-foreground' : ''} ${link.hasDropdown && isProductsHovered ? 'text-primary-foreground' : ''}`}
+                  className={`relative px-4 py-2 font-medium text-sm transition-all duration-200 text-primary-foreground/80 hover:text-primary-foreground ${isPathActive(link.path) ? 'text-primary-foreground' : ''} ${link.hasDropdown && isProductsHovered ? 'text-primary-foreground' : ''}`}
                 >
                   {link.name}
-                  {location.pathname === link.path && <motion.div layoutId="activeNav" className="absolute bottom-0 left-4 right-4 h-0.5 bg-primary-foreground" transition={{
+                  {isPathActive(link.path) && <motion.div layoutId="activeNav" className="absolute bottom-0 left-4 right-4 h-0.5 bg-primary-foreground" transition={{
                     type: 'spring',
                     stiffness: 300,
                     damping: 30
@@ -222,11 +246,23 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Invisible hover bridge - keeps menu open when moving from nav to menu */}
-      <div className="absolute top-full left-0 right-0 h-4 z-[59]" onMouseEnter={handleProductsMouseEnter} onMouseLeave={handleProductsMouseLeave}></div>
+      {/* Invisible hover bridge - only active when menu is open to seamlessly connect nav link to menu cards */}
+      {shouldShowMegaMenu && (
+        <div
+          className="hidden lg:block absolute top-[55px] left-0 right-0 h-8 z-[59]"
+          onMouseEnter={clearCloseTimeout}
+          onMouseLeave={handleProductsMouseLeave}
+        />
+      )}
 
-      {/* Mega Menu Container - Menu area only */}
-      <div className="absolute top-full left-0 right-0 z-[60] pt-2 pb-2" onMouseEnter={handleMenuMouseEnter} onMouseLeave={handleMenuMouseLeave}>
+      {/* Mega Menu Container - Desktop only, pointer events disabled when closed */}
+      <div
+        className={`hidden lg:block absolute top-full left-0 right-0 z-[60] pt-2 pb-2 ${
+          shouldShowMegaMenu ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+        onMouseEnter={handleMenuMouseEnter}
+        onMouseLeave={handleMenuMouseLeave}
+      >
         <AnimatePresence>
           {shouldShowMegaMenu && (
             <>
@@ -314,7 +350,7 @@ const Navbar = () => {
                             }
                           }}
                         >
-                          <Link to={`/products/${product.slug}`} className="group block" onClick={() => setIsProductsHovered(false)}>
+                          <Link to={`/products/${product.slug}/`} className="group block" onClick={() => setIsProductsHovered(false)}>
                             <div className="relative bg-[#f06a32] rounded-2xl overflow-hidden p-2 transition-all duration-300 group-hover:bg-[#ff7b4a] group-hover:ring-2 group-hover:ring-accent/50 group-hover:shadow-lg group-hover:shadow-accent/20">
                               <div className="relative aspect-[4/3] mb-2 overflow-hidden rounded-xl bg-black/20">
                                 {product.image ? (
@@ -360,7 +396,7 @@ const Navbar = () => {
 
                   {/* Bottom Actions */}
                   <div className="flex items-center justify-center gap-3 mt-4 pt-4 border-t border-border/50">
-                    <Link to="/products" className="inline-flex items-center gap-2 px-4 py-2 bg-[#f06a32] text-white text-sm font-medium rounded-full transition-colors hover:bg-[#ff7b4a] hover:opacity-90" onClick={() => setIsProductsHovered(false)}>
+                    <Link to="/products/" className="inline-flex items-center gap-2 px-4 py-2 bg-[#f06a32] text-white text-sm font-medium rounded-full transition-colors hover:bg-[#ff7b4a] hover:opacity-90" onClick={() => setIsProductsHovered(false)}>
                       View All Products
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </Link>
@@ -396,7 +432,7 @@ const Navbar = () => {
           y: -20
         }} className="absolute top-20 left-4 right-4 bg-card/95 backdrop-blur-xl rounded-2xl border border-border/50 shadow-2xl overflow-hidden">
           <nav className="p-4 space-y-1">
-            {navLinks.map(link => <Link key={link.name} to={link.path} className={`block px-4 py-3 rounded-xl font-medium transition-colors ${location.pathname === link.path ? 'bg-foreground text-background' : 'text-foreground hover:bg-muted'}`}>
+            {navLinks.map(link => <Link key={link.name} to={link.path} className={`block px-4 py-3 rounded-xl font-medium transition-colors ${isPathActive(link.path) ? 'bg-foreground text-background' : 'text-foreground hover:bg-muted'}`}>
               {link.name}
             </Link>)}
           </nav>

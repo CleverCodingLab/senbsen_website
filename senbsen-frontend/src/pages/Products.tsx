@@ -302,7 +302,7 @@ const Products = () => {
                       transition={{ delay: Math.min(index, 11) * 0.05 }}
                     >
                       <Link
-                        to={`/products/${product.slug}`}
+                        to={`/products/${product.slug}/`}
                         className="group block"
                       >
                         <div className="card-industrial rounded-xl overflow-hidden bg-card">

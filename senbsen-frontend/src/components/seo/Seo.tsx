@@ -47,14 +47,24 @@ type SeoProps = {
   skipCanonical?: boolean;
 };
 
+const normalizeCanonicalPath = (rawPath: string): string => {
+  if (!rawPath || rawPath === "/") return "/";
+  const [pathname, search] = rawPath.split("?");
+  const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  return search ? `${normalized}?${search}` : normalized;
+};
+
 const resolveCanonical = (props: Pick<SeoProps, "canonicalUrl" | "path">) => {
   if (props.canonicalUrl) return props.canonicalUrl;
   const siteUrl = getSiteUrl();
   if (!siteUrl) return undefined;
 
-  if (props.path) return `${siteUrl}${props.path === "/" ? "/" : props.path}`;
-  if (typeof window !== "undefined") return `${siteUrl}${window.location.pathname}${window.location.search}`;
-  return siteUrl;
+  if (props.path) return `${siteUrl}${normalizeCanonicalPath(props.path)}`;
+  if (typeof window !== "undefined") {
+    const fullPath = `${window.location.pathname}${window.location.search}`;
+    return `${siteUrl}${normalizeCanonicalPath(fullPath)}`;
+  }
+  return `${siteUrl}/`;
 };
 
 export function Seo({

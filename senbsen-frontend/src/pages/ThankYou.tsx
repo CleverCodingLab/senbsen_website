@@ -140,12 +140,12 @@ export default function ThankYou() {
 
             <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
               <Button asChild className="h-12 rounded-2xl">
-                <Link to="/products">
+                <Link to="/products/">
                   Explore products 🚀 <ArrowUpRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild variant="outline" className="h-12 rounded-2xl hover:text-white disabled:opacity-70 disabled:cursor-not-allowed">
-                <Link to="/contact">
+                <Link to="/contact/">
                   Talk to us <PhoneCall className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

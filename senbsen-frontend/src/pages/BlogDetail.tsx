@@ -85,7 +85,7 @@ const BlogDetail = () => {
             <p className="text-muted-foreground mb-6">
               The post you are looking for does not exist.
             </p>
-            <Link to="/blog" className="text-accent font-semibold hover:underline">
+            <Link to="/blog/" className="text-accent font-semibold hover:underline">
               Back to Blog
             </Link>
           </div>
@@ -95,7 +95,7 @@ const BlogDetail = () => {
   }
 
   const siteUrl = getSiteUrl();
-  const articleUrl = siteUrl ? `${siteUrl}/blog/${post.slug}` : `/blog/${post.slug}`;
+  const articleUrl = siteUrl ? `${siteUrl}/blog/${post.slug}/` : `/blog/${post.slug}/`;
   const heroImageUrl =
     resolveAbsoluteMediaUrl(post.image || defaultDetailImage) ?? getDefaultOgImageUrl();
   const publishedIso = (() => {
@@ -232,7 +232,7 @@ const BlogDetail = () => {
               <h3 className="font-display text-lg md:text-xl font-semibold text-foreground">
                 Recent Posts
               </h3>
-              <Link to="/blog" className="text-sm font-semibold text-foreground hover:text-accent transition-colors">
+              <Link to="/blog/" className="text-sm font-semibold text-foreground hover:text-accent transition-colors">
                 See All
               </Link>
             </div>
@@ -247,7 +247,7 @@ const BlogDetail = () => {
                   whileHover={{ y: -4 }}
                   className="bg-white border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <Link to={`/blog/${item.slug}`} className="block h-full">
+                  <Link to={`/blog/${item.slug}/`} className="block h-full">
                     <div className="h-44 sm:h-70 overflow-hidden">
                       <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                     </div>

@@ -265,4 +265,78 @@ router.get('/settings', async (req: Request, res: Response<ApiResponse>): Promis
   }
 });
 
+// Dynamic XML Sitemap for SEO
+router.get('/sitemap.xml', async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const siteUrl = 'https://senbsen.in';
+    const [products, posts] = await Promise.all([
+      prisma.product.findMany({
+        where: { isActive: true },
+        select: { slug: true, updatedAt: true },
+        orderBy: { displayOrder: 'asc' },
+      }),
+      prisma.blogPost.findMany({
+        where: { isActive: true },
+        select: { slug: true, updatedAt: true, createdAt: true },
+        orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
+      }),
+    ]);
+
+    const staticPages = [
+      { path: '/', priority: '1.0', changefreq: 'weekly' },
+      { path: '/products/', priority: '0.9', changefreq: 'weekly' },
+      { path: '/blog/', priority: '0.9', changefreq: 'weekly' },
+      { path: '/contact/', priority: '0.8', changefreq: 'monthly' },
+      { path: '/bundle-package/', priority: '0.8', changefreq: 'monthly' },
+    ];
+
+    const formatDate = (date: Date) => {
+      try {
+        return date.toISOString().split('T')[0];
+      } catch {
+        return new Date().toISOString().split('T')[0];
+      }
+    };
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${staticPages
+  .map(
+    (page) => `  <url>
+    <loc>${siteUrl}${page.path}</loc>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>`
+  )
+  .join('\n')}
+${products
+  .map(
+    (p) => `  <url>
+    <loc>${siteUrl}/products/${p.slug}/</loc>
+    <lastmod>${formatDate(p.updatedAt)}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`
+  )
+  .join('\n')}
+${posts
+  .map(
+    (post) => `  <url>
+    <loc>${siteUrl}/blog/${post.slug}/</loc>
+    <lastmod>${formatDate(post.updatedAt || post.createdAt)}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>`;
+
+    res.header('Content-Type', 'application/xml; charset=utf-8');
+    res.send(xml);
+  } catch (error) {
+    console.error('Sitemap generation error:', error);
+    res.status(500).send('Error generating sitemap');
+  }
+});
+
 export default router;

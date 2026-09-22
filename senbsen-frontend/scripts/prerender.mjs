@@ -14,7 +14,7 @@ const root = path.join(__dirname, "..");
 const distDir = path.join(root, "dist");
 const spaShellPath = path.join(distDir, ".spa-shell.html");
 
-const STATIC_ROUTES = ["/", "/products", "/blog", "/contact", "/bundle-package"];
+const STATIC_ROUTES = ["/", "/products/", "/blog/", "/contact/", "/bundle-package/"];
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -132,26 +132,26 @@ async function discoverRoutes(apiCache) {
   const routes = new Set(STATIC_ROUTES);
 
   for (const product of apiCache.products) {
-    if (product?.slug) routes.add(`/products/${product.slug}`);
+    if (product?.slug) routes.add(`/products/${product.slug}/`);
   }
   for (const post of apiCache.posts) {
-    if (post?.slug) routes.add(`/blog/${post.slug}`);
+    if (post?.slug) routes.add(`/blog/${post.slug}/`);
   }
 
   if (!apiCache.products.length && !apiCache.posts.length) {
     console.warn("[prerender] API returned no slugs; using mock slug fallbacks");
     const productSlugs = extractSlugsFromTsExport(path.join(root, "src/data/mockData.ts"), "products");
     const blogSlugs = extractSlugsFromTsExport(path.join(root, "src/data/blogPosts.ts"), "blogPosts");
-    for (const slug of productSlugs) routes.add(`/products/${slug}`);
-    for (const slug of blogSlugs) routes.add(`/blog/${slug}`);
+    for (const slug of productSlugs) routes.add(`/products/${slug}/`);
+    for (const slug of blogSlugs) routes.add(`/blog/${slug}/`);
   }
 
   return [...routes].sort((a, b) => a.localeCompare(b));
 }
 
 function routeToHtmlPath(route) {
-  if (route === "/") return path.join(distDir, "index.html");
-  const segments = route.replace(/^\/+/, "").split("/");
+  if (route === "/" || route === "") return path.join(distDir, "index.html");
+  const segments = route.replace(/^\/+|\/+$/g, "").split("/");
   return path.join(distDir, ...segments, "index.html");
 }
 
@@ -367,7 +367,8 @@ async function prerenderRoute(browser, origin, route, apiCache) {
   page.setDefaultTimeout(90_000);
 
   try {
-    const url = `${origin}${route === "/" ? "/" : route}`;
+    const normalizedRoute = route === "/" ? "/" : (route.endsWith("/") ? route : `${route}/`);
+    const url = `${origin}${normalizedRoute}`;
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90_000 });
     await waitForPageReady(page);
 

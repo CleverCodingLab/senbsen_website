@@ -65,7 +65,7 @@ const Blog = () => {
             </div>
           ) : featured ? (
             <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-8 items-stretch mb-10">
-              <Link to={`/blog/${featured.slug}`} className="group rounded-2xl overflow-hidden border border-border bg-card">
+              <Link to={`/blog/${featured.slug}/`} className="group rounded-2xl overflow-hidden border border-border bg-card">
                 <div className="h-full relative">
                   {!featuredLoaded && <Skeleton className="absolute inset-0 h-full w-full" />}
                     <img
@@ -80,7 +80,7 @@ const Blog = () => {
                 <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-4">
                   Featured • {featured.category}
                 </div>
-                <Link to={`/blog/${featured.slug}`} className="font-display text-2xl md:text-4xl font-semibold text-foreground hover:text-accent transition-colors">
+                <Link to={`/blog/${featured.slug}/`} className="font-display text-2xl md:text-4xl font-semibold text-foreground hover:text-accent transition-colors">
                   {featured.title}
                 </Link>
                 <p className="text-muted-foreground text-sm md:text-base mt-4">
@@ -139,7 +139,7 @@ const Blog = () => {
                   whileHover={{ y: -4 }}
                   className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <Link to={`/blog/${item.slug}`} className="block h-full">
+                  <Link to={`/blog/${item.slug}/`} className="block h-full">
                     <div className="relative h-52 overflow-hidden">
                       {!cardLoaded[item.slug] && <Skeleton className="absolute inset-0 h-full w-full" />}
                         <img
@@ -221,7 +221,7 @@ const Blog = () => {
                   whileHover={{ y: -4 }}
                   className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <Link to={`/blog/${item.slug}`} className="block h-full">
+                  <Link to={`/blog/${item.slug}/`} className="block h-full">
                     <div className="relative h-52 overflow-hidden">
                       {!cardLoaded[item.slug] && <Skeleton className="absolute inset-0 h-full w-full" />}
                         <img

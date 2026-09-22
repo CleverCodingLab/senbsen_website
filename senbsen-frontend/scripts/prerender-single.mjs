@@ -87,8 +87,8 @@ async function prefetchPublicApi() {
 }
 
 function routeToHtmlPath(route) {
-  if (route === "/") return path.join(distDir, "index.html");
-  const segments = route.replace(/^\/+/, "").split("/");
+  if (route === "/" || route === "") return path.join(distDir, "index.html");
+  const segments = route.replace(/^\/+|\/+$/g, "").split("/");
   return path.join(distDir, ...segments, "index.html");
 }
 
@@ -304,7 +304,8 @@ async function prerenderRoute(browser, origin, route, apiCache) {
   page.setDefaultTimeout(90_000);
 
   try {
-    const url = `${origin}${route === "/" ? "/" : route}`;
+    const normalizedRoute = route === "/" ? "/" : (route.endsWith("/") ? route : `${route}/`);
+    const url = `${origin}${normalizedRoute}`;
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 90_000 });
     await waitForPageReady(page);
 

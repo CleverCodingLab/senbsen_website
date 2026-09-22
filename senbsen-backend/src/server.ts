@@ -155,6 +155,10 @@ app.get('/api/health', (req, res) => {
 // Routes
 app.use('/api', formRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/sitemap.xml', (req, res, next) => {
+  req.url = '/sitemap.xml';
+  publicRoutes(req, res, next);
+});
 app.use('/api/public', (req, res, next) => {
   res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=10');
   next();

@@ -5,7 +5,7 @@ import { contactInfo } from '@/data/mockData';
 
 const FloatingButtons = () => {
   const location = useLocation();
-  const isHidden = location.pathname === '/bundle-package';
+  const isHidden = location.pathname.startsWith('/bundle-package');
 
   // Don't render floating buttons on promotional page
   if (isHidden) return null;

@@ -15,7 +15,7 @@ const Footer = () => {
     x: '#',
     linkedin: '#',
   };
-  const isHidden = location.pathname === '/bundle-package';
+  const isHidden = location.pathname.startsWith('/bundle-package');
 
   // Don't render footer on promotional page
   if (isHidden) return null;
@@ -23,10 +23,10 @@ const Footer = () => {
 
   const quickLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Products', path: '/products' },
-    // { name: 'Video', path: '/videos' },
-    { name: 'Contact Us', path: '/contact' },
-    { name: 'Blog', path: '/blog' },
+    { name: 'Products', path: '/products/' },
+    // { name: 'Video', path: '/videos/' },
+    { name: 'Contact Us', path: '/contact/' },
+    { name: 'Blog', path: '/blog/' },
   ];
 
   const youtubeUrl =

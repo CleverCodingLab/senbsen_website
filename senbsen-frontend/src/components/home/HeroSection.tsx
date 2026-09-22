@@ -24,6 +24,13 @@ interface HeroSlide {
   imageUrl?: string;
   mobileImgUrl?: string;
 }
+
+const normalizeCtaLink = (link?: string) => {
+  if (!link) return '/contact/';
+  if (link.startsWith('http') || link.startsWith('#')) return link;
+  return link.endsWith('/') ? link : `${link}/`;
+};
+
 const HeroSection = () => {
   const { data: settings } = useSettings();
   const heroSlides =
@@ -390,12 +397,12 @@ const HeroSection = () => {
                   delay: 0.5
                 }} className="flex flex-wrap gap-4">
                   <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
-                    <Link to={currentHeroSlide.ctaLink}>
+                    <Link to={normalizeCtaLink(currentHeroSlide.ctaLink)}>
                       {currentHeroSlide.cta}
                     </Link>
                   </Button>
                   <Button asChild variant="glass" size="lg" className="font-semibold text-base px-8">
-                    <Link to="/contact">Contact Us</Link>
+                    <Link to="/contact/">Contact Us</Link>
                   </Button>
                 </motion.div>
               )}
@@ -413,13 +420,13 @@ const HeroSection = () => {
           >
             <div className="flex flex-nowrap md:flex-wrap justify-center md:justify-start gap-2 md:gap-4">
               <Button asChild variant="glass" size={isMobileViewport ? "sm" : "lg"} className="font-semibold text-sm md:text-base px-4 md:px-8">
-                <Link to={currentHeroSlide.ctaLink}>
+                <Link to={normalizeCtaLink(currentHeroSlide.ctaLink)}>
                   {currentHeroSlide.cta}
                 </Link>
               </Button>
               {(!isMobileViewport || currentHeroSlide.type === 'video') && (
                 <Button asChild variant="glass" size={isMobileViewport ? "sm" : "lg"} className="font-semibold text-sm md:text-base px-4 md:px-8">
-                  <Link to="/contact">Contact Us</Link>
+                  <Link to="/contact/">Contact Us</Link>
                 </Button>
               )}
             </div>

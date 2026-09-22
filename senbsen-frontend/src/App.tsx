@@ -166,6 +166,21 @@ const ScrollToTop = () => {
   return null;
 };
 
+// Enforce trailing slash on all public canonical routes
+const TrailingSlashRedirect = () => {
+  const location = useLocation();
+
+  if (
+    location.pathname !== '/' &&
+    !location.pathname.endsWith('/') &&
+    !location.pathname.startsWith('/admin')
+  ) {
+    return <Navigate to={`${location.pathname}/${location.search}${location.hash}`} replace />;
+  }
+
+  return null;
+};
+
 const AdminLoadingMessage = () => (
   <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
     Loading...
@@ -328,6 +343,7 @@ const App = () => {
               }}
             >
               <PrerenderReadyMarker />
+              <TrailingSlashRedirect />
               <ScrollToTop />
               <AppLayout />
             </BrowserRouter>

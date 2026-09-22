@@ -121,14 +121,15 @@ function main() {
     const routePath = readField(block, "path", fallbacks);
     const title = readField(block, "title", fallbacks);
     const description = readField(block, "description", fallbacks);
-    const canonicalUrl = readField(block, "canonicalUrl", fallbacks) ?? `${siteOrigin}${routePath}`;
+    const normalizedRoutePath = routePath === "/" ? "/" : (routePath.endsWith("/") ? routePath : `${routePath}/`);
+    const canonicalUrl = readField(block, "canonicalUrl", fallbacks) ?? `${siteOrigin}${normalizedRoutePath}`;
 
     if (!routePath || !title || !description) {
       throw new Error(`PAGE_SEO.${key} must include title, description, and path`);
     }
 
     const html = upsertHeadSeo(baseHtml, { title, description, canonicalUrl });
-    const outDir = path.join(distDir, routePath.replace(/^\/+/, ""));
+    const outDir = path.join(distDir, routePath.replace(/^\/+|\/+$/g, ""));
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
   }

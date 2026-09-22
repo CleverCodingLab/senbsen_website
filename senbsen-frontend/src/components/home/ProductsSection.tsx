@@ -169,7 +169,7 @@ const ProductsSection = () => {
                         className="w-fit bg-accent hover:bg-[#ff5e1f] hover:opacity-90 text-white "
 
                       >
-                        <Link to={`/products/${displayProduct.slug}`}>
+                        <Link to={`/products/${displayProduct.slug}/`}>
                           View Details
                           <ArrowRight className="w-3 h-3 ml-1" />
                         </Link>
@@ -198,7 +198,7 @@ const ProductsSection = () => {
                 size="lg"
                 className="border-accent text-accent hover:bg-accent hover:text-white font-semibold"
               >
-                <Link to="/products">
+                <Link to="/products/">
                   View All Products
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>

@@ -59,7 +59,7 @@ const ProductDetail = () => {
             Product Not Found
           </h1>
           <Button asChild>
-            <Link to="/products">Back to Products</Link>
+            <Link to="/products/">Back to Products</Link>
           </Button>
         </div>
       </main>
@@ -171,7 +171,7 @@ const ProductDetail = () => {
   };
 
   const siteUrl = getSiteUrl();
-  const productPageUrl = siteUrl ? `${siteUrl}/products/${product.slug}` : `/products/${product.slug}`;
+  const productPageUrl = siteUrl ? `${siteUrl}/products/${product.slug}/` : `/products/${product.slug}/`;
   const primaryImage =
     resolveAbsoluteMediaUrl(product.image || product.images?.[0]) ?? getDefaultOgImageUrl();
   const productImages = (product.images?.length ? product.images : [product.image])
@@ -247,7 +247,7 @@ const ProductDetail = () => {
             </Link>
             <span className="text-muted-foreground">/</span>
             <Link
-              to="/products"
+              to="/products/"
               className="text-muted-foreground hover:text-foreground"
             >
               Products
@@ -319,7 +319,7 @@ const ProductDetail = () => {
             <div ref={headerRef}>
               <div className="flex items-center gap-4 mb-6">
                 <Link
-                  to="/products"
+                  to="/products/"
                   className="inline-flex items-center gap-1 text-accent hover:underline text-sm font-medium"
                 >
                   <ChevronLeft className="w-4 h-4" />
