@@ -18,7 +18,7 @@ const Navbar = () => {
   const [isProductsHovered, setIsProductsHovered] = useState(false);
   const [activeCategory, setActiveCategory] = useState(categories[0]?.slug || '');
   const [loadedProductImages, setLoadedProductImages] = useState<Record<string, boolean>>({});
-  const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const location = useLocation();
   const megaMenuRef = useRef<HTMLDivElement>(null);
   const categoryTabsRef = useRef<HTMLDivElement>(null);
